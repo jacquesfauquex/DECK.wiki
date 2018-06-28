@@ -1,4 +1,4 @@
-# APath
+# DICOM APath
 Ordered key-value representation of DICOM instances for big data and machine learning
 
 ## Background
