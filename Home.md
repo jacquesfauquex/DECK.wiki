@@ -38,8 +38,8 @@ We found it to be too little benefits. We believe that this requirement is excel
 ### ascii tag-path 
 An ascii tag-path is represented as follows:
 
-* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines `aaaaaaaa.bbbbbbbb` as the attribute designed by tag `bbbbbbbb` included in the (first) item of sequence designed by tag `aaaaaaaa`;
-* `aaaaaaaa.bbbbbbbb` represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "$" (dollar) after the conceptual part. For instance `aaaaaaaa.bbbbbbbb$2.1` means the first value of attribute `bbbbbbbb` of item 2 of the sequence `aaaaaaaa`;
+* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag `bbbbbbbb` included in the (first) item of sequence designed by tag aaaaaaaa;
+* aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "$" (dollar) after the conceptual part. For instance aaaaaaaa.bbbbbbbb$2.1 means the first value of attribute `bbbbbbbb` of item 2 of the sequence `aaaaaaaa`;
 * In many cases the sequence contains a unique item containing a monovalued attribute. In theses cases, the appendix may be omitted. For instance `aaaaaaaa.bbbbbbbb` equals `aaaaaaaa.bbbbbbbb$1.1`;
 * The data type may be appended with a "~" (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part. This appendix is optional, unless:
 
@@ -48,8 +48,8 @@ An ascii tag-path is represented as follows:
     * the attribute in the dictionary DICOM supports more than one data type,
     * the attribute is not present in the dictionary DICOM.
 
-* The sequence start tag is represented with a zero in the positional part and a datatype "SQ" and a corresponding  "" (empty string) value. For instance, `aaaaaaaa$0~SQ` . This markup is necessary in order to register an empty sequence type 2.
-* In the same way, the item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding "" (empty string) value. For instance, `aaaaaaaa$1~SQ` (1 being the number of the item).
+* The sequence start tag is represented with a zero in the positional part and a datatype "SQ" and a corresponding  "" (empty string) value. For instance, aaaaaaaa$0~SQ . This markup is necessary in order to register an empty sequence type 2.
+* In the same way, the item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding "" (empty string) value. For instance, aaaaaaaa$1~SQ (1 being the number of the item).
 
 The URL safe and URL sub-delim characters used mean that a tag-path can be used within an URL.
 
@@ -66,10 +66,10 @@ The tag-path range is the primitive way to use tag-paths in filters.
 
 `00100010` is equal to `00100010.+` This include every posible tag-path pointing to the patient name
 
-    * `00100010` (concept)
-    * `00100010$1` (concept+position)
-    * `00100010$1~PN` (concept+position+datatype)
-    * `00100010~PN` (concept+datatype)
+    * 00100010 (concept)
+    * 00100010$1 (concept+position)
+    * 00100010$1~PN (concept+position+datatype)
+    * 00100010~PN (concept+datatype)
 
 * ".+" alone means a range including all tag-paths of the dataset.
 
@@ -78,7 +78,7 @@ It is worth observing that this syntaxis is regex-friendly. All but the dot are 
 ### Binary APath
 The same tag path can be represented in a savvy binary variant as a byte string.
 
-* Simple tag-path are represented by a multiple of 4 bytes. For instance, `00101002.00100020` would be represented by the byte string `0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20`
+* Simple tag-path are represented by a multiple of 4 bytes. For instance, 00101002.00100020 would be represented by the byte string 0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20.
 * In case the tag path also contains a positional part, we append a byte 0xFF and then the positional part as a multiple of 4 bytes, Each of the groups of 4 bytes correspond to the same group in the conceptual part and are written as big endian 4 bytes unsigned integer, that is with the most significative bytes first.
 * If the JSON format ends with the datatype, the binary one ends also with the two bytes corresponding to the datatype.
 
