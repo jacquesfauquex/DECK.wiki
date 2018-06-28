@@ -77,3 +77,55 @@ It is worth observing that this syntaxis is regex-friendly. All but the dot are 
 
 ### Binary APath
 The same tag path can be represented in a savvy binary variant as a byte string.
+
+* Simple tag-path are represented by a multiple of 4 bytes. For instance, `00101002.00100020` would be represented by the byte string `0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20`
+* In case the tag path also contains a positional part, we append a byte 0xFF and then the positional part as a multiple of 4 bytes, Each of the groups of 4 bytes correspond to the same group in the conceptual part and are written as big endian 4 bytes unsigned integer, that is with the most significative bytes first.
+* If the JSON format ends with the datatype, the binary one ends also with the two bytes corresponding to the datatype.
+
+This binary representation allows clasification performed on the whole string of bytes from left to right without the need to pay attention to what belongs to the conceptual part, positional part or datatype one. There is also no need to invert the order of any group of bytes.
+
+Moreover, the binary format contains indication of if it contains positional information or data type information thanks to the length of the tag-path.
+
+* modulus 0 indicates that it is purely conceptual
+* modulus 1 indicates that half of it is conceptual and half of it is positional (with a 0xFF inbetween)
+* modulus 2 indicates that it is conceptual and ends with two bytes informing of the data type
+* modulus 3 indicates that it ends with two bytes informing of the data type and is made of two parts separated by FF for the conceptual and positional information in the tag-path.
+
+## API REST and backend server
+APath representation optimized for big data is specified as a generic API made of commands REST and JSON objects which can easily drive key-value databases. It should be possible to use other types of datastore backends, but it is supposed that performance would be orders of magnitude faster when the backend is an ordered key-value database.
+
+For sure, HTTP methods GET, DELETE and PUT shall be provided to mimic key-value database operations on atributes.
+
+But we will also define a method POST for scripts building higher level functions using the atomic GET, DELETE and PUT operations on the server side. 
+
+### GET
+HTTP GET is the basis for actual WADO-RS and QIDO-RS.
+
+* RetrieveStudy, RetrieveSeries, RetrieveInstance,RetrieveFrame, 
+* RetrieveBulkdata, 
+* RetrieveStudyMetadata, RetrieveSeriesMetadata, RetrieveInstanceMetadata, 
+* RetrieveStudyRendered, RetrieveSeriesRendered, RetrieveInstanceRendered, RetrieveFramesRendered,
+* SearchForStudies, SearchForSeries, SearchForInstances
+
+The new GET extends the current QIDO-RS functionality on returned attributes. With the new functionality, it is posible to return a list of attributes limited to the ones specified in the request. The new GET is called with the suffix "/attributes" appened to the corresponding QIDO-RS path:
+
+* <SERVICE>/studies/attributes?
+* <SERVICE>/studies/<StudyInstanceUID>/series/attributes?
+* <SERVICE>/series/attributes?
+* <SERVICE>/studies/<StudyInstanceUID>/series/<SeriesInstanceUID>/instances/attributes?
+* <SERVICE>/studies/<StudyInstanceUID>/instances/attributes?
+* <SERVICE>/instances/attributes?
+
+The response is always a JSON object (Media Type "application/json"). The "Accept" parameter is not necessary in the headers of the request and not taken into account for the response.
+
+All the parameters are as in QIDO-RS, except for "includefield" which is not allowed. Instead, a single parameter "list" is joined by an = to a coma separated list of ranges of attribute paths.
+
+When no object matching the search filters is found, the response has a status 204 and no body. When objects matching the search filters are found, the response has a status 200 and is made of a unique json object listing DICOM objects:
+
+`{`
+    `"<StudyInstnaceUID>_<SeriesInstnaceUID>_<SOPInstanceUID>":{`
+        `"<APath>":"<value>"`
+        `...`
+     `}`
+     `...   `
+`}`
