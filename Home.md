@@ -38,18 +38,18 @@ We found it to be too little benefits. We believe that this requirement is excel
 ### ascii tag-path 
 An ascii tag-path is represented as follows:
 
-* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag bbbbbbbb included in the (first) item of sequence designed by tag aaaaaaaa;
-* aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a $ (dollar) after the conceptual part. For instance aaaaaaaa.bbbbbbbb$2.1 means the first value of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
-* In many cases the sequence contains a unique item containing a monovalued attribute. In theses cases, the appendix may be omitted. For instance aaaaaaaa.bbbbbbbb equals aaaaaaaa.bbbbbbbb$1.1;
-* The data type may be appended following a ~ (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part. This appendix is optional, unless:
+* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines `aaaaaaaa.bbbbbbbb` as the attribute designed by tag `bbbbbbbb` included in the (first) item of sequence designed by tag `aaaaaaaa`;
+* `aaaaaaaa.bbbbbbbb` represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "$" (dollar) after the conceptual part. For instance `aaaaaaaa.bbbbbbbb.1` means the first value of attribute `bbbbbbbb` of item 2 of the sequence `aaaaaaaa`;
+* In many cases the sequence contains a unique item containing a monovalued attribute. In theses cases, the appendix may be omitted. For instance `aaaaaaaa.bbbbbbbb` equals `aaaaaaaa.bbbbbbbb.1`;
+* The data type may be appended with a "~" (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part. This appendix is optional, unless:
 
-* * the attribute is the sequence itself (which may be empty),
-* * the attribute is an item itself (which may be empty) of the sequence,
-* * the attribute in the dictionary DICOM supports more than one data type,
-* * the attribute is not present in the dictionary DICOM.
+    * the attribute is the sequence itself (which may be empty),
+    * the attribute is an item itself (which may be empty) of the sequence,
+    * the attribute in the dictionary DICOM supports more than one data type,
+    * the attribute is not present in the dictionary DICOM.
 
-* The sequence start tag is represented with a zero in the positional part and a datatype "SQ" and a corresponding  "" (empty string) value. For instance, aaaaaaaa$0~SQ. This markup is necessary in order to register an empty sequence type 2. If in the dataset there is no aaaaaaaa$1~SQ, then the value for the sequence is the "" corresponding to aaaaaaaa$0~SQ, meaning empty sequence.
-* In the same way, the item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding "" (empty string) value. For instance, aaaaaaaa$1~SQ (1 being the number of the item). If in the dataset there are no aaaaaaaa.bbbbbbbb$1.1 (empty item), then the value for the item is the "" corresponding to aaaaaaaa$1~SQ, meaning empty item.
+* The sequence start tag is represented with a zero in the positional part and a datatype "SQ" and a corresponding  "" (empty string) value. For instance, `aaaaaaaa$0~SQ` . This markup is necessary in order to register an empty sequence type 2.
+* In the same way, the item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding "" (empty string) value. For instance, aaaaaaaa$1~SQ (1 being the number of the item).
 
 The URL safe and URL sub-delim characters used mean that a tag-path can be used within an URL.
 
@@ -64,16 +64,16 @@ The tag-path range is the primitive way to use tag-paths in filters.
 * ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest descendent the upper boundary. For instance -aaaaaaaa.+ is an upper boundary which will include aaaaaaaa.bbbbbbbb
 * When there is nothing after the hyphen or no hyphen at all, the parser creates an implicit upper bound equal to the lower one followed by ".+"
 
-00100010 is equal to 00100010.+ This include every posible tag-path pointing to the patient name
+`00100010` is equal to `00100010.+` This include every posible tag-path pointing to the patient name
 
-** 00100010 (concept)
-** 00100010$1 (concept+position)
-** 00100010$1~PN (concept+position+datatype)
-** 00100010~PN (concept+datatype)
+    * `00100010` (concept)
+    * `00100010` (concept+position)
+    * `00100010~PN` (concept+position+datatype)
+    * `00100010~PN` (concept+datatype)
 
 * ".+" alone means a range including all tag-paths of the dataset.
 
-It is worth observing that this syntaxis is regex-friendly. All but the dot are normal characters. Dot represents any character but is always in the same position in any tag-path. Dot plus captures everything until a $ or a ~ appears in the string.
+It is worth observing that this syntaxis is regex-friendly. All but the dot are normal characters. Dot represents any character but is always in the same position in any tag-path. Dot plus captures everything until a "$" or a "~" appears in the string.
 
 ### Binary APath
 The same tag path can be represented in a savvy binary variant as a byte string.
