@@ -91,6 +91,9 @@ Moreover, the binary format contains indication of if it contains positional inf
 * modulus 2 indicates that it is conceptual and ends with two bytes informing of the data type
 * modulus 3 indicates that it ends with two bytes informing of the data type and is made of two parts separated by FF for the conceptual and positional information in the tag-path.
 
+## Values
+value formats follow Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard, with one exception: PN, which components are represented in only one string made of segments separated by ^ and =.
+
 ## API REST and backend server
 APath representation optimized for big data is specified as a generic API made of commands REST and JSON objects which can easily drive key-value databases. It should be possible to use other types of datastore backends, but it is supposed that performance would be orders of magnitude faster when the backend is an ordered key-value database.
 
