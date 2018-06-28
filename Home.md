@@ -113,10 +113,10 @@ HTTP GET is the basis for actual WADO-RS and QIDO-RS.
 The new GET extends the current QIDO-RS functionality on returned attributes. With the new functionality, it is posible to return a list of attributes limited to the ones specified in the request. The new GET is called with the suffix "/attributes" appened to the corresponding QIDO-RS path:
 
 * <SERVICE>/studies/attributes?
-* <SERVICE>/studies/<StudyInstanceUID>/series/attributes?
+* <SERVICE>/studies/{StudyInstanceUID}/series/attributes?
 * <SERVICE>/series/attributes?
-* <SERVICE>/studies/<StudyInstanceUID>/series/<SeriesInstanceUID>/instances/attributes?
-* <SERVICE>/studies/<StudyInstanceUID>/instances/attributes?
+* <SERVICE>/studies/{StudyInstanceUID}/series/{SeriesInstanceUID}/instances/attributes?
+* <SERVICE>/studies/{StudyInstanceUID}/instances/attributes?
 * <SERVICE>/instances/attributes?
 
 The response is always a JSON object (Media Type "application/json"). The "Accept" parameter is not necessary in the headers of the request and not taken into account for the response.
@@ -159,10 +159,10 @@ The command GET, HEAD, DELETE and PUT on DICOM attributes get all the more inter
 This command is called with the suffix /script appened to the context of application and support QIDO-RS query parameters only.
 
 * <SERVICE>/studies/script?
-* <SERVICE>/studies/<StudyInstanceUID>/series/script?
+* <SERVICE>/studies/{StudyInstanceUID}/series/script?
 * <SERVICE>/series/script?
-* <SERVICE>/studies/<StudyInstanceUID>/series/<SeriesInstanceUID>/instances/script?
-* <SERVICE>/studies/<StudyInstanceUID>/instances/script?
+* <SERVICE>/studies/{StudyInstanceUID}/series/{SeriesInstanceUID}/instances/script?
+* <SERVICE>/studies/{StudyInstanceUID}/instances/script?
 * <SERVICE>/instances/script?
 
 A carefull implementation of this service would obviously integrate a PEP (Policy Enforcement Point) or WAF (Web Application Firewall) as first responder before real processing is performed. The context limited to a study or a series, or an instance would be a criteria for the evaluation of the authorization. The commands GET, HEAD, DELETE and PUT inside the ecmascript would not be authorized to reach any resource not authorized by the context and the QIDO-RS query filter attached to it.
