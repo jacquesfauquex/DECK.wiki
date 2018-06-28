@@ -169,4 +169,4 @@ A carefull implementation of this service would obviously integrate a PEP (Polic
 
 The media type of the POST is "application/ecmascript"
 
-The response is always a JSON object (Media Type "application/json"). The "Accept" parameter is not necessary in the headers of the request and not taken into account for the response.
+The "Accept" parameter of the request defines the media-type of the response.
