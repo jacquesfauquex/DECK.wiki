@@ -118,14 +118,34 @@ The new GET extends the current QIDO-RS functionality on returned attributes. Wi
 
 The response is always a JSON object (Media Type "application/json"). The "Accept" parameter is not necessary in the headers of the request and not taken into account for the response.
 
-All the parameters are as in QIDO-RS, except for "includefield" which is not allowed. Instead, a single parameter "list" is joined by an = to a coma separated list of ranges of attribute paths.
+All the parameters are as in QIDO-RS, except for "includefield" which is not allowed. Instead, a single parameter "list" is joined by an = to a coma separated list of ranges of attribute paths. If list has the value "QIDO-RS", then the attributes to be returned are those defined in the standard for QIDO-RS response.
 
 When no object matching the search filters is found, the response has a status 204 and no body. When objects matching the search filters are found, the response has a status 200 and is made of a unique json object listing DICOM objects:
 
-`{`
-    `"<StudyInstnaceUID>_<SeriesInstnaceUID>_<SOPInstanceUID>":{`
-        `"<APath>":"<value>"`
-        `...`
-     `}`
-     `...   `
-`}`
+```
+{
+    "<StudyInstnaceUID>_<SeriesInstnaceUID>_<SOPInstanceUID>":{
+        "<APath>":"<value>"
+        ...
+    }
+    ...
+}
+```
+
+DICOM object is repeated for each of the objects selected in response to the QIDO-RS filter.
+
+Each DICOM object lists the APaths and values corresponding to the parameter "list" of the request.
+
+
+### HEAD
+Has the same behaviour as GET and also the same response status 200 or 204, but as far as 200 is concerned, the body is not appened to the response.
+
+### DELETE
+The request has the same syntax as the GET, except for the verb DELETE.
+
+If the action was successful, the methods returns a status 204 and no body.
+
+### PUT
+The request is similar to the GET, except for the verb PUT. There is no parameter, but a body which adopts the same formats as the body of the response to the GET.
+
+The answer is a 201 if there were no instance with the SOPInstanceUID or a 204.
