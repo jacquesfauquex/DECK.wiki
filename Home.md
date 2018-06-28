@@ -43,13 +43,13 @@ An ascii tag-path is represented as follows:
 * In many cases the sequence contains a unique item containing a monovalued attribute. In theses cases, the appendix may be omitted. For instance aaaaaaaa.bbbbbbbb equals aaaaaaaa.bbbbbbbb$1.1;
 * The data type may be appended following a ~ (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part. This appendix is optional, unless:
 
-** the attribute is the sequence itself (which may be empty),
-** the attribute is an item itself (which may be empty) of the sequence,
-** the attribute in the dictionary DICOM supports more than one data type,
-** the attribute is not present in the dictionary DICOM.
+* * the attribute is the sequence itself (which may be empty),
+* * the attribute is an item itself (which may be empty) of the sequence,
+* * the attribute in the dictionary DICOM supports more than one data type,
+* * the attribute is not present in the dictionary DICOM.
 
-* The sequence start tag is represented with a zero in the positional part and a datatype "SQ". Its  corresponding value is an "" (empty string). For instance, aaaaaaaa$0~SQ). This markup is necessary in order to register an empty sequence type 2. If in the dataset there is no aaaaaaaa$1~SQ, then the value for the sequence is the "" corresponding to aaaaaaaa$0~SQ, meaning empty sequence.
-* In the same way, the item start tag is represented with its item number in the positional part and the datatype "SQ". Its corresponding value is "" (empty string). For instance, aaaaaaaa$1~SQ (1 being the number of the item). If in the dataset there are no aaaaaaaa.bbbbbbbb$1.1 (empty item), then the value for the item is the "" corresponding to aaaaaaaa$1~SQ, meaning empty item.
+* The sequence start tag is represented with a zero in the positional part and a datatype "SQ" and a corresponding  "" (empty string) value. For instance, aaaaaaaa$0~SQ. This markup is necessary in order to register an empty sequence type 2. If in the dataset there is no aaaaaaaa$1~SQ, then the value for the sequence is the "" corresponding to aaaaaaaa$0~SQ, meaning empty sequence.
+* In the same way, the item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding "" (empty string) value. For instance, aaaaaaaa$1~SQ (1 being the number of the item). If in the dataset there are no aaaaaaaa.bbbbbbbb$1.1 (empty item), then the value for the item is the "" corresponding to aaaaaaaa$1~SQ, meaning empty item.
 
 The URL safe and URL sub-delim characters used mean that a tag-path can be used within an URL.
 
