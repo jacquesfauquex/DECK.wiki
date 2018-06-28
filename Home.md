@@ -67,8 +67,8 @@ The tag-path range is the primitive way to use tag-paths in filters.
 `00100010` is equal to `00100010.+` This include every posible tag-path pointing to the patient name
 
     * `00100010` (concept)
-    * `00100010` (concept+position)
-    * `00100010~PN` (concept+position+datatype)
+    * `00100010$1` (concept+position)
+    * `00100010$1~PN` (concept+position+datatype)
     * `00100010~PN` (concept+datatype)
 
 * ".+" alone means a range including all tag-paths of the dataset.
