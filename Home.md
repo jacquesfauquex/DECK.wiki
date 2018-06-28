@@ -49,7 +49,7 @@ An ascii tag-path is represented as follows:
     * the attribute is not present in the dictionary DICOM.
 
 * The sequence start tag is represented with a zero in the positional part and a datatype "SQ" and a corresponding  "" (empty string) value. For instance, `aaaaaaaa$0~SQ` . This markup is necessary in order to register an empty sequence type 2.
-* In the same way, the item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding "" (empty string) value. For instance, aaaaaaaa$1~SQ (1 being the number of the item).
+* In the same way, the item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding "" (empty string) value. For instance, `aaaaaaaa~SQ` (1 being the number of the item).
 
 The URL safe and URL sub-delim characters used mean that a tag-path can be used within an URL.
 
@@ -61,7 +61,7 @@ When the path is written in ASCII, it is possible to substitute the tags by the 
 The tag-path range is the primitive way to use tag-paths in filters.
 
 * "-" (hyphen) articulates the lower and upper boundaries of a range of tag-paths.
-* ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest descendent the upper boundary. For instance -aaaaaaaa.+ is an upper boundary which will include aaaaaaaa.bbbbbbbb
+* ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest descendent the upper boundary. For instance `-aaaaaaaa.+` is an upper boundary which will include `aaaaaaaa.bbbbbbbb`
 * When there is nothing after the hyphen or no hyphen at all, the parser creates an implicit upper bound equal to the lower one followed by ".+"
 
 `00100010` is equal to `00100010.+` This include every posible tag-path pointing to the patient name
