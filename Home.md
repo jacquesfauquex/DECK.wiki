@@ -41,11 +41,13 @@ An ascii tag-path is represented as follows:
 * Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag bbbbbbbb included in the (first) item of sequence designed by tag aaaaaaaa;
 * aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a $ (dollar) after the conceptual part. For instance aaaaaaaa.bbbbbbbb$2.1 means the first value of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
 * In many cases the sequence contains a unique item containing a monovalued attribute. In theses cases, the appendix may be omitted. For instance aaaaaaaa.bbbbbbbb equals aaaaaaaa.bbbbbbbb$1.1;
-* about the data type may be appended following a ~ (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part. This appendix is optional, unless:
+* The data type may be appended following a ~ (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part. This appendix is optional, unless:
+
 ** the attribute is the sequence itself (which may be empty),
 ** the attribute is an item itself (which may be empty) of the sequence,
 ** the attribute in the dictionary DICOM supports more than one data type,
 ** the attribute is not present in the dictionary DICOM.
+
 * The sequence start tag is represented with a zero in the positional part and a datatype "SQ". Its  corresponding value is an "" (empty string). For instance, aaaaaaaa$0~SQ). This markup is necessary in order to register an empty sequence type 2. If in the dataset there is no aaaaaaaa$1~SQ, then the value for the sequence is the "" corresponding to aaaaaaaa$0~SQ, meaning empty sequence.
 * In the same way, the item start tag is represented with its item number in the positional part and the datatype "SQ". Its corresponding value is "" (empty string). For instance, aaaaaaaa$1~SQ (1 being the number of the item). If in the dataset there are no aaaaaaaa.bbbbbbbb$1.1 (empty item), then the value for the item is the "" corresponding to aaaaaaaa$1~SQ, meaning empty item.
 
