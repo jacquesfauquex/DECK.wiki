@@ -11,7 +11,7 @@ DICOM binary metadata format improves the basic key/value paradigma in three axi
 
 A translation of the binary model to XML opened up a kind of discrete access to any attribute thanks to XPath. The XML schema also introduced an alternative indexing by means of keywords.
 
-Another translation of the binary model to JSON simplified the parsing of subsets of metadata in QIDO responses from ecmascript (javascript) and the many other languages which support (map, also called associative array, o dictionary).
+Another translation of the binary model to JSON simplified the parsing of subsets of metadata in QIDO responses from ecmascript (javascript) and the many other languages which support maps objects (also called associative array, or dictionary).
 
 Both the XML and JSON traductions are text-based representations derived from the explicit binary syntaxis. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginnning and end tags, etc) by textual markup.
 
