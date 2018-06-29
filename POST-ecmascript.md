@@ -31,20 +31,15 @@ For this example we will use QIDO-RS to a dcm4chee-arc DICOMweb server accesible
 
 The client POSTs the following ecmascript: 
 ```
-app.get('/get', function(req, res){
-    var options = {
-        url: 'http://127.0.0.1:8080/dcm4chee-arc/aets/DCM4CHEE/rs/studies',
-        headers: {
-            'Content-type': 'application/json'
-        }
-    };
-    request(options, function(error, response, body){
-        if (!error && response.statusCode == 200) {
-            res.set('Content-Type', 'application/json');
-            res.send(body);      
-        }
-    });
-});
+    var request = require("sync-request");
+    var res = request("GET", "http://127.0.0.1:8080/dcm4chee-arc/aets/DCM4CHEE/rs/studies", {
+  	headers: {
+    	   "Content-type": "application/json"
+  	}
+	});
+    exports.body = res.getBody();
+
+
 ```
 
 and as a response obtains the list of studies found in dcm4chee-arc.
