@@ -1,8 +1,8 @@
 # POST ecmascript
 
-Ecmascript (javascript) has become a real deal server side since the creation of the non-blocking I/O node.js. Indeed it became posible to write a complete http server written in ecmascript.
+Ecmascript (javascript) has become a real deal server side since the creation of the non-blocking I/O node.js. Indeed it became posible to write a complete http server in ecmascript.
 
-JBoss Wildfly and other http servers written in java and other lenguajes are also capable of interpreting and running functions written in ecmascript server-side.
+JBoss Wildfly written in java and other http servers are also capable of interpreting and running functions written in ecmascript server-side.
 
 It becomes posible therefore to POST an ecmascript and have it executed on the server in order to create the response body to be received by the client.
 
