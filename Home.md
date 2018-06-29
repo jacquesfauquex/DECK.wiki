@@ -15,7 +15,7 @@ Another translation of the binary model to JSON simplified the parsing of subset
 
 Both the XML and JSON traductions are text-based representations derived from the explicit binary syntaxis. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginnning and end tags, etc) by textual markup.
 
-Data typing is also simplified with the use of generic text-based types: UTF-8 string, base64 UTF-string and number instead of the gran variety of DICOM binary data types. The original datatype name is written as a property of the attribute in order to facilitate backward translation to the binary representation.
+Data typing is also simplified with the use of generic text-based types: UTF-8 string, base64 UTF-8 string and number instead of the gran variety of DICOM binary data types. The original datatype name is written as a property of the attribute in order to facilitate backward translation to the binary representation.
 
 No doubt these new representations were great improvement for human readability and use over the web.
 
