@@ -44,7 +44,7 @@ map {
 
 ## XPATH 3.1
 
-### short-hand syntax to construct and lookup maps and arrays
+### Short-hand syntax to construct and lookup maps and arrays
 
 - $weekdays("Sunday") returns the associated value of the key Sunday
 - $b("book")("author")(1)("last") returns "Abiteboul" in the example above
@@ -59,11 +59,12 @@ map {
     - map { "first" : "Jenna", "last" : "Scott" }?first evaluates to "Jenna"
     - [4, 5, 6]?2 evaluates to 5
 
-### functions on map as an additional kind of item
+### Functions on map as an additional kind of item
 https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
 
 ```
-op:same-key	Determines whether two atomic values can coexist as separate keys within a map.
+op:same-key	Determines whether two atomic values can coexist as separate keys
+                within a map.
 map:merge	Returns a map that combines the entries from a number of existing maps.
 map:size	Returns the number of entries in the supplied map.
 map:keys	Returns a sequence containing all the keys present in a map
@@ -80,7 +81,7 @@ map:for-each	Applies a supplied function to every entry in a map, returning the 
 
 map:keys results can be used with all the functions on sequences.
 
-### map as a function item
+### Map as a function item
 https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
 
 $map($key) returns the same result as get($map, $key)
@@ -88,7 +89,7 @@ $map($key) returns the same result as get($map, $key)
 The fact that a map is a function item allows it to be passed as an argument to higher-order functions that expect a function item as one of their arguments.
 
 
-### functions on array as additional kind of item
+### Functions on array as additional kind of item
 https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
 
 Because an array is an item, and therefore a sequence, arrays can be nested.
@@ -123,7 +124,7 @@ array:flatten	        Replaces any array appearing in a supplied sequence with t
                         recursively.
 ```
 
-### array as a function item
+### Array as a function item
 https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
 
 An array acts as a function from integer positions to associated values, so the function call $array($index) can be used to retrieve the array member at a given position. The function corresponding to the array has the signature function($index as xs:integer) as item()*. The fact that an array is a function item allows it to be passed as an argument to higher-order functions that expect a function item as one of their arguments.
@@ -161,7 +162,7 @@ fn:analyze-string  Analyzes a string using a regular expression, returning an XM
                    matched substrings, which substrings matched each capturing group in the regular expression.
 ```
 
-### base64
+### Base64
 https://www.w3.org/TR/xpath-functions-31/#binary-functions
 
 ```
@@ -170,3 +171,4 @@ op:base64Binary-less-than	Returns true if the first argument is less than the se
 op:base64Binary-greater-than	Returns true if the first argument is greater than the second.
 ```
 
+## Snippets of notation and functions relative to APath
