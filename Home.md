@@ -123,22 +123,30 @@ The response is always a JSON object (Media Type "application/json"). The "Accep
 
 All the parameters are as in QIDO-RS, except for "includefield" which is not allowed. Instead, a single parameter "list" is joined by an = to a coma separated list of ranges of attribute paths. If list has the value "QIDO-RS", then the attributes to be returned are those defined in the standard for QIDO-RS response.
 
-When no object matching the search filters is found, the response has a status 204 and no body. When objects matching the search filters are found, the response has a status 200 and is made of a unique json object listing DICOM objects:
+When no object matching the search filters is found, the response has a status 204 and no body. When objects matching the search filters are found, the response has a status 200 and is made of a unique json object.
+
+### GET response body
+The response is made of parallel arrays.
+
+A first level contains a first array for a concatenation of the object references StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID and a second array with the corresoponding attribute selected.
+
+The items of the second array contain arrays too, one for each reference in the first array in corresponding index.
+
+Each of the arrays of this second level contain at least two arrays, the first one for canonicalized (full path with tags, positional part and datatype) tagPath, and the second one contains the corresponding value. There may be an optional third array if keywords were also asked for in the request.
 
 ```
-{
-    "<StudyInstnaceUID>_<SeriesInstnaceUID>_<SOPInstanceUID>":{
-        "<APath>":"<value>"
-        ...
-    }
-    ...
-}
+[
+    [ "instanceReferences" ,... ],
+    [
+        [
+            [ "canonicalizedTagPath" ,...],
+            [ "value" ,...],
+            [ "keywordPath" ,...]
+        ]
+        ,...
+    ]
+]
 ```
-
-DICOM object is repeated for each of the objects selected in response to the QIDO-RS filter.
-
-Each DICOM object lists the APaths and values corresponding to the parameter "list" of the request.
-
 
 ### HEAD
 Has the same behaviour as GET and also the same response status 200 or 204, but as far as 200 is concerned, the body is not appened to the response.
