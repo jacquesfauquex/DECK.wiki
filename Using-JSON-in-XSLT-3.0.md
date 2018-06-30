@@ -63,20 +63,25 @@ map {
 https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
 
 ```
-op:same-key	Determines whether two atomic values can coexist as separate keys
-                within a map.
-map:merge	Returns a map that combines the entries from a number of existing maps.
-map:size	Returns the number of entries in the supplied map.
-map:keys	Returns a sequence containing all the keys present in a map
-map:contains	Tests whether a supplied map contains an entry for a given key
-map:get	        Returns the value associated with a supplied key in a given map.
-map:find	Searches the supplied input sequence and any contained maps and arrays for a map entry with the
-                supplied key, and returns the corresponding values.
-map:put	        Returns a map containing all the contents of the supplied map, but with an additional entry, which
-                replaces any existing entry for the same key.
-map:entry	Returns a map that contains a single entry (a key-value pair).
-map:remove	Returns a map containing all the entries from a supplied map, except those having a specified key.
-map:for-each	Applies a supplied function to every entry in a map, returning the concatenation of the results.
+op:same-key   Determines whether two atomic values can coexist as separate
+              keys within a map.
+map:merge     Returns a map that combines the entries from a number of 
+              existing maps.
+map:size      Returns the number of entries in the supplied map.
+map:keys      Returns a sequence containing all the keys present in a map.
+map:contains  Tests whether a supplied map contains an entry for a given key.
+map:get	      Returns the value associated with a supplied key in a given map.
+map:find      Searches the supplied input sequence and any contained maps and 
+              arrays for a map entry with the supplied key, and returns the 
+              corresponding values.
+map:put	      Returns a map containing all the contents of the supplied map, 
+              but with an additional entry, which replaces any existing entry 
+              for the same key.
+map:entry     Returns a map that contains a single entry (a key-value pair).
+map:remove.   Returns a map containing all the entries from a supplied map, 
+              except those having a specified key.
+map:for-each  Applies a supplied function to every entry in a map, returning the
+              concatenation of the results.
 ```
 
 map:keys results can be used with all the functions on sequences.
