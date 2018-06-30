@@ -100,33 +100,45 @@ https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
 Because an array is an item, and therefore a sequence, arrays can be nested.
 
 ```
-array:size	        Returns the number of members in the supplied array.
-array:get	        Returns the value at the specified position in the supplied array (counting from 1).
-array:put	        Returns an array containing all the members of a supplied array, except for one member
-                        which is replaced with a new value.
-array:append	        Returns an array containing all the members of a supplied array, plus one additional 
-                        member at the end.
-array:subarray	        Returns an array containing all members from a supplied array starting at a supplied
-                        position, up to a specified length.
-array:remove	        Returns an array containing all the members of the supplied array, except for the members
-                        at specified positions.
-array:insert-before	Returns an array containing all the members of the supplied array, with one additional
-                        member at a specified position.
-array:head	        Returns the first member of an array, that is $array(1).
-array:tail	        Returns an array containing all members except the first from a supplied array.
-array:reverse	        Returns an array containing all the members of a supplied array, but in reverse order.
-array:join	        Concatenates the contents of several arrays into a single array.
-array:for-each	        Returns an array whose size is the same as array:size($array), in which each member is
-                        computed by applying $function to the corresponding member of $array.
-array:filter	        Returns an array containing those members of the $array for which $function returns true.
-array:fold-left	        Evaluates the supplied function cumulatively on successive members of the supplied array.
-array:fold-right	Evaluates the supplied function cumulatively on successive values of the supplied array.
-array:for-each-pair	Returns an array obtained by evaluating the supplied function once for each pair of 
-                        members at the same position in the two supplied arrays.
-array:sort	        Returns an array containing all the members of the supplied array, sorted according to the
-                        value of a sort key supplied as a function.
-array:flatten	        Replaces any array appearing in a supplied sequence with the members of the array,
-                        recursively.
+array:size	      Returns the number of members in the supplied array.
+array:get	      Returns the value at the specified position in the supplied
+                      array (counting from 1).
+array:put	      Returns an array containing all the members of a supplied
+                      array, except for one member which is replaced with a new
+                      value.
+array:append	      Returns an array containing all the members of a supplied 
+                      array, plus one additional member at the end.
+array:subarray	      Returns an array containing all members from a supplied 
+                      array starting at a supplied position, up to a specified
+                      length.
+array:remove	      Returns an array containing all the members of the supplied
+                      array, except for the members at specified positions.
+array:insert-before   Returns an array containing all the members of the supplied
+                      array, with one additional member at a specified position.
+array:head	      Returns the first member of an array, that is $array(1).
+array:tail	      Returns an array containing all members except the first
+                      from a supplied array.
+array:reverse	      Returns an array containing all the members of a supplied
+                      array, but in reverse order.
+array:join	      Concatenates the contents of several arrays into a single
+                      array.
+array:for-each	      Returns an array whose size is the same as
+                      array:size($array), in which each member is computed by
+                      applying $function to the corresponding member of $array.
+array:filter	      Returns an array containing those members of the $array
+                      for which $function returns true.
+array:fold-left	      Evaluates the supplied function cumulatively on 
+                      successive members of the supplied array.
+array:fold-right      Evaluates the supplied function cumulatively on
+                      successive values of the supplied array.
+array:for-each-pair   Returns an array obtained by evaluating the supplied
+                      function once for each pair of members at the same position
+                      in the two supplied arrays.
+array:sort	      Returns an array containing all the members of the supplied
+                      array, sorted according to the value of a sort key supplied
+                      as a function.
+array:flatten	      Replaces any array appearing in a supplied sequence with
+                      the members of the array, recursively.
 ```
 
 ### Array as a function item
@@ -140,40 +152,56 @@ https://www.w3.org/TR/xpath-functions-31/#higher-order-functions
 Functions that accept functions among their arguments, or that return functions in their result, are described in this specification as higher-order functions.
 
 ```
-fn:for-each	  Applies the function item $action to every item from the sequence $seq in turn, returning the
+fn:for-each	  Applies the function item $action to every item from the 
+                  sequence $seq in turn, returning the
                   concatenation of the resulting sequences in order.
-fn:filter	  Returns those items from the sequence $seq for which the supplied function $f returns true.
-fn:fold-left	  Processes the supplied sequence from left to right, applying the supplied function repeatedly to
-                  each item in turn, together with an accumulated result value.
-fn:fold-right	  Processes the supplied sequence from right to left, applying the supplied function repeatedly to
-                  each item in turn, together with an accumulated result value.
-fn:for-each-pair  Applies the function item $action to successive pairs of items taken one from $seq1 and one from
-                  $seq2, returning the concatenation of the resulting sequences in order.
-fn:sort	          Sorts a supplied sequence, based on the value of a sort key supplied as a function.
-fn:apply	  Makes a dynamic call on a function with an argument list supplied in the form of an array.
+fn:filter	  Returns those items from the sequence $seq for which the
+                  supplied function $f returns true.
+fn:fold-left	  Processes the supplied sequence from left to right,
+                  applying the supplied function repeatedly to each item in 
+                  turn, together with an accumulated result value.
+fn:fold-right	  Processes the supplied sequence from right to left, applying
+                  the supplied function repeatedly to each item in turn,
+                  together with an accumulated result value.
+fn:for-each-pair  Applies the function item $action to successive pairs of items
+                  taken one from $seq1 and one from $seq2, returning the 
+                  concatenation of the resulting sequences in order.
+fn:sort	          Sorts a supplied sequence, based on the value of a sort key
+                  supplied as a function.
+fn:apply	  Makes a dynamic call on a function with an argument list
+                  supplied in the form of an array.
 ```
 
 ### Regex on strings
 https://www.w3.org/TR/xpath-functions-31/#string.match
 
 ```
-fn:matches	   Returns true if the supplied string matches a given regular expression.
-fn:replace	   Returns a string produced from the input string by replacing any substrings that match a given
+fn:matches	   Returns true if the supplied string matches a given regular
+                   expression.
+fn:replace	   Returns a string produced from the input string by replacing
+                   any substrings that match a given
                    regular expression with a supplied replacement string.
-fn:tokenize	   Returns a sequence of strings constructed by splitting the input wherever a separator is found;
-                   the separator is any substring that matches a given regular expression.
-fn:analyze-string  Analyzes a string using a regular expression, returning an XML structure that identifies which
-                   parts of the input string matched or failed to match the regular expression, and in the case of
-                   matched substrings, which substrings matched each capturing group in the regular expression.
+fn:tokenize	   Returns a sequence of strings constructed by splitting the
+                   input wherever a separator is found; the separator is any 
+                   substring that matches a given regular expression.
+fn:analyze-string  Analyzes a string using a regular expression, returning an
+                   XML structure that identifies which parts of the input
+                   string matched or failed to match the regular expression,
+                   and in the case of matched substrings, which substrings 
+                   matched each capturing group in the regular expression.
 ```
 
 ### Base64
 https://www.w3.org/TR/xpath-functions-31/#binary-functions
 
 ```
-op:base64Binary-equal	Returns true if two xs:base64Binary values contain the same octet sequence.
-op:base64Binary-less-than	Returns true if the first argument is less than the second.
-op:base64Binary-greater-than	Returns true if the first argument is greater than the second.
+op:base64Binary-equal	      Returns true if two xs:base64Binary values 
+                              contain the same octet sequence.
+op:base64Binary-less-than     Returns true if the first argument is less 
+                              than the second.
+op:base64Binary-greater-than  Returns true if the first argument is greater
+                              than the second.
 ```
 
 ## Snippets of notation and functions relative to APath
+...to be continued...
