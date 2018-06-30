@@ -1,103 +1,26 @@
-# Using JSON in XSLT 3.0
+# Using JSON with XPath 3.1 in XSLT 3.0
 
-For long, it was difficult to parse JSON object from XSLT scripts, especially because there were no equivalent formal structure within XLST. Various mapping function were published. But none would fit all cases and be easy to use. It the source document was JSON its remained easier to use javascript. If the source document was in XML, then XSLT was generally a more powerful and elegant choice.
-
-But all this changed with XSLT 3.0 and XPath 3.1.
-
-## XSLT 3.0
-"XSLT 3.0 also includes support for maps (a data structure consisting of key/value pairs, sometimes referred to in other programming languages as dictionaries, hashes, or associative arrays). This feature extends the data model, provides new syntax in XPath, and adds a number of new functions and operators" https://www.w3.org/TR/xslt-30/#whats-new-in-xslt3
-
- XSLT 3.0 includes:
-
-- New XSLT native elements called <null/>, <boolean>, <number>, <string>, <array> and <map> (with perfect equivalence to JSON structures)
-- key value pair consists now in the value object and attach to it an attribute named "key"
-- one standard mapping JSON 2 XML conversion, and the corresponding function json-to-xml
-- one schema for json https://www.w3.org/TR/xslt-30/#schema-for-json
-- two standard stylesheet (linear and pretty print) converting XML to JSON https://www.w3.org/TR/xslt-30/#xml-to-json-stylesheet
-
-### Example:
-
+XPath 3.1 introduces arrays as a new data type, different from sequences:
+ 
+- An array is a single item, so you can have a sequence of arrays and arrays can be nested. But contrarily to sequences, $array[1] returns the entire array.
+- An array acts as a function from integer positions to associated values, so the function call $array($index) can be used to retrieve the array member at a given position. The function corresponding to the array has the signature 
 ```
-map {
-    "book": map {
-        "title": "Data on the Web",
-        "year": 2000,
-        "author": [
-            map {
-                "last": "Abiteboul",
-                "first": "Serge"
-            },
-            map {
-                "last": "Buneman",
-                "first": "Peter"
-            },
-            map {
-                "last": "Suciu",
-                "first": "Dan"
-            }
-        ],
-        "publisher": "Morgan Kaufmann Publishers",
-        "price": 39.95
-    }
-}
+function($index as xs:integer) as item()*
 ```
-
-## XPATH 3.1
-
-### Short-hand syntax to construct and lookup maps and arrays
-
-- $weekdays("Sunday") returns the associated value of the key Sunday
-- $b("book")("author")(1)("last") returns "Abiteboul" in the example above
-- A SquareArrayConstructor consists of a comma-delimited set of argument expressions. It returns an array in which each member contains the value of the corresponding argument expression.
-    - [ $x, local:items(), <tautology>It is what it is.</tautology> ] creates an array with three members: the value of $x, the result of evaluating the function call, and a tautology element.
+The fact that an array is a function item allows it to be passed as an argument to higher-order functions that expect a function item as one of their arguments.
+- A SquareArrayConstructor consists of a comma-delimited set of argument expressions. It returns an array in which each member contains the value of the corresponding argument expression. 
+```
+[ $x, local:items(), <tautology>It is what it is.</tautology> ]
+```
+creates an array with three members: the value of $x, the result of evaluating the function call, and a tautology element.
 - A CurlyArrayConstructor can use any expression to create its members. It evaluates its operand expression to obtain a sequence of items and creates an array with these items as members. Unlike a SquareArrayConstructor, a comma in a CurlyArrayConstructor is the comma operator, not a delimiter.
-    - array { $x } creates an array with one member for each item in the sequence to which $x is bound.
-- [ [1, 2, 3], [4, 5, 6]](2)(2) evaluates to 5.
-- the lookup operator "?" may be used instead of parenthesis.
-    - ?name is equivalent to .("name")
-    - ?2 is equivalent to .(2)
-    - map { "first" : "Jenna", "last" : "Scott" }?first evaluates to "Jenna"
-    - [4, 5, 6]?2 evaluates to 5
-
-### Functions on map as an additional kind of item
-https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
-
 ```
-op:same-key   Determines whether two atomic values can coexist as separate
-              keys within a map.
-map:merge     Returns a map that combines the entries from a number of 
-              existing maps.
-map:size      Returns the number of entries in the supplied map.
-map:keys      Returns a sequence containing all the keys present in a map.
-map:contains  Tests whether a supplied map contains an entry for a given key.
-map:get	      Returns the value associated with a supplied key in a given map.
-map:find      Searches the supplied input sequence and any contained maps and 
-              arrays for a map entry with the supplied key, and returns the 
-              corresponding values.
-map:put	      Returns a map containing all the contents of the supplied map, 
-              but with an additional entry, which replaces any existing entry 
-              for the same key.
-map:entry     Returns a map that contains a single entry (a key-value pair).
-map:remove.   Returns a map containing all the entries from a supplied map, 
-              except those having a specified key.
-map:for-each  Applies a supplied function to every entry in a map, returning the
-              concatenation of the results.
+array { $x }
 ```
+creates an array with one member for each item in the sequence to which $x is bound.
 
-map:keys results can be used with all the functions on sequences.
-
-### Map as a function item
+## functions on arrays
 https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
-
-$map($key) returns the same result as get($map, $key)
-
-The fact that a map is a function item allows it to be passed as an argument to higher-order functions that expect a function item as one of their arguments.
-
-
-### Functions on array as additional kind of item
-https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
-
-Because an array is an item, and therefore a sequence, arrays can be nested.
 
 ```
 array:size	      Returns the number of members in the supplied array.
@@ -141,10 +64,71 @@ array:flatten	      Replaces any array appearing in a supplied sequence with
                       the members of the array, recursively.
 ```
 
+
+## XSLT 3.0
+"XSLT 3.0 supports "array" maps (a data structure consisting of key/value pairs, sometimes referred to in other programming languages as dictionaries, hashes, or associative arrays). This feature extends the data model, provides new syntax in XPath, and adds a number of new functions and operators" https://www.w3.org/TR/xslt-30/#whats-new-in-xslt3
+
+ XSLT 3.0 includes:
+
+- New XSLT native elements called <null/>, <boolean>, <number>, <string>, <array> and <map> (with perfect equivalence to JSON structures)
+- key value pair consists now in the value object and attach to it an attribute named "key"
+- one standard mapping JSON 2 XML conversion, and the corresponding function json-to-xml
+- one schema for json https://www.w3.org/TR/xslt-30/#schema-for-json
+- two standard stylesheet (linear and pretty print) converting XML to JSON https://www.w3.org/TR/xslt-30/#xml-to-json-stylesheet
+
+## XPATH 3.1
+
+### Short-hand syntax to construct and lookup maps and arrays
+
+- $weekdays("Sunday") returns the associated value of the key Sunday
+- [ [1, 2, 3], [4, 5, 6]](2)(2) evaluates to 5.
+- the lookup operator "?" may be used instead of parenthesis.
+    - ?name is equivalent to .("name")
+    - ?2 is equivalent to .(2)
+    - map { "first" : "Jenna", "last" : "Scott" }?first evaluates to "Jenna"
+    - [4, 5, 6]?2 evaluates to 5
+
+### Functions on map as an additional kind of item
+https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
+
+```
+op:same-key   Determines whether two atomic values can coexist as separate
+              keys within a map.
+map:merge     Returns a map that combines the entries from a number of 
+              existing maps.
+map:size      Returns the number of entries in the supplied map.
+map:keys      Returns a sequence containing all the keys present in a map.
+map:contains  Tests whether a supplied map contains an entry for a given key.
+map:get	      Returns the value associated with a supplied key in a given map.
+map:find      Searches the supplied input sequence and any contained maps and 
+              arrays for a map entry with the supplied key, and returns the 
+              corresponding values.
+map:put	      Returns a map containing all the contents of the supplied map, 
+              but with an additional entry, which replaces any existing entry 
+              for the same key.
+map:entry     Returns a map that contains a single entry (a key-value pair).
+map:remove.   Returns a map containing all the entries from a supplied map, 
+              except those having a specified key.
+map:for-each  Applies a supplied function to every entry in a map, returning the
+              concatenation of the results.
+```
+
+map:keys results can be used with all the functions on sequences.
+
+### Map as a function item
+https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
+
+$map($key) returns the same result as get($map, $key)
+
+The fact that a map is a function item allows it to be passed as an argument to higher-order functions that expect a function item as one of their arguments.
+
+
+### Functions on array as additional kind of item
+
 ### Array as a function item
 https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
 
-An array acts as a function from integer positions to associated values, so the function call $array($index) can be used to retrieve the array member at a given position. The function corresponding to the array has the signature function($index as xs:integer) as item()*. The fact that an array is a function item allows it to be passed as an argument to higher-order functions that expect a function item as one of their arguments.
+
 
 ### Higher-Order Functions
 https://www.w3.org/TR/xpath-functions-31/#higher-order-functions
