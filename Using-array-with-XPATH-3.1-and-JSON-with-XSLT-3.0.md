@@ -1,13 +1,15 @@
-# Using JSON with XPath 3.1 in XSLT 3.0
+# Using array with XPATH 3.1 and JSON with XSLT 3.0
 
 ## XPath 3.1 introduces arrays as a new data type, different from sequences:
  
-- An array is a single item, so you can have a sequence of arrays and arrays can be nested. But contrarily to sequences, $array[1] returns the entire array.
+- An array is a single item ($array[1] returns the entire array).
+- You can have a sequence of arrays.
+- Arrays can be nested.
 - An array acts as a function from integer positions to associated values, so the function call $array($index) can be used to retrieve the array member at a given position. The function corresponding to the array has the signature 
 ```
 function($index as xs:integer) as item()*
 ```
-The fact that an array is a function item allows it to be passed as an argument to higher-order functions that expect a function item as one of their arguments.
+- The fact that an array is a function item allows it to be passed as an argument to higher-order functions that expect a function item as one of their arguments.
 - A SquareArrayConstructor consists of a comma-delimited set of argument expressions. It returns an array in which each member contains the value of the corresponding argument expression. 
 ```
 [ $x, local:items(), <tautology>It is what it is.</tautology> ]
@@ -64,14 +66,16 @@ array:flatten	      Replaces any array appearing in a supplied sequence with
                       the members of the array, recursively.
 ```
 
-### Evaluation of XPATH 3.1 function arrays
-This functionality is very well suited to exploration and administration of Ordered Key-Value databases:
+### Evaluation of XPATH 3.1 function array
+This functionality is very well suited to exploration and modification of Ordered Key-Value databases:
 
 - being a consecutive integer indexed ordered list, it preserves the possibility to work on ranges
-- being a function that can be part of complex nested statements, array can be used in one liner selects through a complex articulation of Ordered Key-Value databases.
-- B-tree search can be specifically tuned thanks to carefully crafted recursive higher order functions. That is, with this higher order functions, arrays can be inspected as if they were maps. Let's we manage two parallel arrays, one with keys and the other with values at the same index as the corresponding key. Then a higher order function can be used to find the index of a specific key and this index used to retrieve the corresponding value in the other array. This is more work than using a map (which just does that under the hood), but this is largely compensated by the possibility of fine-grain tuning of each of the steps. 
+- being a function that can be repeated and nested within complex statements, array can be used in one liner selects which work on complex articulation of Ordered Key-Value databases.
+- B-tree search can be specifically tuned thanks to carefully crafted recursive higher order functions. That is, with this higher order functions, arrays can be inspected as if they were maps.
 
-## XSLT 3.0
+Let's say we manage two parallel arrays, one with keys and the other with values at corresponding indexes. Then a higher order function can find the index of a specific key to be used to retrieve the corresponding value in the other array. This is more work than using a map (which just does that under the hood), but this is largely compensated by the possibility of fine-grain tuning of each of the steps. 
+
+## Using JSON with XSLT 3.0
 "XSLT 3.0 supports "array" maps (a data structure consisting of key/value pairs, sometimes referred to in other programming languages as dictionaries, hashes, or associative arrays). This feature extends the data model, provides new syntax in XPath, and adds a number of new functions and operators" https://www.w3.org/TR/xslt-30/#whats-new-in-xslt3
 
  XSLT 3.0 includes:
