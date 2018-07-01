@@ -1,6 +1,6 @@
 # Using JSON with XPath 3.1 in XSLT 3.0
 
-XPath 3.1 introduces arrays as a new data type, different from sequences:
+## XPath 3.1 introduces arrays as a new data type, different from sequences:
  
 - An array is a single item, so you can have a sequence of arrays and arrays can be nested. But contrarily to sequences, $array[1] returns the entire array.
 - An array acts as a function from integer positions to associated values, so the function call $array($index) can be used to retrieve the array member at a given position. The function corresponding to the array has the signature 
@@ -19,7 +19,7 @@ array { $x }
 ```
 creates an array with one member for each item in the sequence to which $x is bound.
 
-## functions on arrays
+### functions on arrays
 https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
 
 ```
@@ -64,6 +64,12 @@ array:flatten	      Replaces any array appearing in a supplied sequence with
                       the members of the array, recursively.
 ```
 
+### Evaluation of XPATH 3.1 function arrays
+This functionality is very well suited to exploration and administration of Ordered Key-Value databases:
+
+- being a consecutive integer indexed ordered list, it preserves the possibility to work on ranges
+- being a function that can be part of complex nested statements, array can be used in one liner selects through a complex articulation of Ordered Key-Value databases.
+- B-tree search can be specifically tuned thanks to carefully crafted recursive higher order functions. That is, with this higher order functions, arrays can be inspected as if they were maps. Let's we manage two parallel arrays, one with keys and the other with values at the same index as the corresponding key. Then a higher order function can be used to find the index of a specific key and this index used to retrieve the corresponding value in the other array. This is more work than using a map (which just does that under the hood), but this is largely compensated by the possibility of fine-grain tuning of each of the steps. 
 
 ## XSLT 3.0
 "XSLT 3.0 supports "array" maps (a data structure consisting of key/value pairs, sometimes referred to in other programming languages as dictionaries, hashes, or associative arrays). This feature extends the data model, provides new syntax in XPath, and adds a number of new functions and operators" https://www.w3.org/TR/xslt-30/#whats-new-in-xslt3
