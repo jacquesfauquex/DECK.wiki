@@ -1,6 +1,6 @@
 We study the capabilities of Path 3.1 and XSLT 3.0 in reference to the structure of a JSON response to GET, in order to check if the structure returned is easily dealt with using this language.
 
-The election of XPath 3.1 and XSLT 3.0 as an example is somewhat arbitrary, but also may make sense. XPATH and XSLT have always been excellent to deal elegantly with trees and complex structures and now XPath 3.1 and XSLT 3.0 can be run as javascript [[see]](https://github.com/jacquesfauquex/APath/wiki/XSLT-within-JAVASCRIPT)
+The election of XPath 3.1 and XSLT 3.0 as an example is somewhat arbitrary, but also may make sense. XPATH and XSLT have always been excellent to deal elegantly with trees and complex structures and now XPath 3.1 and XSLT 3.0 can be run as javascript [[see]](https://github.com/jacquesfauquex/APath/wiki/XSLT-within-JAVASCRIPT).
 
 # Array with XPATH 3.1 and JSON with XSLT 3.0
 
