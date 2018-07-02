@@ -121,35 +121,53 @@ The new GET extends the current QIDO-RS functionality on returned attributes. Wi
 
 The response is always a JSON object (Media Type "application/json"). The "Accept" parameter is not necessary in the headers of the request and not taken into account for the response.
 
-All the parameters are as in QIDO-RS, except for "includefield" which is not allowed. Instead, a single parameter "list" is joined by an = to a coma separated list of ranges of attribute paths. If list has the value "QIDO-RS", then the attributes to be returned are those defined in the standard for QIDO-RS response.
+All the parameters are as in QIDO-RS, except for "includefield" which is not allowed. One or two parameters replace it:
+- "list=" followed by one or more APaths or APath ranges separated with a coma
+- "module=" followed by one or more module name, "QIDO-RS", "private"
+
+A same APath may be repeated once in the list and once in one or more modules. 
 
 When no object matching the search filters is found, the response has a status 204 and no body. When objects matching the search filters are found, the response has a status 200 and is made of a unique json object.
 
 ### GET response body
-The response is made of parallel arrays.
+The JSON response object is made of two arrays ("ref" and "attr").
 
-A first level contains a first array for a concatenation of the object references StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID and a second array with the corresoponding attribute selected.
+"ref" is a map indexed by "studyUID_seriesUID_instanceUID", or "studyUID_seriesUID" if the GET is level series, or "studyUID" if the GET is level study. The content of each item of the objects of this map are a list and or module names. 
 
-The items of the second array contain arrays too, one for each reference in the first array in corresponding index.
+The list and module objects are all structured with parallel arrays, that is arrays that contain correponding items at corresponding indexes. "path" lists the tagPaths of the instance, "node" lists the positional part of the APath. "vidx" 
 
-Each of the arrays of this second level contain at least two arrays, the first one for canonicalized (full path with tags, positional part and datatype) tagPath, and the second one contains the corresponding value. There may be an optional third array if keywords were also asked for in the request.
 
 ```
-[
-    [ "instanceReferences" ,... ],
-    [
-        [
-            [ "canonicalizedTagPath" ,...],
-            [ "value" ,...],
-            [ "keywordPath" ,...]
-        ]
-        ,...
-    ]
-]
+{
+  "ref": {
+    "studyUID_seriesUID_instanceUID": {
+      "list": {
+        "path": [ "00100010" ,... ],
+        "node":  [ "1" ,... ],
+        "vidx": [ 1 ,... ],
+      },
+      "module1": {
+        "path": [ "00100010" ,... ],
+        "node":  [ "1" ,... ],
+        "vidx": [ 1 ,... ],
+      },
+      ...
+    },
+    ...
+  },
+  "attr": {
+    "00100010": {
+       "varr": ["Fauquex^Jacques" ,... ]
+       "type":  "PN",
+       "key": "PatientName"
+    }
+    ,...
+  }
+}
 ```
 
 ### HEAD
-Has the same behaviour as GET and also the same response status 200 or 204, but as far as 200 is concerned, the body is not appened to the response.
+Has the same behaviour as GET and also the same response status 200 or 204, but as far as 200 is concerned, the body is not appened to the response. Instead a parameter "X-total-count" is added to the header and contains the total count of items filtered.
 
 ### DELETE
 The request has the same syntax as the GET, except for the verb DELETE.
