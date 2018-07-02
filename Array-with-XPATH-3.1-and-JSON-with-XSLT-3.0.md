@@ -1,15 +1,15 @@
-# Using array with XPATH 3.1 and JSON with XSLT 3.0
+# Array with XPATH 3.1 and JSON with XSLT 3.0
 
 ## XPath 3.1 introduces arrays as a new data type, different from sequences:
  
 - An array is a single item ($array[1] returns the entire array).
-- You can have a sequence of arrays.
 - Arrays can be nested.
 - An array acts as a function from integer positions to associated values, so the function call $array($index) can be used to retrieve the array member at a given position. The function corresponding to the array has the signature 
 ```
 function($index as xs:integer) as item()*
 ```
 - The fact that an array is a function item allows it to be passed as an argument to higher-order functions that expect a function item as one of their arguments.
+
 - A SquareArrayConstructor consists of a comma-delimited set of argument expressions. It returns an array in which each member contains the value of the corresponding argument expression. 
 ```
 [ $x, local:items(), <tautology>It is what it is.</tautology> ]
@@ -66,78 +66,51 @@ array:flatten	      Replaces any array appearing in a supplied sequence with
                       the members of the array, recursively.
 ```
 
-### Evaluation of XPATH 3.1 function array
+### Evaluation of XPATH 3.1 array
 This functionality is very well suited to exploration and modification of Ordered Key-Value databases:
 
 - being a consecutive integer indexed ordered list, it preserves the possibility to work on ranges
-- being a function that can be repeated and nested within complex statements, array can be used in one liner selects which work on complex articulation of Ordered Key-Value databases.
+- being a function that can be repeated and nested within complex statements, array can be used inside one-liner selects which work on complex articulation of Ordered Key-Value databases.
 - B-tree search can be specifically tuned thanks to carefully crafted recursive higher order functions. That is, with this higher order functions, arrays can be inspected as if they were maps.
 
 Let's say we manage two parallel arrays, one with keys and the other with values at corresponding indexes. Then a higher order function can find the index of a specific key to be used to retrieve the corresponding value in the other array. This is more work than using a map (which just does that under the hood), but this is largely compensated by the possibility of fine-grain tuning of each of the steps. 
 
 ## Using JSON with XSLT 3.0
-"XSLT 3.0 supports "array" maps (a data structure consisting of key/value pairs, sometimes referred to in other programming languages as dictionaries, hashes, or associative arrays). This feature extends the data model, provides new syntax in XPath, and adds a number of new functions and operators" https://www.w3.org/TR/xslt-30/#whats-new-in-xslt3
+https://www.w3.org/TR/xslt-30/#whats-new-in-xslt3
 
- XSLT 3.0 includes:
+"XSLT 3.0 supports maps (a data structure consisting of key/value pairs, sometimes referred to in other programming languages as dictionaries, hashes, or associative arrays) and all the other structures of JSON:
+- <null/>
+- <boolean>
+- <number>
+- <string>
+- <array>
+- <map>
 
-- New XSLT native elements called <null/>, <boolean>, <number>, <string>, <array> and <map> (with perfect equivalence to JSON structures)
-- key value pair consists now in the value object and attach to it an attribute named "key"
+keys are represented by the attribute of the same name. Example:
+```
+<map xmlns="http://www.w3.org/2005/xpath-functions">
+    <string key='updated'>2014-02-04T18:50:45</string>
+    <boolean key="uptodate">true</boolean>
+    <null key="author"/>
+    <map key='cities'>
+      <array key="Brussels">
+        <map>
+            <string key="to">London</string>
+            <number key="distance">322</number>
+        </map> 
+        <map>
+            <string key="to">Paris</string>
+            <number key="distance">265</number>
+        </map> 
+      </array>
+    </map>  
+  </map>
+```
+
+### XSLT 3.0 also includes:
 - one standard mapping JSON 2 XML conversion, and the corresponding function json-to-xml
 - one schema for json https://www.w3.org/TR/xslt-30/#schema-for-json
 - two standard stylesheet (linear and pretty print) converting XML to JSON https://www.w3.org/TR/xslt-30/#xml-to-json-stylesheet
-
-## XPATH 3.1
-
-### Short-hand syntax to construct and lookup maps and arrays
-
-- $weekdays("Sunday") returns the associated value of the key Sunday
-- [ [1, 2, 3], [4, 5, 6]](2)(2) evaluates to 5.
-- the lookup operator "?" may be used instead of parenthesis.
-    - ?name is equivalent to .("name")
-    - ?2 is equivalent to .(2)
-    - map { "first" : "Jenna", "last" : "Scott" }?first evaluates to "Jenna"
-    - [4, 5, 6]?2 evaluates to 5
-
-### Functions on map as an additional kind of item
-https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
-
-```
-op:same-key   Determines whether two atomic values can coexist as separate
-              keys within a map.
-map:merge     Returns a map that combines the entries from a number of 
-              existing maps.
-map:size      Returns the number of entries in the supplied map.
-map:keys      Returns a sequence containing all the keys present in a map.
-map:contains  Tests whether a supplied map contains an entry for a given key.
-map:get	      Returns the value associated with a supplied key in a given map.
-map:find      Searches the supplied input sequence and any contained maps and 
-              arrays for a map entry with the supplied key, and returns the 
-              corresponding values.
-map:put	      Returns a map containing all the contents of the supplied map, 
-              but with an additional entry, which replaces any existing entry 
-              for the same key.
-map:entry     Returns a map that contains a single entry (a key-value pair).
-map:remove.   Returns a map containing all the entries from a supplied map, 
-              except those having a specified key.
-map:for-each  Applies a supplied function to every entry in a map, returning the
-              concatenation of the results.
-```
-
-map:keys results can be used with all the functions on sequences.
-
-### Map as a function item
-https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
-
-$map($key) returns the same result as get($map, $key)
-
-The fact that a map is a function item allows it to be passed as an argument to higher-order functions that expect a function item as one of their arguments.
-
-
-### Functions on array as additional kind of item
-
-### Array as a function item
-https://www.w3.org/TR/xpath-functions-31/#maps-and-arrays
-
 
 
 ### Higher-Order Functions
