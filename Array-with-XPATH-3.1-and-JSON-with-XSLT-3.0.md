@@ -79,13 +79,14 @@ Let's say we manage two parallel arrays, one with keys and the other with values
 https://www.w3.org/TR/xslt-30/#whats-new-in-xslt3
 
 "XSLT 3.0 supports maps (a data structure consisting of key/value pairs, sometimes referred to in other programming languages as dictionaries, hashes, or associative arrays) and all the other structures of JSON:
-- <null/>
-- <boolean>
-- <number>
-- <string>
-- <array>
-- <map>
-
+```
+<null/>
+<boolean>
+<number>
+<string>
+<array>
+<map>
+```
 keys are represented by the attribute of the same name. Example:
 ```
 <map xmlns="http://www.w3.org/2005/xpath-functions">
@@ -106,14 +107,44 @@ keys are represented by the attribute of the same name. Example:
     </map>  
   </map>
 ```
-
-### XSLT 3.0 also includes:
+XSLT 3.0 also includes:
 - one standard mapping JSON 2 XML conversion, and the corresponding function json-to-xml
 - one schema for json https://www.w3.org/TR/xslt-30/#schema-for-json
 - two standard stylesheet (linear and pretty print) converting XML to JSON https://www.w3.org/TR/xslt-30/#xml-to-json-stylesheet
 
+## XSLT 3.0 map
+[Definition: A map is a function that associates a set of keys with values, resulting in a collection of key / value pairs.] [Definition: Each key / value pair in a map is called an entry.] [Definition: The value associated with a given key is called the associated value of the key.]
 
-### Higher-Order Functions
+Since map is also a function: Invoking the map as a function item has the same effect as calling get: that is, when $map is a map, the expression $map($K) is equivalent to map:get($map, $K). Similarly, the expression map:get(map:get(map:get($map, 'employee'), 'name'), 'first') can be written as $map('employee')('name')('first').
+
+Moreover, being functions maps may be used inside Higher-Order functions.
+
+### functions on maps
+https://www.w3.org/TR/xpath-functions-31/#map-functions
+
+```
+op:same-key	Determines whether two atomic values can coexist as separate keys
+                within a map.
+map:merge	Returns a map that combines the entries from a number of existing
+                maps.
+map:size	Returns the number of entries in the supplied map.
+map:keys	Returns a sequence containing all the keys present in a map
+map:contains	Tests whether a supplied map contains an entry for a given key
+map:get	        Returns the value associated with a supplied key in a given map.
+map:find	Searches the supplied input sequence and any contained maps and
+                arrays for a map entry with the supplied key, and returns the
+                corresponding values.
+map:put	        Returns a map containing all the contents of the supplied map,
+                but with an additional entry, which replaces any existing entry
+                for the same key.
+map:entry	Returns a map that contains a single entry (a key-value pair).
+map:remove	Returns a map containing all the entries from a supplied map,
+                except those having a specified key.
+map:for-each	Applies a supplied function to every entry in a map, returning
+                the concatenation of the results.
+```
+
+## Higher-Order Functions
 https://www.w3.org/TR/xpath-functions-31/#higher-order-functions
 
 Functions that accept functions among their arguments, or that return functions in their result, are described in this specification as higher-order functions.
