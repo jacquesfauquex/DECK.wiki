@@ -1,6 +1,12 @@
 # XSLT within JAVASCRIPT
 
-For long, XSLT 1.0 has been available in most browsers. But XSLT 2.0 never made its way through. Fortunately, Thanks to Saxonica and Michael Kay, XSLT 3.0 is making its way to the browsers by way of xslt compiled code interpreted by javascript.
+For long, XSLT 1.0 has been available in most browsers. But XSLT 2.0 never made its way through.
+
+Meanwhile javascript become more powerful and faster, with excellent implementations in all the main browsers.
+
+Fortunately, Thanks to Saxonica and Michael Kay, XSLT 3.0 is making its way to the browsers now by way of xslt compiled code interpreted by javascript.
+
+Json (fundamental representation of objects in javascript) is a data model much more restricted than the one of xml. An excellent paper shows the differences and opens up interesting tracks for complicate data management ( https://www.saxonica.com/papers/xmlprague-2016mhk.pdf )
 
 (to be continued)
 
