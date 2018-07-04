@@ -6,7 +6,8 @@ Meanwhile javascript become more powerful and faster, with excellent implementat
 
 Fortunately, Thanks to Saxonica and Michael Kay, XSLT 3.0 is making its way to the browsers now by way of xslt compiled code interpreted by javascript.
 
-Json (fundamental representation of objects in javascript) is a data model much more restricted than the one of xml. An excellent paper shows the differences and opens up interesting tracks for complicate data management ( https://www.saxonica.com/papers/xmlprague-2016mhk.pdf )
+JSON (fundamental representation of objects in javascript) is a data model much more restricted than the one of xml. An excellent paper shows the differences and opens up interesting tracks for complicate data management ( https://www.saxonica.com/papers/xmlprague-2016mhk.pdf )
+json-to-xml and xml-to-json can be used as the first and last step of complex transformations which make use of the ancestor axis and sibling axis (concepts which don't exist in JSON data model.
 
 (to be continued)
 
