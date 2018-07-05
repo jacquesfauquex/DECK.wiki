@@ -1,5 +1,5 @@
 # DICOM APath
-Ordered key-value representation of DICOM instances for big data and machine learning
+Ordered keypath-value representation of DICOM instances for big data and machine learning
 
 ## Background
 
@@ -82,7 +82,7 @@ The same tag path can be represented in a savvy binary variant as a byte string.
 * In case the tag path also contains a positional part, we append a byte 0xFF and then the positional part as a multiple of 4 bytes, Each of the groups of 4 bytes correspond to the same group in the conceptual part and are written as big endian 4 bytes unsigned integer, that is with the most significative bytes first.
 * If the JSON format ends with the datatype, the binary one ends also with the two bytes corresponding to the datatype.
 
-This binary representation allows clasification performed on the whole string of bytes from left to right without the need to pay attention to what belongs to the conceptual part, positional part or datatype one. There is also no need to invert the order of any group of bytes.
+This binary representation allows clasification performed on the whole string of bytes from left to right without the need to pay attention to what belongs to the conceptual part, positional part or datatype one. There is also no need to invert the order of any group of bytes. We discovered that this type of representation is called trie in computer science ( https://en.wikipedia.org/wiki/Trie ).
 
 Moreover, the binary format contains indication of if it contains positional information or data type information thanks to the length of the tag-path.
 
