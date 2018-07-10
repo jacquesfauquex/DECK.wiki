@@ -40,6 +40,7 @@ An ascii tag-path is represented as follows:
 
 * Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag `bbbbbbbb` included in the (first) item of sequence designed by tag aaaaaaaa;
 * aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "$" (dollar) after the conceptual part. For instance aaaaaaaa.bbbbbbbb$2.1 means the first value of attribute `bbbbbbbb` of item 2 of the sequence `aaaaaaaa`;
+* If the attribute contains a numeric array, we do not repeat the complete tagpath for each of the items of the array. Instead we use one tagpath terminated by a dot instead of the index of the value.  For instance aaaaaaaa.bbbbbbbb$2.. means all the values of attribute `bbbbbbbb` of item 2 of the sequence `aaaaaaaa`;
 * In many cases the sequence contains a unique item containing a monovalued attribute. In theses cases, the appendix may be omitted. For instance `aaaaaaaa.bbbbbbbb` equals `aaaaaaaa.bbbbbbbb$1.1`;
 * The data type may be appended with a "~" (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part. This appendix is optional, unless:
 
@@ -130,39 +131,64 @@ A same APath may be repeated once in the list and once in one or more modules.
 When no object matching the search filters is found, the response has a status 204 and no body. When objects matching the search filters are found, the response has a status 200 and is made of a unique json object.
 
 ### GET response body
-The JSON response object is made of two arrays ("ref" and "attr").
+The JSON response object is an object made of:
 
-"ref" is a map indexed by "studyUID_seriesUID_instanceUID", or "studyUID_seriesUID" if the GET is level series, or "studyUID" if the GET is level study. The content of each item of the objects of this map are a list and or module names. 
+- req, which repeats the request url invoked witout the offset and limit parameters
+- resp indicates the range of matches returned, the total count of matches and the request uri for the next page.
+- data contains the data of the matches
+- dict contains vr, keyword and eventually other information on the tags used within the data
 
-The list and module objects are all structured with parallel arrays, that is arrays that contain correponding items at corresponding indexes. "path" lists the tagPaths of the instance, "node" lists the positional part of the APath. "vidx" 
+data in turn contains two or more parallel arrays. Same index items in these arrays correspond to a same dicom object. The array uids is the reference of the object by means of its uids. If it is a study, this is the StudyInstanceUID. If it is a series, this is a composition of StudyInstanceUID and SeriesInstanceUID. If it is a SOP instance, this is a composition of StudyInstanceUID, SeriesInstanceUID and SOPInstanceUID. Data second and following array(s) is(are) either  an array called list (corresponding to parameter list) or an array called moduleX (corresponding to one item of the parameter module). These array "list" or "moduleX" contain one JSON object for each of the DICOM objetcs in the response. The JSON object is made of two parallel arrays called apath and value which list the attributes and their corresponding values.
 
+The values can be:
+
+- string
+- number
+- array (in the case of attributes with list of numeric values)
+- null (in the case of attribute without value)
+- object (in the case of BulkdataURI)
 
 ```
 {
-  "ref": {
-    "studyUID_seriesUID_instanceUID": {
-      "list": {
-        "path": [ "00100010" ,... ],
-        "node":  [ "1" ,... ],
-        "vidx": [ 1 ,... ],
-      },
-      "module1": {
-        "path": [ "00100010" ,... ],
-        "node":  [ "1" ,... ],
-        "vidx": [ 1 ,... ],
-      },
-      ...
+    "req": "http://",
+    "resp": {
+        "offset": 1,
+        "limit": 20,
+        "count": 100,
+        "next": "http://"
     },
-    ...
-  },
-  "attr": {
-    "00100010": {
-       "varr": ["Fauquex^Jacques" ,... ]
-       "type":  "PN",
-       "key": "PatientName"
+    "data": {
+        "uids": [
+            "studyUID_seriesUID_instanceUID"
+        ],
+        "list": [
+            {
+                "apath": [
+                    "aaaaaaaa.bbbbbbbb",
+                    "cccccccc",
+                    "dddddddd",
+                    "eeeeeeee"
+                ],
+                "value": [
+                    "X^Y",
+                    6,
+                    null,
+                    {"bulkdataURI": "http://"}
+                ]
+            }
+        ],
+        "module1": [
+            {
+                "apath": ["00100010"],
+                "value": ["X^Y"]
+            }
+        ]
+    },
+    "dict": {
+        "tag": ["00100010"],
+        "vr": ["PN"],
+        "key": ["PatientName"]
     }
-    ,...
-  }
 }
 ```
 
