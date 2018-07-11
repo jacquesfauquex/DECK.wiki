@@ -166,13 +166,13 @@ The values can be:
             {
                 "apath": [
                     "aaaaaaaa.bbbbbbbb",
-                    "cccccccc",
+                    "cccccccc$.~FD",
                     "dddddddd",
                     "eeeeeeee"
                 ],
                 "value": [
                     "X^Y",
-                    6,
+                    [ 6.5454 , 6.4343 ],
                     null,
                     {"bulkdataURI": "http://"}
                 ]
@@ -180,8 +180,8 @@ The values can be:
         ],
         "module1": [
             {
-                "apath": ["00100010"],
-                "value": ["X^Y"]
+                "apath": [],
+                "value": []
             }
         ]
     },
