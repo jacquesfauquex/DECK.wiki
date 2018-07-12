@@ -156,7 +156,8 @@ The values can be:
         "offset": 1,
         "limit": 20,
         "count": 100,
-        "next": "http://"
+        "next": "http://",
+        "date": isoDate
     },
     "data": {
         "uids": [
