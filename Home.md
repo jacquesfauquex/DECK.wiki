@@ -151,7 +151,10 @@ The values can be:
 
 ```
 {
-    "req": "http://",
+    "req":  {
+        "uri": "http://",
+        "date": isodate
+    },
     "resp": {
         "offset": 1,
         "limit": 20,
