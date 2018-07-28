@@ -7,21 +7,21 @@ DICOM binary metadata format improves the basic key/value paradigma in three axi
 
 * the attributes are orderered within lists in function of 4-byte tags identifying each attribute.
 * an attribute can be multivalued,
-* an attribute can be the root for for an array of enclosed ordered lists of attributes
+* an attribute can be the root of an array of enclosed ordered lists of attributes
 
-A translation of the binary model to XML opened up a kind of discrete access to any attribute thanks to XPath. The XML schema also introduced an alternative indexing by means of keywords.
+A translation of the binary model to XML facilitated the discrete access to any attribute of the root ordered list, or of enclosed ones, thanks to XPath. The XML schema also introduced an alternative indexing by means of keywords, which are not ordered alphabetically within the ordered list.
 
-Another translation of the binary model to JSON simplified the parsing of subsets of metadata in QIDO responses from ecmascript (javascript) and the many other languages which support maps objects (also called associative array, or dictionary).
+Another translation of the binary model to JSON simplified the parsing of subsets of metadata in QIDO responses using ecmascript (javascript) and the many other languages which support maps objects (also called associative array, or dictionary).
 
-Both the XML and JSON traductions are text-based representations derived from the explicit binary syntaxis. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginnning and end tags, etc) by textual markup.
+Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginnning and end tags, etc) by textual markup.
 
-Data typing is also simplified with the use of generic text-based types: UTF-8 string, base64 UTF-8 string and number instead of the gran variety of DICOM binary data types. The original datatype name is written as a property of the attribute in order to facilitate backward translation to the binary representation.
+Data typing is also simplified with the use of generic text-based types: UTF-8 string, base64 ascii string and number, instead of the gran variety of DICOM binary data types. The original datatype name is written as a property of the attribute in order to facilitate backward translation to the binary representation. This is why we stated earlier that XML and JSON traducciones are derives from the explicit binary syntax.
 
 No doubt these new representations were great improvement for human readability and use over the web.
 
 But on the other hand, text tags and keywords, text markup, the additional layer of JSON object description and generic datatypes are counter productive for big data and machine learning tasks, which are performed orders of magnitude faster on size- and indexation- optimized flat key-value ordered lists.
 
-For big data and machine learning, we created a new representation called APath (Attribute Path) which represents the DICOM instance as an ordered flat list of key-value pairs. The asonance of "APath" with "XPath" is on purpose.
+With big data and machine learning in mind, and also pacs, we postulate the creation of a new representation which represents the DICOM instance as an ordered flat list of key-value pairs. We call it "APath" (Attribute Path). The asonance of "APath" with "XPath" is on purpose.
 
 The APath representation can be translated  back and forth from and to binary, XML and JSON representations.
 
@@ -33,7 +33,11 @@ In DICOM representations, the attributes shall be ordered in ascending order. Th
 * from a specific location in the stream, a parser knows if another tag is to be found before the current one or after it,
 * pixels come last.
 
-We found it to be too little benefits. We believe that this requirement is excelent for fast discreet access to attributes or range of attributes, which is a pre-condition for efficient big data work. We just need to define the representation which makes better use of this rule. APath (=AttributePath), of which the fundamental variant it the "ascii tag-path", is designed with this objective as its main motivation.
+All of these benefits are associated exclusively to attributes of the root ordered list. We found it to be too little benefits.  
+
+We believe that the requirement of ordered list is excelent for fast discreet access to attributes or range of attributes, which is a pre-condition for efficient big data work. We just need to define the representation which makes better use of this rule.
+
+APath (=AttributePath), of which the fundamental variant it the "ascii tag-path", is designed with this objective as its main motivation.
 
 ### ascii tag-path 
 An ascii tag-path is represented as follows:
