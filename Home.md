@@ -44,7 +44,7 @@ APath (=AttributePath) is designed with this objective as its main motivation.
 The tag paths in APath can be written in ascii or in binary.
 An ASCII tag path is represented as follows:
 
-* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag `bbbbbbbb` included in the (first) item of sequence designed by tag aaaaaaaa;
+* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag bbbbbbbb included in the (first) item of sequence designed by tag aaaaaaaa;
 * aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "$" (dollar) after the conceptual part. For instance aaaaaaaa.bbbbbbbb$2.1 means the first value of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
 * If the attribute contains a numeric array, we do not repeat the complete tagpath for each of the items of the array. Instead we use one tagpath terminated by a asterisk instead of the index of the value.  For instance aaaaaaaa.bbbbbbbb$2.* means all the values of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
 * In many cases the sequence contains a unique item containing a monovalued attribute. In theses cases, the appendix may be omitted. For instance aaaaaaaa.bbbbbbbb equals aaaaaaaa.bbbbbbbb$1.1;
@@ -70,7 +70,7 @@ The tag path range is the primitive way to use tag-paths in filters.
 * ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest descendent the upper boundary. For instance -aaaaaaaa.+ is an upper boundary which will include aaaaaaaa.bbbbbbbb
 * When there is nothing after the hyphen or no hyphen at all, the parser creates an implicit upper bound equal to the lower one followed by ".+"
 
-`00100010` is equal to `00100010.+` This include every posible tag-path pointing to the patient name
+00100010 is equal to 00100010.+ This include every posible tag-path pointing to the patient name
 
     * 00100010 (concept)
     * 00100010$1 (concept+position)
