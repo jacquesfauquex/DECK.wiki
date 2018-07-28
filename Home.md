@@ -77,25 +77,25 @@ The tag path range is the primitive way to use tag-paths in filters.
     * 00100010$1~PN (concept+position+datatype)
     * 00100010~PN (concept+datatype)
 
-* ".+" alone means a range including all tag-paths of the dataset.
+* .+ alone means a range including all tag-paths of the dataset.
 
-It is worth observing that this syntaxis is regex-friendly. All but the dot are normal characters. Dot represents any character but is always in the same position in any tag-path. Dot plus captures everything until a "$" or a "~" appears in the string.
+It is worth observing that this syntaxis is regex-friendly. All but the dot are normal characters. Dot represents any character at this position in the tag-path. Dot plus captures everything.
 
-### Binary APath
-The same tag path can be represented in a savvy binary variant as a byte string.
+### Binary tag path
+The same tag path can be represented in a savvy binary variant.
 
-* Simple tag-path are represented by a multiple of 4 bytes. For instance, 00101002.00100020 would be represented by the byte string 0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20.
+* Simple tag path are represented by a multiple of 4 bytes. For instance, 00101002.00100020 would be represented by the bytes 0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20.
 * In case the tag path also contains a positional part, we append a byte 0xFF and then the positional part as a multiple of 4 bytes, Each of the groups of 4 bytes correspond to the same group in the conceptual part and are written as big endian 4 bytes unsigned integer, that is with the most significative bytes first.
-* If the JSON format ends with the datatype, the binary one ends also with the two bytes corresponding to the datatype.
+* If the tag path ends with the datatype, the binary variant ends also with the two bytes corresponding to the ascii representation of the datatype.
 
-This binary representation allows clasification performed on the whole string of bytes from left to right without the need to pay attention to what belongs to the conceptual part, positional part or datatype one. There is also no need to invert the order of any group of bytes. We discovered that this type of representation is called trie in computer science ( https://en.wikipedia.org/wiki/Trie ).
+This binary variant allows clasification performed on the whole tag path read from left to right without the need to pay attention to what belongs to the conceptual part, positional part or datatype one. There is also no need to invert the order of any group of bytes (because we write the positional part using big endian order. This type of representation is called trie in computer science ( https://en.wikipedia.org/wiki/Trie ).
 
-Moreover, the binary format contains indication of if it contains positional information or data type information thanks to the length of the tag-path.
+The binary variant tag path length is function of the presence or not of the positional and datatype parts. The modulo after division by 4 indicates the following contents: 
 
-* modulus 0 indicates that it is purely conceptual
-* modulus 1 indicates that half of it is conceptual and half of it is positional (with a 0xFF inbetween)
-* modulus 2 indicates that it is conceptual and ends with two bytes informing of the data type
-* modulus 3 indicates that it ends with two bytes informing of the data type and is made of two parts separated by FF for the conceptual and positional information in the tag-path.
+* modulo 0 indicates that it is purely conceptual
+* modulo 1 indicates that half of it is conceptual and half of it is positional (with a 0xFF inbetween)
+* modulo 2 indicates that it is conceptual and ends with two bytes informing of the data type
+* modulo 3 indicates that it ends with two bytes informing of the data type and is made of two parts separated by FF for the conceptual and positional information in the tag-path.
 
 ## Values
 value formats follow Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard, with one exception: PN, which components are represented in only one string made of segments separated by ^ and =.
