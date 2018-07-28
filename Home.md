@@ -21,31 +21,33 @@ No doubt these new representations were great improvement for human readability 
 
 But on the other hand, text tags and keywords, text markup, the additional layer of JSON object description and generic datatypes are counter productive for big data and machine learning tasks, which are performed orders of magnitude faster on size- and indexation- optimized flat key-value ordered lists.
 
-With big data and machine learning in mind, and also pacs, we postulate the creation of a new representation which represents the DICOM instance as an ordered flat list of key-value pairs. We call it "APath" (Attribute Path). The asonance of "APath" with "XPath" is on purpose.
+With big data and machine learning in mind, and also pacs, we postulate the creation of a new representation which represents the DICOM instance as an ordered flat list of keypath-value pairs. We call it "APath" (Attribute Path). The asonance of "APath" with "XPath" is on purpose.
 
 The APath representation can be translated  back and forth from and to binary, XML and JSON representations.
 
 ## Tags in ascending order
-In DICOM representations, the attributes shall be ordered in ascending order. This rule is currently originating some benefits:
+In DICOM representations, the attributes shall be ordered in ascending order. This rule is currently originating very few benefits:
 
 * group 2 comes first,
-* text encoding is defined before any other attributes in the dataset,
-* from a specific location in the stream, a parser knows if another tag is to be found before the current one or after it,
+* text encoding of the root dataset is defined before any other attributes,
 * pixels come last.
 
-All of these benefits are associated exclusively to attributes of the root ordered list. We found it to be too little benefits.  
+In a serialization of these representations, the order is disrupted by the enclosure of encapsulated ordered lists containing attributes of lower tag than the current tag in the root list.
 
-We believe that the requirement of ordered list is excelent for fast discreet access to attributes or range of attributes, which is a pre-condition for efficient big data work. We just need to define the representation which makes better use of this rule.
+The benefits associated to the ascending order of tags of attributes can only be ripped after parsing a DICOM serialized object and creating in memory related structures for each of the root and enclosed dataset, as is the case when using XPath.
 
-APath (=AttributePath), of which the fundamental variant it the "ascii tag-path", is designed with this objective as its main motivation.
+We believe that the requirement of ordered is excelent for fast discreet access to attributes or range of attributes, which is a pre-condition for efficient big data work. We just need to define a representation which makes better use of this rule. This is done when we replace the tag of an attribute by a tag path, that is a concatenation of the context tags at the left of the attribute tag.
 
-### ascii tag-path 
-An ascii tag-path is represented as follows:
+APath (=AttributePath) is designed with this objective as its main motivation.
+
+### ASCII tag path
+The tag paths in APath can be written in ascii or in binary.
+An ASCII tag path is represented as follows:
 
 * Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag `bbbbbbbb` included in the (first) item of sequence designed by tag aaaaaaaa;
-* aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "$" (dollar) after the conceptual part. For instance aaaaaaaa.bbbbbbbb$2.1 means the first value of attribute `bbbbbbbb` of item 2 of the sequence `aaaaaaaa`;
-* If the attribute contains a numeric array, we do not repeat the complete tagpath for each of the items of the array. Instead we use one tagpath terminated by a dot instead of the index of the value.  For instance aaaaaaaa.bbbbbbbb$2.. means all the values of attribute `bbbbbbbb` of item 2 of the sequence `aaaaaaaa`;
-* In many cases the sequence contains a unique item containing a monovalued attribute. In theses cases, the appendix may be omitted. For instance `aaaaaaaa.bbbbbbbb` equals `aaaaaaaa.bbbbbbbb$1.1`;
+* aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "$" (dollar) after the conceptual part. For instance aaaaaaaa.bbbbbbbb$2.1 means the first value of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
+* If the attribute contains a numeric array, we do not repeat the complete tagpath for each of the items of the array. Instead we use one tagpath terminated by a asterisk instead of the index of the value.  For instance aaaaaaaa.bbbbbbbb$2.* means all the values of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
+* In many cases the sequence contains a unique item containing a monovalued attribute. In theses cases, the appendix may be omitted. For instance aaaaaaaa.bbbbbbbb equals aaaaaaaa.bbbbbbbb$1.1;
 * The data type may be appended with a "~" (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part. This appendix is optional, unless:
 
     * the attribute is an empty sequence,
@@ -53,21 +55,19 @@ An ascii tag-path is represented as follows:
     * the attribute in the dictionary DICOM supports more than one data type,
     * the attribute is not present in the dictionary DICOM.
 
-* The sequence start tag only appears a a placeholder for empty sequence. Else it doesn't appear. It is represented with a zero in the positional part, a datatype "SQ" and a corresponding null value. For instance, aaaaaaaa$0~SQ . This markup is necessary in order to register an empty sequence type 2.
+* The sequence start tag only appears as a placeholder for empty sequence. Else it doesn't appear. It is represented with a zero in the positional part, a datatype "SQ" and a corresponding null value. For instance, aaaaaaaa$0~SQ . This markup is necessary in order to register an empty sequence type 2.
 * In the same way, an empty item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding null value. For instance, aaaaaaaa$1~SQ (1 being the number of the item).
 
-### some reflexions on the ASCII tag-path 
-The URL safe and URL sub-delim characters used mean that a tag-path can be used within an URL.
+### some reflexions on the ASCII tag path 
+The URL safe and URL sub-delim characters which were chosen allow the use of a tag path without escaping within an URL.
 
-The ASCII value of the separators, together with the alphanumeric segments, make sure that when a binary or ASCII clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time.
+The ASCII value of the separators and alphanumeric segments make sure that when a clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time in the tag path.
 
-When the path is written in ASCII, it is possible to substitute the tags by the corresponding keywords, to make the path more legible (second variant of the APath). Doing so, the path gets much larger and less adequate for searching functions. But it is perfectly reasonable to leave the choice to the user, and then on the server side, to translate keywords into tags in order to beneficiate from searches on ordered tag-path lists.
-
-### ascii tag-path range
-The tag-path range is the primitive way to use tag-paths in filters.
+### ASCII tag path range
+The tag path range is the primitive way to use tag-paths in filters.
 
 * "-" (hyphen) articulates the lower and upper boundaries of a range of tag-paths.
-* ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest descendent the upper boundary. For instance `-aaaaaaaa.+` is an upper boundary which will include `aaaaaaaa.bbbbbbbb`
+* ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest descendent the upper boundary. For instance -aaaaaaaa.+ is an upper boundary which will include aaaaaaaa.bbbbbbbb
 * When there is nothing after the hyphen or no hyphen at all, the parser creates an implicit upper bound equal to the lower one followed by ".+"
 
 `00100010` is equal to `00100010.+` This include every posible tag-path pointing to the patient name
