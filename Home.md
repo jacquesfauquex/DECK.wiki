@@ -15,15 +15,15 @@ Another translation of the binary model to JSON simplified the parsing of subset
 
 Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginnning and end tags, etc) by textual markup.
 
-Data typing is also simplified with the use of generic text-based types: UTF-8 string, base64 ascii string and number, instead of the gran variety of DICOM binary data types. The original datatype name is written as a property of the attribute in order to facilitate backward translation to the binary representation. This is why we stated earlier that XML and JSON traducciones are derives from the explicit binary syntax.
+Data typing is also simplified with the use of generic text-based types: UTF-8 string, base64 ascii string and number, instead of the variety of DICOM binary data types. The original data type name is written as a property of the attribute in order to facilitate backward translation to the binary representation. This is why we stated earlier that XML and JSON traductions are derived from the explicit binary syntax.
 
-No doubt these new representations were great improvement for human readability and use over the web.
+No doubt these new representations were a great improvement for human readability and use over the web.
 
 But on the other hand, text tags and keywords, text markup, the additional layer of JSON object description and generic datatypes are counter productive for big data and machine learning tasks, which are performed orders of magnitude faster on size- and indexation- optimized flat key-value ordered lists.
 
-With big data and machine learning in mind, and also pacs, we postulate the creation of a new representation which represents the DICOM instance as an ordered flat list of keypath-value pairs. We call it "APath" (Attribute Path). The asonance of "APath" with "XPath" is on purpose.
+With big data and machine learning in mind, and also pacs design, we postulate the creation of a new representation of DICOM instances as an ordered flat list of keypath-value pairs. We call it "APath" (Attribute Path). The asonance of "APath" with "XPath" is on purpose.
 
-The APath representation can be translated  back and forth from and to binary, XML and JSON representations.
+The APath representation can be translated back and forth from and to binary, XML and JSON representations.
 
 ## Tags in ascending order
 In DICOM representations, the attributes shall be ordered in ascending order. This rule is currently originating very few benefits:
@@ -58,7 +58,11 @@ An ASCII tag path is represented as follows:
 * The sequence start tag only appears as a placeholder for empty sequence. Else it doesn't appear. It is represented with a zero in the positional part, a datatype "SQ" and a corresponding null value. For instance, aaaaaaaa$0~SQ . This markup is necessary in order to register an empty sequence type 2.
 * In the same way, an empty item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding null value. For instance, aaaaaaaa$1~SQ (1 being the number of the item).
 
-### some reflexions on the ASCII tag path 
+### some reflexions on the ASCII tag path
+APath represents a DICOM instance as a unique indexed collection, which implies that any attribute can be find with very efficient algorithms, including binary tree searching.
+
+Index comparison can also be optimized, based on the minimal left bytes only of the indexes to be ordered
+
 The URL safe and URL sub-delim characters which were chosen allow the use of a tag path without escaping within an URL.
 
 The ASCII value of the separators and alphanumeric segments make sure that when a clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time in the tag path.
