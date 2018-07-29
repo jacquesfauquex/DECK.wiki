@@ -101,14 +101,12 @@ The binary variant tag path length is function of the presence or not of the pos
 value formats follow Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard, with one exception: PN, which components are represented in only one string made of segments separated by ^ and =.
 
 ## API REST and backend server
-APath representation optimized for big data is specified as a generic API made of commands REST and JSON objects which can easily drive key-value databases. It should be possible to use other types of datastore backends, but it is supposed that performance would be orders of magnitude faster when the backend is an ordered key-value database.[[Key-Value databases]](https://github.com/jacquesfauquex/APath/wiki/Key-value-databases)
+APath representation optimized for big data is specified as a generic API made of commands REST con JSON objects which can easily drive key-value databases. It should be possible to use other types of datastore backends, but it is supposed that performance would be orders of magnitude faster when the backend is an ordered key-value database.[[Key-Value databases]](https://github.com/jacquesfauquex/APath/wiki/Key-value-databases)
 
-For sure, HTTP methods GET, DELETE and PUT shall be provided to mimic key-value database operations on atributes.
-
-But we will also define a method POST for scripts building higher level functions using the atomic GET, DELETE and PUT operations on the server side. 
+HTTP methods GET, DELETE and PUT are provided to communicate with the key-value database. We also define a method POST for higher level functions scripts using the atomic GET, DELETE and PUT to be executed on the server. 
 
 ### GET
-HTTP GET is the basis for actual WADO-RS and QIDO-RS.
+HTTP GET is the basis for actual WADO-RS and QIDO-RS command:
 
 * RetrieveStudy, RetrieveSeries, RetrieveInstance,RetrieveFrame, 
 * RetrieveBulkdata, 
@@ -116,7 +114,7 @@ HTTP GET is the basis for actual WADO-RS and QIDO-RS.
 * RetrieveStudyRendered, RetrieveSeriesRendered, RetrieveInstanceRendered, RetrieveFramesRendered,
 * SearchForStudies, SearchForSeries, SearchForInstances
 
-The new GET extends the current QIDO-RS functionality on returned attributes. With the new functionality, it is posible to return a list of attributes limited to the ones specified in the request. The new GET is called with the suffix "/attributes" appened to the corresponding QIDO-RS path:
+The new GET extends the current QIDO-RS functionality on returned attributes. With the new functionality, it is posible to return a list of attributes limited to the ones specified in the request (can be one or more, a module, or even a complete instance as in a WADO command). The new GET is called with the suffix "/attributes" appened to the corresponding QIDO-RS path:
 
 * <SERVICE>/studies/attributes?
 * <SERVICE>/studies/{StudyInstanceUID}/series/attributes?
@@ -129,9 +127,9 @@ The response is always a JSON object (Media Type "application/json"). The "Accep
 
 All the parameters are as in QIDO-RS, except for "includefield" which is not allowed. One or two parameters replace it:
 - "list=" followed by one or more APaths or APath ranges separated with a coma
-- "module=" followed by one or more module name, "QIDO-RS", "private"
+- "module=" followed by the name of one or more modules, "QIDO-RS", "private"
 
-A same APath may be repeated once in the list and once in one or more modules. 
+If a same APath may be repeated once in the list and once in one module, it will appear twice in the response.
 
 When no object matching the search filters is found, the response has a status 204 and no body. When objects matching the search filters are found, the response has a status 200 and is made of a unique json object.
 
@@ -141,9 +139,10 @@ The JSON response object is an object made of:
 - req, which repeats the request url invoked witout the offset and limit parameters
 - resp indicates the range of matches returned, the total count of matches and the request uri for the next page.
 - data contains the data of the matches
-- dict contains vr, keyword and eventually other information on the tags used within the data
+- dict contains vr, keyword and eventually other information (module, etc) corresponding to the tag paths used within the data
 
-data in turn contains two or more parallel arrays. Same index items in these arrays correspond to a same dicom object. The array uids is the reference of the object by means of its uids. If it is a study, this is the StudyInstanceUID. If it is a series, this is a composition of StudyInstanceUID and SeriesInstanceUID. If it is a SOP instance, this is a composition of StudyInstanceUID, SeriesInstanceUID and SOPInstanceUID. Data second and following array(s) is(are) either  an array called list (corresponding to parameter list) or an array called moduleX (corresponding to one item of the parameter module). These array "list" or "moduleX" contain one JSON object for each of the DICOM objetcs in the response. The JSON object is made of two parallel arrays called apath and value which list the attributes and their corresponding values.
+data in turn contains two or more parallel arrays. Same index items in these arrays correspond to a same dicom object. The array uids is the reference of the object by means of its uids. If the objects of the response are studies, the array will contain StudyInstanceUIDs.  If the objects of the response are series,  the array will contain a composition of StudyInstanceUID and SeriesInstanceUID. If the objects of the response are SOP instances, the array will contain a composition of StudyInstanceUID, SeriesInstanceUID and SOPInstanceUID.
+Data second and following parallel array(s) is(are) either an array called list (corresponding to parameter list or arrays called moduleX, moduleY, ... (corresponding to one item of the parameter module). These arrays list or moduleX, moduleY, ... contain one JSON object for each of the DICOM objetcs in the response. The JSON object is made of two parallel arrays called apath and value which list the attributes and their corresponding values.
 
 The values can be:
 
@@ -212,7 +211,7 @@ If the action was successful, the methods returns a status 204 and no body.
 ### PUT
 The request is similar to the GET, except for the verb PUT. There is no parameter, but a body which adopts the same formats as the body of the response to the GET.
 
-The answer is a 201 if there were no instance with the SOPInstanceUID or a 204.
+The answer is a 201 if the result is a creation or 204 if it is a modification.
 
 ### POST
 The command GET, HEAD, DELETE and PUT on DICOM attributes get all the more interesting when combined together with conditional and loop logics. If this process is performed on the server side before returning a unique response to the client, everything is faster and safer (less information passes through the web). So we use POST to send a script from the client to the server for execution before receiving a unique response with the data generated by the execution of the script. [[POST ecmascript]](https://github.com/jacquesfauquex/APath/wiki/POST-ecmascript)
