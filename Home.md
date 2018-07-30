@@ -85,7 +85,7 @@ The tag path range is the primitive way to use tag-paths in filters.
 It is worth observing that this syntaxis is regex-friendly. All but the dot are normal characters. Dot represents any character at this position in the tag-path. Dot plus captures everything.
 
 ### Binary tag path
-The same tag path can be represented in a savvy binary variant.
+The ASCII tag path can be represented in a savvy binary variant.
 
 * Simple tag path are represented by a multiple of 4 bytes. For instance, 00101002.00100020 would be represented by the bytes 0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20.
 * In case the tag path also contains a positional part, we append a byte 0xFF and then the positional part as a multiple of 4 bytes, Each of the groups of 4 bytes correspond to the same group in the conceptual part and are written as big endian 4 bytes unsigned integer, that is with the most significative bytes first.
