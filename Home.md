@@ -36,7 +36,7 @@ In a serialization of these representations, the order is disrupted by the enclo
 
 The benefits associated to the ascending order of tags of attributes can only be ripped after parsing a DICOM serialized object and creating in memory related structures for each of the root and enclosed dataset, as is the case when using XPath.
 
-We believe that the requirement of ordered is excelent for fast discreet access to attributes or range of attributes. We just need to define a representation which makes better use of this rule. This is done when we replace the tag of an attribute by a tag path, that is a concatenation of the context tags at the left of the actual attribute tag.
+We believe that the requirement of ordered is excelent for fast discreet access to attributes or range of attributes. We just need to define a representation which makes better use of this rule. This is done when we replace the tag of an attribute by a tag path, that is a concatenation of the context tags at the left with the actual attribute tag.
 
 APath (=AttributePath) is designed with this objective as its main motivation.
 
