@@ -26,7 +26,7 @@ With big data and machine learning in mind, and also pacs design, we postulate t
 The APath representation can be translated back and forth from and to binary, XML and JSON representations.
 
 ## Tags in ascending order
-In DICOM representations, the attributes shall be ordered in ascending order. This rule is currently originating very few benefits:
+In DICOM representations, the attributes shall be ordered in tag ascending order. This rule is currently originating very few benefits:
 
 * group 2 comes first,
 * text encoding of the root dataset is defined before any other attributes,
