@@ -58,6 +58,8 @@ The tag paths in APath can be written in ascii or in binary. An ASCII tag path i
 * In the same way, an empty item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding null value. For instance, aaaaaaaa$1~SQ (1 being the number of the item).
 
 ### some reflexions on the ASCII tag path
+* The tag path relates the attribute not only to its syntactical definition in part 6 of the standard, but also to its complete semantics (including participation in Information Object Definition, Information Element and Module of Information) as defined in part 3 of the standard.
+
 * The URL safe and URL sub-delim characters which were chosen allow the use of a tag path without escaping within an URL.
 
 * The ASCII value of the separators and alphanumeric segments make sure that when a clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time in the tag path.
