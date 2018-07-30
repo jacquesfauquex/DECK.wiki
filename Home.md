@@ -36,13 +36,12 @@ In a serialization of these representations, the order is disrupted by the enclo
 
 The benefits associated to the ascending order of tags of attributes can only be ripped after parsing a DICOM serialized object and creating in memory related structures for each of the root and enclosed dataset, as is the case when using XPath.
 
-We believe that the requirement of ordered is excelent for fast discreet access to attributes or range of attributes, which is a pre-condition for efficient big data work. We just need to define a representation which makes better use of this rule. This is done when we replace the tag of an attribute by a tag path, that is a concatenation of the context tags at the left of the attribute tag.
+We believe that the requirement of ordered is excelent for fast discreet access to attributes or range of attributes. We just need to define a representation which makes better use of this rule. This is done when we replace the tag of an attribute by a tag path, that is a concatenation of the context tags at the left of the actual attribute tag.
 
 APath (=AttributePath) is designed with this objective as its main motivation.
 
 ### ASCII tag path
-The tag paths in APath can be written in ascii or in binary.
-An ASCII tag path is represented as follows:
+The tag paths in APath can be written in ascii or in binary. An ASCII tag path is represented as follows:
 
 * Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag bbbbbbbb included in the (first) item of sequence designed by tag aaaaaaaa;
 * aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "$" (dollar) after the conceptual part. For instance aaaaaaaa.bbbbbbbb$2.1 means the first value of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
@@ -59,13 +58,13 @@ An ASCII tag path is represented as follows:
 * In the same way, an empty item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding null value. For instance, aaaaaaaa$1~SQ (1 being the number of the item).
 
 ### some reflexions on the ASCII tag path
-APath represents a DICOM instance as a unique indexed collection, which implies that any attribute can be find with very efficient algorithms, including binary tree searching.
-
-Index comparison can also be optimized, based on the minimal left bytes only of the indexes to be ordered
-
 The URL safe and URL sub-delim characters which were chosen allow the use of a tag path without escaping within an URL.
 
 The ASCII value of the separators and alphanumeric segments make sure that when a clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time in the tag path.
+
+APath represents a DICOM instance as a unique indexed collection, which implies that any attribute can be find with very efficient algorithms, including binary tree searching.
+
+Index comparison can also be optimized, based on the minimal left bytes only of the indexes to be ordered.
 
 ### ASCII tag path range
 The tag path range is the primitive way to use tag-paths in filters.
