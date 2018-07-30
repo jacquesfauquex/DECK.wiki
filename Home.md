@@ -62,7 +62,7 @@ The tag paths in APath can be written in ascii or in binary. An ASCII tag path i
 
 * The ASCII value of the separators and alphanumeric segments make sure that when a clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time in the tag path.
 
-* APath represents a DICOM instance as a unique indexed collection, which allows the use of very efficient algorithms, including binary tree, in the search of a specific attribute.
+* An DICOM instance is represented in APath as a unique indexed collection. This allows the use of very efficient algorithms, including binary tree, in the search of a specific attribute.
 
 * Index comparison can also be optimized, with an algorithm reducing in each case to the strict minimum the left bytes necessary to perform the comparison of the indexes to be ordered.
 
