@@ -58,13 +58,13 @@ The tag paths in APath can be written in ascii or in binary. An ASCII tag path i
 * In the same way, an empty item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding null value. For instance, aaaaaaaa$1~SQ (1 being the number of the item).
 
 ### some reflexions on the ASCII tag path
-The URL safe and URL sub-delim characters which were chosen allow the use of a tag path without escaping within an URL.
+* The URL safe and URL sub-delim characters which were chosen allow the use of a tag path without escaping within an URL.
 
-The ASCII value of the separators and alphanumeric segments make sure that when a clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time in the tag path.
+* The ASCII value of the separators and alphanumeric segments make sure that when a clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time in the tag path.
 
-APath represents a DICOM instance as a unique indexed collection, which implies that any attribute can be find with very efficient algorithms, including binary tree searching.
+* APath represents a DICOM instance as a unique indexed collection, which allows the use of very efficient algorithms, including binary tree, in the search of a specific attribute.
 
-Index comparison can also be optimized, based on the minimal left bytes only of the indexes to be ordered.
+* Index comparison can also be optimized, with an algorithm reducing in each case to the strict minimum the left bytes necessary to perform the comparison of the indexes to be ordered.
 
 ### ASCII tag path range
 The tag path range is the primitive way to use tag-paths in filters.
