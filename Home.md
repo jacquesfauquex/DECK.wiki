@@ -91,7 +91,7 @@ The ASCII tag path can be represented in a savvy binary variant.
 * In case the tag path also contains a positional part, we append a byte 0xFF and then the positional part as a multiple of 4 bytes, Each of the groups of 4 bytes correspond to the same group in the conceptual part and are written as big endian 4 bytes unsigned integer, that is with the most significative bytes first.
 * If the tag path ends with the datatype, the binary variant ends also with the two bytes corresponding to the ascii representation of the datatype.
 
-This binary variant allows clasification performed on the whole tag path read from left to right without the need to pay attention to what belongs to the conceptual part, positional part or datatype one. There is also no need to invert the order of any group of bytes (because we write the positional part using big endian order. This type of representation is called trie in computer science ( https://en.wikipedia.org/wiki/Trie ).
+This binary variant allows clasification performed on the whole tag path read from left to right without the need to pay attention to what belongs to the conceptual part, positional part or datatype one. There is also no need to invert the order of any group of bytes (because we write the positional part using big endian order.
 
 The binary variant tag path length is function of the presence or not of the positional and datatype parts. The modulo after division by 4 indicates the following contents: 
 
