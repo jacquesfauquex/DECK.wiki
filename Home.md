@@ -19,7 +19,7 @@ Data typing is also simplified with the use of generic text-based types: UTF-8 s
 
 No doubt these new representations were a great improvement for human readability and use over the web.
 
-But on the other hand, text tags and keywords, text markup, the additional layer of JSON object description and generic datatypes are counter productive for big data and machine learning tasks, which are performed orders of magnitude faster on size- and indexation- optimized flat key-value ordered lists.
+But on the other hand, text tags and keywords, text markup, the additional layer of JSON object description and generic datatypes are counter productive for big data and machine learning tasks, which are performed orders of magnitude faster on size- and indexation- optimized flat keypath-value ordered lists.
 
 With big data and machine learning in mind, and also pacs design, we postulate the creation of a new representation of DICOM instances as an ordered flat list of keypath-value pairs. We call it "APath" (Attribute Path). The asonance of "APath" with "XPath" is on purpose.
 
@@ -36,9 +36,7 @@ In a serialization of these representations, the order is disrupted by the enclo
 
 The benefits associated to the ascending order of tags of attributes can only be ripped after parsing a DICOM serialized object and creating in memory related structures for each of the root and enclosed dataset, as is the case when using XPath.
 
-We believe that the requirement of ordered is excelent for fast discreet access to attributes or range of attributes. We just need to define a representation which makes better use of this rule. This is done when we replace the tag of an attribute by a tag path, that is a concatenation of the context tags at the left with the actual attribute tag.
-
-APath (=AttributePath) is designed with this objective as its main motivation.
+We believe that the requirement of ordered is excelent for fast discreet access to attributes or range of attributes. We just need to define a representation which makes the better use of this rule. This occurs when we replace the tag of an attribute by a tag path, that is a concatenation of the context tags, at the left, with the actual attribute tag. APath (=AttributePath) is designed with this objective as its main motivation.
 
 ### ASCII tag path
 The tag paths in APath can be written in ascii or in binary. An ASCII tag path is represented as follows:
