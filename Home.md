@@ -130,6 +130,10 @@ All the parameters are as in QIDO-RS, except for "includefield" which is not all
 - "list=" followed by one or more APaths or APath ranges separated with a coma
 - "module=" followed by the name of one or more modules, "QIDO-RS", "private", ...
 
+To the parameters "offset" and "limit", we add a parameter "orderby", which accepts an unique Path.
+
+A parameter "dict", which value should be "true", allows to switch on the presence of the "dict" object in the answer. 
+
 The response includes:
 - a status 204 when no object matching the search filters is found, or 200 in the other case
 - a parameter "X-total-count" in the header which contains the total count of items filtered.
@@ -198,6 +202,10 @@ The values can be:
         "tag": ["00100010"],
         "vr": ["PN"],
         "key": ["PatientName"]
+    },
+    "err": {
+        "client": "",
+        "server": ""
     }
 }
 ```
