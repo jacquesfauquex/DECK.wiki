@@ -62,15 +62,13 @@ The tag paths in APath can be written in ASCII or in binary. An ASCII tag path i
 
 * The ASCII value of the separators and alphanumeric segments make sure that when a clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time in the tag path.
 
-* An DICOM instance is represented in APath as a unique indexed collection. This allows the use of very efficient algorithms, including binary tree, in the search of a specific attribute.
-
-* Index comparison can also be optimized, with an algorithm reducing in each case to the strict minimum the left bytes necessary to perform the comparison of the indexes to be ordered.
+* A DICOM instance is represented in APath as one flat indexed collection. This allows the use of very efficient algorithms, including binary tree, in the search of a specific attribute.
 
 ### ASCII tag path range
 The tag path range is the primitive way to use tag-paths in filters.
 
 * "-" (hyphen) articulates the lower and upper boundaries of a range of tag-paths.
-* ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest descendent the upper boundary. For instance -aaaaaaaa.+ is an upper boundary which will include aaaaaaaa.bbbbbbbb
+* ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest possible tag path sharing that root. For instance -aaaaaaaa.+ is an upper boundary which will include aaaaaaaa.bbbbbbbb
 * When there is nothing after the hyphen or no hyphen at all, the parser creates an implicit upper bound equal to the lower one followed by ".+"
 
 00100010 is equal to 00100010.+ This include every posible tag-path pointing to the patient name
@@ -82,18 +80,18 @@ The tag path range is the primitive way to use tag-paths in filters.
 
 * .+ alone means a range including all tag-paths of the dataset.
 
-It is worth observing that this syntaxis is regex-friendly. All but the dot are normal characters. Dot represents any character at this position in the tag-path. Dot plus captures everything.
+It is worth observing that this syntaxis is regex-friendly. All but the dots are normal characters. Dot represents any character at this position in the tag-path. Dot plus captures everything.
 
 ### Binary tag path
 The ASCII tag path can be represented in a savvy binary variant.
 
-* Simple tag path are represented by a multiple of 4 bytes. For instance, 00101002.00100020 would be represented by the bytes 0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20.
-* In case the tag path also contains a positional part, we append a byte 0xFF and then the positional part as a multiple of 4 bytes, Each of the groups of 4 bytes correspond to the same group in the conceptual part and are written as big endian 4 bytes unsigned integer, that is with the most significative bytes first.
+* Simple tag path are represented by one or more sequence(s) of 4 bytes. For instance, 00101002.00100020 would be represented by the bytes 0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20. This representation is independent of big or little endings which apply to short of long numeric values.
+* In case the tag path also contains a positional part, we append a byte 0xFF and then the positional part as one or more sequence(s) of 4 bytes, Each of the groups of 4 bytes correspond to the same group in the conceptual part and is written as big endian 4 bytes unsigned integer, that is with the most significative bytes first.
 * If the tag path ends with the datatype, the binary variant ends also with the two bytes corresponding to the ascii representation of the datatype.
 
 This binary variant allows clasification performed on the whole tag path read from left to right without the need to pay attention to what belongs to the conceptual part, positional part or datatype one. There is also no need to invert the order of any group of bytes (because we write the positional part using big endian order.
 
-The binary variant tag path length is function of the presence or not of the positional and datatype parts. The modulo after division by 4 indicates the following contents: 
+The length of the binary variant tag path indicates the presence or not of the positional and datatype parts. After division by 4: 
 
 * modulo 0 indicates that it is purely conceptual
 * modulo 1 indicates that half of it is conceptual and half of it is positional (with a 0xFF inbetween)
@@ -130,9 +128,7 @@ The "Accept" parameter is not necessary in the headers of the request and not ta
 
 All the parameters are as in QIDO-RS, except for "includefield" which is not allowed. One or two parameters replace it, eventually:
 - "list=" followed by one or more APaths or APath ranges separated with a coma
-- "module=" followed by the name of one or more modules, "QIDO-RS", "private"
-
-If a same APath may be repeated once in the list and once in one module, it will appear twice in the response.
+- "module=" followed by the name of one or more modules, "QIDO-RS", "private", ...
 
 The response includes:
 - a status 204 when no object matching the search filters is found, or 200 in the other case
