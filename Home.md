@@ -235,7 +235,7 @@ The "Accept" parameter of the request defines the media-type of the response. Wh
 
 But the server may accept other media-types in the "Accept" parameter. For instance, it may return a text/xml a application/dicom+json, a text/html or whatever type the script is able to create.
 
-## COMUNICATION  USE CASES to be solved by APath
+## COMUNICATION  USE CASES solved with APath
 
 * **discrete access to any attribute of any instance** -> APath syntaxis
 * **access to DICOM modules** -> predefined modules in the request
