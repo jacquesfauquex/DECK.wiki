@@ -36,15 +36,15 @@ In a serialization of these representations, the order is disrupted by the enclo
 
 The benefits associated to the ascending order of tags of attributes can only be ripped after parsing a DICOM serialized object and creating in memory related structures for each of the root and enclosed dataset, as is the case when using XPath.
 
-We believe that the requirement of ordered is excelent for fast discreet access to attributes or range of attributes. We just need to define a representation which makes the better use of this rule. This occurs when we replace the tag of an attribute by a tag path, that is a concatenation of the context tags, at the left, with the actual attribute tag. APath (=AttributePath) is designed with this objective as its main motivation.
+The requirement of ascending order of tags of attributes is excelent for fast discrete access to attributes or range of attributes. We just need to define a representation which makes the better use of it than the existing ones. This occurs when we replace the tag of an attribute by a tag path, that is a concatenation of the context tags, at the left, with the actual attribute tag. We call this APath (=AttributePath).
 
 ### ASCII tag path
-The tag paths in APath can be written in ascii or in binary. An ASCII tag path is represented as follows:
+The tag paths in APath can be written in ASCII or in binary. An ASCII tag path is represented as follows:
 
 * Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag bbbbbbbb included in the (first) item of sequence designed by tag aaaaaaaa;
 * aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "$" (dollar) after the conceptual part. For instance aaaaaaaa.bbbbbbbb$2.1 means the first value of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
-* If the attribute contains a numeric array, we do not repeat the complete tagpath for each of the items of the array. Instead we use one tagpath terminated by a asterisk instead of the index of the value.  For instance aaaaaaaa.bbbbbbbb$2.* means all the values of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
-* In many cases the sequence contains a unique item containing a monovalued attribute. In theses cases, the appendix may be omitted. For instance aaaaaaaa.bbbbbbbb equals aaaaaaaa.bbbbbbbb$1.1;
+* If the attribute contains a numeric array, we do not repeat the complete tagpath for each of the items of the array. Instead we use one tagpath terminated by an asterisk instead of the index of the value.  For instance aaaaaaaa.bbbbbbbb$2.* means all the values of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
+* In most cases the sequence contains a unique item containing a monovalued attribute. For them, the appendix may be omitted. For instance aaaaaaaa.bbbbbbbb equals aaaaaaaa.bbbbbbbb$1.1;
 * The data type may be appended with a "~" (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part. This appendix is optional, unless:
 
     * the attribute is an empty sequence,
