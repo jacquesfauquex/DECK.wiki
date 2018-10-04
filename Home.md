@@ -234,3 +234,25 @@ The media type of the POST is "application/ecmascript"
 The "Accept" parameter of the request defines the media-type of the response. When "Accept" is not specified, application/json is the default media-type of the response and returns the data in the format of the GET response.
 
 But the server may accept other media-types in the "Accept" parameter. For instance, it may return a text/xml a application/dicom+json, a text/html or whatever type the script is able to create.
+
+## COMUNICATION  USE CASES to be solved by APath
+
+1) discrete access to any attribute of any instance
+-> APath syntaxis
+
+1.1) access to DICOM modules
+-> predefined modules in the request
+
+2) versatility of the inclusion of the request in heterogeneous development platform
+-> HTTP GET URI format without headers nor body
+
+3) easy parsing of the response
+-> one unique json object for responses with attributes found, with no attributes found, or with error
+
+3.1) potentially huge response
+-> paging from equipotent source using offset and limit like in qido, but adding also count of the total filtered entries.
+
+3.1.1) posibility to continue an aborted loop of requests of page from where it stopped
+-> the information in the object resp makes posible an audit of which pages were downloaded and which ones are lacking.
+
+4) possibility to aggregate the responses of various servers to the same request into one ordered set
