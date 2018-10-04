@@ -237,10 +237,10 @@ But the server may accept other media-types in the "Accept" parameter. For insta
 
 ## COMUNICATION  USE CASES to be solved by APath
 
-* discrete access to any attribute of any instance -> APath syntaxis
-* access to DICOM modules -> predefined modules in the request
-* versatility of the inclusion of the request in heterogeneous development platform -> HTTP GET URI format without headers nor body
-* easy parsing of the response  -> one unique json object for responses with attributes found, with no attributes found, or with error
-* potentially huge response -> paging from equipotent source using offset and limit like in qido, but adding also count of the total filtered entries.
-* posibility to continue an aborted loop of requests of page from where it stopped -> the information in the object resp makes posible an audit of which pages were downloaded and which ones are lacking.
-* possibility to aggregate the responses of various servers to the same request into one ordered set
+* **discrete access to any attribute of any instance** -> APath syntaxis
+* **access to DICOM modules** -> predefined modules in the request
+* **versatility of the inclusion of the request in heterogeneous development platform** -> HTTP GET URI format without headers nor body
+* **easy parsing of the response**  -> one unique json object for responses with attributes found, with no attributes found, or with error
+* **potentially huge response** -> paging from equipotent source using offset and limit like in qido, but adding also count of the total filtered entries.
+* **posibility to continue an aborted loop of requests of page from where it stopped** -> the information in the object resp makes posible an audit of which pages were downloaded and which ones are lacking.
+* **possibility to aggregate the responses of various servers to the same request into one ordered set**
