@@ -42,18 +42,17 @@ The requirement of ascending order of tags of attributes is excelent for fast di
 The tag paths in APath can be written in ASCII or in binary. An ASCII tag path is represented as follows:
 
 * Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag bbbbbbbb included in the (first) item of sequence designed by tag aaaaaaaa;
-* aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "$" (dollar) after the conceptual part. For instance aaaaaaaa.bbbbbbbb$2.1 means the first value of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
-* If the attribute contains a numeric array, we do not repeat the complete tagpath for each of the items of the array. Instead we use one tagpath terminated by an asterisk instead of the index of the value.  For instance aaaaaaaa.bbbbbbbb$2.* means all the values of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
-* In most cases the sequence contains a unique item containing a monovalued attribute. For them, the appendix may be omitted. For instance aaaaaaaa.bbbbbbbb equals aaaaaaaa.bbbbbbbb$1.1;
-* The data type may be appended with a "~" (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part. This appendix is optional, unless:
+* aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "#" (number sign) after the conceptual part. For instance aaaaaaaa.bbbbbbbb#2.1 means the first value of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
+* The data type is appended with a "~" (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part.
 
-    * the attribute is an empty sequence,
-    * the attribute is an empty item,
-    * the attribute in the dictionary DICOM supports more than one data type,
-    * the attribute is not present in the dictionary DICOM.
-
-* The sequence start tag only appears as a placeholder for empty sequence. Else it doesn't appear. It is represented with a zero in the positional part, a datatype "SQ" and a corresponding null value. For instance, aaaaaaaa$0~SQ . This markup is necessary in order to register an empty sequence type 2.
-* In the same way, an empty item start tag is represented with its item number in the positional part, followed by the datatype "SQ" and corresponding null value. For instance, aaaaaaaa$1~SQ (1 being the number of the item).
+* Start and end tag are used to delimitate sequences and items, with the exception of empty sequences or items.
+   * An empty sequence is represented aaaaaaaa#0~SQ without end tag.
+   * An empty item is represented aaaaaaaa#1~SQ without end tag.
+   * An defined length sequence is converted to undefined with end tag
+   * The start tag of an undefined sequence is aaaaaaaa#1~SQ
+   * A start item tag is represented aaaaaaaa.#1
+   * An end item tag is represented aaaaaaaa.fffee00d#1.1
+   * An end sequence tag is represented aaaaaaaa.fffee0dd#1
 
 ### some reflexions on the ASCII tag path
 * The tag path relates the attribute not only to its syntactical definition in part 6 of the standard, but also to its complete semantics (including participation in Information Object Definition, Information Element and Module of Information) as defined in part 3 of the standard.
@@ -74,8 +73,8 @@ The tag path range is the primitive way to use tag-paths in filters.
 00100010 is equal to 00100010.+ This include every posible tag-path pointing to the patient name
 
     * 00100010 (concept)
-    * 00100010$1 (concept+position)
-    * 00100010$1~PN (concept+position+datatype)
+    * 00100010#1 (concept+position)
+    * 00100010#1~PN (concept+position+datatype)
     * 00100010~PN (concept+datatype)
 
 * .+ alone means a range including all tag-paths of the dataset.
@@ -179,7 +178,7 @@ The values can be:
             {
                 "apath": [
                     "aaaaaaaa.bbbbbbbb",
-                    "cccccccc$.~FD",
+                    "cccccccc#.~FD",
                     "dddddddd",
                     "eeeeeeee"
                 ],
