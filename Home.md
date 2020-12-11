@@ -41,23 +41,28 @@ The requirement of ascending order of tags of attributes is excelent for fast di
 ### ASCII tag path
 The tag paths in APath can be written in ASCII or in binary. An ASCII tag path is represented as follows:
 
-* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines aaaaaaaa.bbbbbbbb as the attribute designed by tag bbbbbbbb included in the (first) item of sequence designed by tag aaaaaaaa;
-* aaaaaaaa.bbbbbbbb represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "#" (number sign) after the conceptual part. For instance aaaaaaaa.bbbbbbbb#2.1 means the first value of attribute bbbbbbbb of item 2 of the sequence aaaaaaaa;
-* The data type is appended with a "~" (tilde). The information relative to the datatype comes last, after the conceptual part and the eventual positional part.
+* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines .AAAAAAAA.BBBBBBBB as the attribute designed by tag BBBBBBBB included in the (first) item of sequence designed by tag AAAAAAAA; An APath starts with a "." (dot) 
+* .AAAAAAAA.BBBBBBBB represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "-" (hyphen) after the conceptual part. For instance .AAAAAAAA.BBBBBBBB-2.1 means the first value of attribute BBBBBBBB of item 2 of the sequence AAAAAAAA;
+* The data type is appended with a "_" (underscore). The information relative to the datatype comes last, after the conceptual part and the eventual positional part.
 
 * Start and end tag are used to delimitate sequences and items, with the exception of empty sequences or items.
-   * An empty sequence is represented aaaaaaaa#0~SQ without end tag.
-   * An empty item is represented aaaaaaaa#1~SQ without end tag.
+   * An empty sequence is represented .AAAAAAAA.BBBBBBBB-1.1.0 without end tag.
+   * An empty item is represented .AAAAAAAA.BBBBBBBB-1.1.1 without end tag.
+
    * An defined length sequence is converted to undefined with end tag
-   * The start tag of an undefined sequence is aaaaaaaa#1~SQ
-   * A start item tag is represented aaaaaaaa.#1
-   * An end item tag is represented aaaaaaaa.fffee00d#1.1
-   * An end sequence tag is represented aaaaaaaa.fffee0dd#1
+
+   * The start tag of an undefined sequence is .AAAAAAAA.BBBBBBBB.-1.1
+   * An end sequence tag is represented .AAAAAAAA.BBBBBBBB.fffee0dd-1.1
+
+   * A start item tag is represented .AAAAAAAA.BBBBBBBB.-1.1.1
+   * An end item tag is represented .AAAAAAAA.BBBBBBBB.fffee00d-1.1.1
 
 ### some reflexions on the ASCII tag path
 * The tag path relates the attribute not only to its syntactical definition in part 6 of the standard, but also to its complete semantics (including participation in Information Object Definition, Information Element and Module of Information) as defined in part 3 of the standard.
 
-* The URL safe and URL sub-delim characters which were chosen allow the use of a tag path without escaping within an URL.
+* The URL safe which were chosen allow the use of a tag path without escaping within an URL.
+
+* The name structure makes it a valid name for an xml document
 
 * The ASCII value of the separators and alphanumeric segments make sure that when a clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time in the tag path.
 
@@ -66,16 +71,16 @@ The tag paths in APath can be written in ASCII or in binary. An ASCII tag path i
 ### ASCII tag path range
 The tag path range is the primitive way to use tag-paths in filters.
 
-* "-" (hyphen) articulates the lower and upper boundaries of a range of tag-paths.
-* ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest possible tag path sharing that root. For instance -aaaaaaaa.+ is an upper boundary which will include aaaaaaaa.bbbbbbbb
+* "!" (exclamation mark) articulates the lower and upper boundaries of a range of tag-paths.
+* ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest possible tag path sharing that root. For instance -AAAAAAAA.+ is an upper boundary which will include AAAAAAAA.BBBBBBBB
 * When there is nothing after the hyphen or no hyphen at all, the parser creates an implicit upper bound equal to the lower one followed by ".+"
 
-00100010 is equal to 00100010.+ This include every posible tag-path pointing to the patient name
+.00100010 is equal to .00100010.+ This include every posible tag-path pointing to the patient name
 
-    * 00100010 (concept)
-    * 00100010#1 (concept+position)
-    * 00100010#1~PN (concept+position+datatype)
-    * 00100010~PN (concept+datatype)
+    * .00100010 (concept)
+    * .00100010-1 (concept+position)
+    * .00100010-1_PN (concept+position+datatype)
+    * .00100010_PN (concept+datatype)
 
 * .+ alone means a range including all tag-paths of the dataset.
 
@@ -84,7 +89,7 @@ It is worth observing that this syntaxis is regex-friendly. All but the dots are
 ### Binary tag path
 The ASCII tag path can be represented in a savvy binary variant.
 
-* Simple tag path are represented by one or more sequence(s) of 4 bytes. For instance, 00101002.00100020 would be represented by the bytes 0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20. This representation is independent of big or little endings which apply to short of long numeric values.
+* Simple tag path are represented by one or more sequence(s) of 4 bytes. For instance, .00101002.00100020 would be represented by the bytes 0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20. This representation is independent of big or little endings which apply to short of long numeric values.
 * In case the tag path also contains a positional part, we append a byte 0xFF and then the positional part as one or more sequence(s) of 4 bytes, Each of the groups of 4 bytes correspond to the same group in the conceptual part and is written as big endian 4 bytes unsigned integer, that is with the most significative bytes first.
 * If the tag path ends with the datatype, the binary variant ends also with the two bytes corresponding to the ascii representation of the datatype.
 
