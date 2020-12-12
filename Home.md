@@ -86,6 +86,8 @@ The tag path range is the primitive way to use tag-paths in filters.
 
 It is worth observing that this syntaxis is regex-friendly. All but the dots are normal characters. Dot represents any character at this position in the tag-path. Dot plus captures everything.
 
+The ASCII tag path is used in a __[JSON representation](https://github.com/jacquesfauquex/APath/wiki/APath-JSON-REST-API)__ and is the base of a __[XML representation](https://github.com/jacquesfauquex/APath/wiki/APath-XML)__ of dicom datasets.
+
 ### Binary tag path
 The ASCII tag path can be represented in a savvy binary variant.
 
