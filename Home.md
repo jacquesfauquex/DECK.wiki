@@ -41,21 +41,21 @@ The requirement of ascending order of tags of attributes is excelent for fast di
 ### ASCII tag path
 The tag paths in APath can be written in ASCII or in binary. An ASCII tag path is represented as follows:
 
-* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines .AAAAAAAA.BBBBBBBB as the attribute designed by tag BBBBBBBB included in the (first) item of sequence designed by tag AAAAAAAA; An APath starts with a "." (dot) 
-* .AAAAAAAA.BBBBBBBB represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "-" (hyphen) after the conceptual part. For instance .AAAAAAAA.BBBBBBBB-2.1 means the first value of attribute BBBBBBBB of item 2 of the sequence AAAAAAAA;
+* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines AAAAAAAA.BBBBBBBB as the attribute designed by tag BBBBBBBB included in the (first) item of sequence designed by tag AAAAAAAA; An APath starts with a "." (dot) 
+* AAAAAAAA.BBBBBBBB represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "-" (hyphen) after the conceptual part. For instance AAAAAAAA.BBBBBBBB-2.1 means the first value of attribute BBBBBBBB of item 2 of the sequence AAAAAAAA;
 * The data type is appended with a "_" (underscore). The information relative to the datatype comes last, after the conceptual part and the eventual positional part.
 
 * Start and end tag are used to delimitate sequences and items, with the exception of empty sequences or items.
-   * An empty sequence is represented .AAAAAAAA.BBBBBBBB-1.1.0 without end tag.
-   * An empty item is represented .AAAAAAAA.BBBBBBBB-1.1.1 without end tag.
+   * An empty sequence is represented AAAAAAAA.BBBBBBBB-1.1.0 without end tag.
+   * An empty item is represented AAAAAAAA.BBBBBBBB-1.1.1 without end tag.
 
    * An defined length sequence is converted to undefined with end tag
 
-   * The start tag of an undefined sequence is .AAAAAAAA.BBBBBBBB.-1.1
-   * An end sequence tag is represented .AAAAAAAA.BBBBBBBB.fffee0dd-1.1
+   * The start tag of an undefined sequence is AAAAAAAA.BBBBBBBB.-1.1
+   * An end sequence tag is represented AAAAAAAA.BBBBBBBB.fffee0dd-1.1
 
-   * A start item tag is represented .AAAAAAAA.BBBBBBBB.-1.1.1
-   * An end item tag is represented .AAAAAAAA.BBBBBBBB.fffee00d-1.1.1
+   * A start item tag is represented AAAAAAAA.BBBBBBBB.-1.1.1
+   * An end item tag is represented AAAAAAAA.BBBBBBBB.fffee00d-1.1.1
 
 ### some reflexions on the ASCII tag path
 * The tag path relates the attribute not only to its syntactical definition in part 6 of the standard, but also to its complete semantics (including participation in Information Object Definition, Information Element and Module of Information) as defined in part 3 of the standard.
@@ -75,12 +75,12 @@ The tag path range is the primitive way to use tag-paths in filters.
 * ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest possible tag path sharing that root. For instance -AAAAAAAA.+ is an upper boundary which will include AAAAAAAA.BBBBBBBB
 * When there is nothing after the hyphen or no hyphen at all, the parser creates an implicit upper bound equal to the lower one followed by ".+"
 
-.00100010 is equal to .00100010.+ This include every posible tag-path pointing to the patient name
+00100010 is equal to .00100010.+ This include every posible tag-path pointing to the patient name
 
-    * .00100010 (concept)
-    * .00100010-1 (concept+position)
-    * .00100010-1_PN (concept+position+datatype)
-    * .00100010_PN (concept+datatype)
+    * 00100010 (concept)
+    * 00100010-1 (concept+position)
+    * 00100010-1_PN (concept+position+datatype)
+    * 00100010_PN (concept+datatype)
 
 * .+ alone means a range including all tag-paths of the dataset.
 
@@ -104,6 +104,7 @@ The length of the binary variant tag path indicates the presence or not of the p
 
 ## Values
 value formats follow Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard, with one exception: PN, which components are represented in only one string made of segments separated by ^ and =.
+
 
 ## API REST and backend server
 APath representation optimized for big data is specified as a generic API made of commands REST con JSON objects which can easily drive key-value databases. It should be possible to use other types of datastore backends, but it is supposed that performance would be orders of magnitude faster when the backend is an ordered key-value database.[[Key-Value databases]](https://github.com/jacquesfauquex/APath/wiki/Key-value-databases)
