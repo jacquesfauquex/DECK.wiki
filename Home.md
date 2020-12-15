@@ -26,70 +26,33 @@ The attribute order in a serialization is a function of two keys applied success
 - first, a positional key chain indicating the rank of the item in its successive enclosing sequence. The notation for that was already defined for reference nodes in structured reports. The items are numbered starting with number one. Children nodes keep the number of the parent node, and append a dot and the number of the child item. The base level of a dataset is item 1. 
 - second, a tag chain with the current attribute prefixed by the tags of its grounding SQ, all of them separated by dots, like in the positional key.
 
-For example: pos(1.2) tag(AAAAAAAA.BBBBBBBB) refers to the attribute BBBBBBBB of the second element of the sequence in the base item of the dataset.
+For example: pos(1.2) tag(aaaaaaaa.bbbbbbbb) refers to the attribute bbbbbbbb of the second element of the sequence in the base item of the dataset.
+
+pos, tag y vr (value representation) shall be separate properties of an element in an __[xml representation of a dataset](https://github.com/jacquesfauquex/APath/tree/master/xml)__.
+
+But in other cases this triplet may be more difficult to use. For this reason we define an ASCII compound contextualizedKey format.
  
 ## ASCII compound contextualizedKey
-The two keys can be concatenated into a single ASCII string. To do so, we join the positional part al tag chain with an hyphen. In our example, the string would be '1.2-AAAAAAAA.BBBBBBBB'
+The two keys can be concatenated into a single ASCII string. To do so, we join the positional part al tag chain with an hyphen. In our example, the string would be '1.2-aaaaaaaa.bbbbbbbb'. 
 
+We append a third component which has no consequence on attributes order but confirms the value representation of the attribute.
 
-* Start and end tag are used to delimitate sequences and items, with the exception of empty sequences or items.
-   * An empty sequence is represented AAAAAAAA.BBBBBBBB-1.1.0 without end tag.
-   * An empty item is represented AAAAAAAA.BBBBBBBB-1.1.1 without end tag.
+Example: Sequence with an empty item and an item with contents
+   * 1-aaaaaaaa-SQ
+   * 1.1-aaaaaaaa-
+   * 1.2-aaaaaaaa-
+   * 1.2-aaaaaaaa.bbbbbbbb-LO
 
-   * An defined length sequence is converted to undefined with end tag
-
-   * The start tag of an undefined sequence is AAAAAAAA.BBBBBBBB.-1.1
-   * An end sequence tag is represented AAAAAAAA.BBBBBBBB.fffee0dd-1.1
-
-   * A start item tag is represented AAAAAAAA.BBBBBBBB.-1.1.1
-   * An end item tag is represented AAAAAAAA.BBBBBBBB.fffee00d-1.1.1
-
-### some reflexions on the ASCII tag path
-* The tag path relates the attribute not only to its syntactical definition in part 6 of the standard, but also to its complete semantics (including participation in Information Object Definition, Information Element and Module of Information) as defined in part 3 of the standard.
-
-* The URL safe which were chosen allow the use of a tag path without escaping within an URL.
-
-* The name structure makes it a valid name for an xml document
-
-* The ASCII value of the separators and alphanumeric segments make sure that when a clasification occurs, the primary conceptual and secundary positional orders are respected both at the same time in the tag path.
-
-* A DICOM instance is represented in APath as one flat indexed collection. This allows the use of very efficient algorithms, including binary tree, in the search of a specific attribute.
 
 ### ASCII tag path range
 The tag path range is the primitive way to use tag-paths in filters.
 
-* "!" (exclamation mark) articulates the lower and upper boundaries of a range of tag-paths.
-* ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest possible tag path sharing that root. For instance -AAAAAAAA.+ is an upper boundary which will include AAAAAAAA.BBBBBBBB
-* When there is nothing after the hyphen or no hyphen at all, the parser creates an implicit upper bound equal to the lower one followed by ".+"
+* "_" (underscore) articulates the lower and upper boundaries of a range of tag-paths.
+* ".+" (dot plus) at the end of the conceptual part of an upper boundary limit pushes the limit up to the highest possible tag path sharing that root. For instance aaaaaaaa.+ is an upper boundary which will include aaaaaaaa.bbbbbbbb
 
-00100010 is equal to .00100010.+ This include every posible tag-path pointing to the patient name
+The ASCII tag path is used in a __[JSON representation](https://github.com/jacquesfauquex/APath/wiki/APath-JSON-REST-API)__.
 
-    * 00100010 (concept)
-    * 00100010-1 (concept+position)
-    * 00100010-1_PN (concept+position+datatype)
-    * 00100010_PN (concept+datatype)
+### Value formats 
+We follow Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard, with one exception: PN, which components are represented in only one string made of segments separated by ^ and =.
 
-* .+ alone means a range including all tag-paths of the dataset.
-
-It is worth observing that this syntaxis is regex-friendly. All but the dots are normal characters. Dot represents any character at this position in the tag-path. Dot plus captures everything.
-
-The ASCII tag path is used in a __[JSON representation](https://github.com/jacquesfauquex/APath/wiki/APath-JSON-REST-API)__ and is the base of a __[XML representation](https://github.com/jacquesfauquex/APath/wiki/APath-XML)__ of dicom datasets.
-
-### Binary tag path
-The ASCII tag path can be represented in a savvy binary variant.
-
-* Simple tag path are represented by one or more sequence(s) of 4 bytes. For instance, .00101002.00100020 would be represented by the bytes 0x00 0x10 0x10 0x02 0x00 0x10 0x00 0x20. This representation is independent of big or little endings which apply to short of long numeric values.
-* In case the tag path also contains a positional part, we append a byte 0xFF and then the positional part as one or more sequence(s) of 4 bytes, Each of the groups of 4 bytes correspond to the same group in the conceptual part and is written as big endian 4 bytes unsigned integer, that is with the most significative bytes first.
-* If the tag path ends with the datatype, the binary variant ends also with the two bytes corresponding to the ascii representation of the datatype.
-
-This binary variant allows clasification performed on the whole tag path read from left to right without the need to pay attention to what belongs to the conceptual part, positional part or datatype one. There is also no need to invert the order of any group of bytes (because we write the positional part using big endian order.
-
-The length of the binary variant tag path indicates the presence or not of the positional and datatype parts. After division by 4: 
-
-* modulo 0 indicates that it is purely conceptual
-* modulo 1 indicates that half of it is conceptual and half of it is positional (with a 0xFF inbetween)
-* modulo 2 indicates that it is conceptual and ends with two bytes informing of the data type
-* modulo 3 indicates that it ends with two bytes informing of the data type and is made of two parts separated by FF for the conceptual and positional information in the tag-path.
-
-## Values
-value formats follow Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard, with one exception: PN, which components are represented in only one string made of segments separated by ^ and =.
+As far as IS, DS, SV and UV are concerned, we decided to apply the string option in all cases.
