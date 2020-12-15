@@ -15,15 +15,16 @@ Another translation of the binary model into JSON simplified the parsing of subs
 
 Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginning and end tags, etc) by textual markup, which allows to inherit and replicate the capacity to associate multiple values to a key and the encapsulation mechanism of sequences and items.
 
-A clear effort was made to make explicit the eventual multiplicity of values for a key. But none was undertaken to make explicit the encapsulation context. 
-
-We aim at making the latter explicit too for each attribute, so that each attribute might be individually related individually to the corresponding semantics defined in the object model of part 3 of the standard and call this new representation contextualizedKey-values.
+The eventual multiplicity of values for a key was made explicit, but the encapsulation context was not. We aim at making the latter explicit too for each attribute, so that each attribute might be individually related to the corresponding semantic node defined in the tree object model of part 3 of the standard. We call this new representation contextualizedKey-values.
 
 The contextualizedKey-values representation can be translated back and forth from and to binary, XML and JSON representations.
 
 ## Tags in ascending order
-In DICOM representations, the attributes shall be ordered in tag ascending order. Unfortunately, the order is disrupted by the enclosure of encapsulated ordered lists containing attributes of lower tag than the current tag in the root list. The contextualizedKey-values representation will repair this flaw in design thanks to positional context and contextualizedKey available in each attribute and allow for fast discrete access to attributes or range of attributes.
+In DICOM representations, the attributes shall be ordered in tag ascending order. Unfortunately, in serialized representations, the order is disrupted by the enclosure of encapsulated ordered lists containing attributes of lower tag than the current tag in the root list. The contextualizedKey-values representation will repair this flaw in design thanks to positional context and contextualizedKey available in each attribute and allow for fast discrete access to attributes or range of attributes.
 
+The attribute order in a serialization is a function of two keys applied successively:
+- first a positional key chain indicating the rank of the item in the sequence in the depth of the encapsulation. The notation for that was already defined for reference nodes in structured reports. The nodes are numbered starting with number one. Children nodes keep the name number of the parent node, and append a dot and the number of the node. The base level of a dataset is item 1. 
+- second a tag chain with ground SQ attributes followed by the attribute, 
 ### ASCII tag path
 The tag paths in APath can be written in ASCII or in binary. An ASCII tag path is represented as follows:
 
