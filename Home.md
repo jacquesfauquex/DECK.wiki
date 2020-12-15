@@ -1,5 +1,5 @@
 # DICOM APath
-Ordered keypath-value representation of DICOM instances
+Ordered contextualizedKeys-values representation of DICOM instances
 
 ## Background
 
@@ -13,24 +13,16 @@ A translation of the binary model into XML facilitated the discrete access to an
 
 Another translation of the binary model into JSON simplified the parsing of subsets of metadata in QIDO responses using ecmascript (javascript) and the many other languages which support maps (also called associative array, or dictionary).
 
-Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginning and end tags, etc) by textual markup, which allows to inherit and replicate the encapsulation mechanism of sequences and items.
+Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginning and end tags, etc) by textual markup, which allows to inherit and replicate the capacity to associate multiple values to a key and the encapsulation mechanism of sequences and items.
 
-We believe that the encapsulation contingency and some other details inherited from the binary representation can be gotten rid off without betraying the object model. On the contrary, the result shall be closer to the semantics of the object model (part 3 of the standard).
+A clear effort was made to make explicit the eventual multiplicity of values for a key. But none was undertaken to make explicit the encapsulation context. 
 
-We call it APath (attributePath). The APath representation can be translated back and forth from and to binary, XML and JSON representations.
+We aim at making the latter explicit too for each attribute, so that each attribute might be individually related individually to the corresponding semantics defined in the object model of part 3 of the standard and call this new representation contextualizedKey-values.
+
+The contextualizedKey-values representation can be translated back and forth from and to binary, XML and JSON representations.
 
 ## Tags in ascending order
-In DICOM representations, the attributes shall be ordered in tag ascending order. This rule is currently originating very few benefits:
-
-* group 2 comes first,
-* text encoding of the root dataset is defined before any other attributes,
-* pixels come last.
-
-In a serialization of these representations, the order is disrupted by the enclosure of encapsulated ordered lists containing attributes of lower tag than the current tag in the root list.
-
-The benefits associated to the ascending order of tags of attributes can only be ripped after parsing a DICOM serialized object and creating in memory related structures for each of the root and enclosed dataset, as is the case when using XPath.
-
-The requirement of ascending order of tags of attributes is excelent for fast discrete access to attributes or range of attributes. We just need to define a representation which makes the better use of it than the existing ones. This occurs when we replace the tag of an attribute by a tag path, that is a concatenation of the context tags, at the left, with the actual attribute tag. We call this APath (=AttributePath).
+In DICOM representations, the attributes shall be ordered in tag ascending order. Unfortunately, the order is disrupted by the enclosure of encapsulated ordered lists containing attributes of lower tag than the current tag in the root list. The contextualizedKey-values representation will repair this flaw in design thanks to positional context and contextualizedKey available in each attribute and allow for fast discrete access to attributes or range of attributes.
 
 ### ASCII tag path
 The tag paths in APath can be written in ASCII or in binary. An ASCII tag path is represented as follows:
