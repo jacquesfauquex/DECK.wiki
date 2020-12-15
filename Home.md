@@ -1,29 +1,23 @@
 # DICOM APath
-Ordered keypath-value representation of DICOM instances for big data and machine learning
+Ordered keypath-value representation of DICOM instances
 
 ## Background
 
-DICOM binary metadata format improves the basic key/value paradigma in three axis:
+DICOM binary metadata format improves the basic key/value paradigm in three axes:
 
-* the attributes are orderered within lists in function of 4-byte tags identifying each attribute.
+* the attributes are orderered within lists in function of 4-bytes tags identifying each attribute.
 * an attribute can be multivalued,
 * an attribute can be the root of an array of enclosed ordered lists of attributes
 
-A translation of the binary model to XML facilitated the discrete access to any attribute of the root ordered list, or of enclosed ones, thanks to XPath. The XML schema also introduced an alternative indexing by means of keywords, which are not ordered alphabetically within the ordered list.
+A translation of the binary model into XML facilitated the discrete access to any attribute of the root ordered list, or of enclosed ones, thanks to XPath. The XML schema also introduced an alternative indexing by means of keywords, which are not ordered alphabetically within the ordered list.
 
-Another translation of the binary model to JSON simplified the parsing of subsets of metadata in QIDO responses using ecmascript (javascript) and the many other languages which support maps (also called associative array, or dictionary).
+Another translation of the binary model into JSON simplified the parsing of subsets of metadata in QIDO responses using ecmascript (javascript) and the many other languages which support maps (also called associative array, or dictionary).
 
-Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginnning and end tags, etc) by textual markup.
+Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginning and end tags, etc) by textual markup, which allows to inherit and replicate the encapsulation mechanism of sequences and items.
 
-Data typing is also simplified with the use of generic text-based types: UTF-8 string, base64 ascii string and number, instead of the variety of data types in the DICOM binary representation. The original data type initials are written as a property of the attribute in order to facilitate backward translation to the binary representation. This is why we stated earlier that XML and JSON traductions are derived from the explicit binary syntax.
+We believe that the encapsulation contingency and some other details inherited from the binary representation can be gotten rid off without betraying the object model. On the contrary, the result shall be closer to the semantics of the object model (part 3 of the standard).
 
-No doubt these new representations were a great improvement for human readability and use over the web.
-
-But on the other hand, text tags and keywords, text markup, the additional layer of JSON object description and generic datatypes are counter productive for big data and machine learning tasks, which are performed orders of magnitude faster on size- and indexation- optimized flat keypath-value ordered lists.
-
-With big data and machine learning in mind, and also pacs design, we postulate the creation of a new representation of DICOM instances as an ordered flat list of keypath-value pairs. We call it "APath" (Attribute Path). The asonance of "APath" with "XPath" is on purpose.
-
-The APath representation can be translated back and forth from and to binary, XML and JSON representations.
+We call it APath (attributePath). The APath representation can be translated back and forth from and to binary, XML and JSON representations.
 
 ## Tags in ascending order
 In DICOM representations, the attributes shall be ordered in tag ascending order. This rule is currently originating very few benefits:
