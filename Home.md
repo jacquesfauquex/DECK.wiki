@@ -23,14 +23,14 @@ The contextualizedKey-values representation can be translated back and forth fro
 In DICOM representations, the attributes shall be ordered in tag ascending order. Unfortunately, in serialized representations, the order is disrupted by the enclosure of encapsulated ordered lists containing attributes of lower tag than the current tag in the root list. The contextualizedKey-values representation will repair this flaw in design thanks to positional context and contextualizedKey available in each attribute and allow for fast discrete access to attributes or range of attributes.
 
 The attribute order in a serialization is a function of two keys applied successively:
-- first a positional key chain indicating the rank of the item in the sequence in the depth of the encapsulation. The notation for that was already defined for reference nodes in structured reports. The nodes are numbered starting with number one. Children nodes keep the name number of the parent node, and append a dot and the number of the node. The base level of a dataset is item 1. 
-- second a tag chain with ground SQ attributes followed by the attribute, 
-### ASCII tag path
-The tag paths in APath can be written in ASCII or in binary. An ASCII tag path is represented as follows:
+- first, a positional key chain indicating the rank of the item in its successive enclosing sequence. The notation for that was already defined for reference nodes in structured reports. The items are numbered starting with number one. Children nodes keep the number of the parent node, and append a dot and the number of the child item. The base level of a dataset is item 1. 
+- second, a tag chain with the current attribute prefixed by the tags of its grounding SQ, all of them separated by dots, like in the positional key.
 
-* Encapsulated attributes are treated in accordance to the DICOM QIDO-RS filter format, which defines AAAAAAAA.BBBBBBBB as the attribute designed by tag BBBBBBBB included in the (first) item of sequence designed by tag AAAAAAAA; An APath starts with a "." (dot) 
-* AAAAAAAA.BBBBBBBB represents the complex concept of the attribute, but not its place within an item or a list of values. We append the latter information with a "-" (hyphen) after the conceptual part. For instance AAAAAAAA.BBBBBBBB-2.1 means the first value of attribute BBBBBBBB of item 2 of the sequence AAAAAAAA;
-* The data type is appended with a "_" (underscore). The information relative to the datatype comes last, after the conceptual part and the eventual positional part.
+For example: pos(1.2) tag(AAAAAAAA.BBBBBBBB) refers to the attribute BBBBBBBB of the second element of the sequence in the base item of the dataset.
+ 
+## ASCII compound contextualizedKey
+The two keys can be concatenated into a single ASCII string. To do so, we join the positional part al tag chain with an hyphen. In our example, the string would be '1.2-AAAAAAAA.BBBBBBBB'
+
 
 * Start and end tag are used to delimitate sequences and items, with the exception of empty sequences or items.
    * An empty sequence is represented AAAAAAAA.BBBBBBBB-1.1.0 without end tag.
