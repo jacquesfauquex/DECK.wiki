@@ -32,7 +32,7 @@ For example: pos(1.2) tag(aaaaaaaa.bbbbbbbb) refers to the attribute bbbbbbbb of
 
 ## XML representation
 
-**branch**, **tagchain** and explicit **vr* (value representation) are separate properties of an element in a __[xml representation of a dataset](https://github.com/jacquesfauquex/APath/tree/master/xml)__.
+**branch**, **tagchain** and explicit **vr** (value representation) are separate properties of an element in a __[xml representation of a dataset](https://github.com/jacquesfauquex/APath/tree/master/xml)__.
 
 In other representations, this triplet may be more difficult to register. For this reason we define an ASCII compound contextualizedKey format.
 
