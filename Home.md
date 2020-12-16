@@ -40,7 +40,7 @@ In other representations, this triplet may be more difficult to register. For th
 ## ASCII compound contextualizedKey
 **branch** and **tagchain** and **vr** can be concatenated into a single ASCII string with an "-" (hyphen).
 
-Example: Sequence with an empty item (represented with a final dot in the tagchain) and an item with contents
+Example: Sequence with an empty item (represented with a final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
    * 1-aaaaaaaa-SQ
    * 1.1-aaaaaaaa.-
    * 1.2-aaaaaaaa.bbbbbbbb-LO
