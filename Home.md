@@ -1,4 +1,4 @@
-# DICOM ordered **contextualizedKey-values** representation of DICOM dataset
+# Ordered **contextualized key-values** representation of DICOM datasets
 
 ## Background
 
