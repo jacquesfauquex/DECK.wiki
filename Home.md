@@ -52,7 +52,7 @@ The ASCII compound contextualizedKey range is the primitive way to use ASCII com
 * "_" (underscore) articulates the lower and upper boundaries of a range of tag-paths.
 * ".+" (dot plus) at the end of the tag chain extends the range of selected attributes to the highest possible tagchain sharing the same branch or one of its sub branches and the same tagchain prefix. For instance, 1-aaaaaaaa.+-SQ selects the complete sequence. This is usefull to define the upper limit of ranges of attributes.
 
-The ASCII tag path is used in the __[JSON representation](https://github.com/jacquesfauquex/APath/wiki/APath-JSON-REST-API)__.
+The ASCII tag path is used in the __[JSON representation of a dataset](https://github.com/jacquesfauquex/APath/wiki/APath-JSON-REST-API)__.
 
 ### Value formats 
 We follow Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard, with one exception: PN, which components are represented in only one string made of segments separated by ^ and =.
