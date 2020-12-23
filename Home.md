@@ -21,13 +21,11 @@ The contextualizedKey-values representation can be translated back and forth fro
 
 ## Tags in ascending order
 
-In DICOM representations, the attributes shall be ordered in tag ascending order. Unfortunately, when serialized, the order is disrupted by encapsulated ordered lists containing attributes of lower tag than the current tag in the root list. The contextualizedKey-values representation repairs this flaw in design thanks to positional context and contextualizedKey available in each attribute and allow for fast discrete access to attributes or range of attributes at whichever level of encapsulation.
+In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset and each sequence item. The items shall be ordered within their sequence. An inambiguous identification of attribute implies: 
+- a tag chain, which concatenates the tags of the successive grounding SQ until the current attribute tag. We separate the tags with dots, exactly like in the notation adopted in the DICOMweb qido service.
+- a positional key chain, that we call **"branch"**, indicating the rank of the item in its successive enclosing sequence items. The notation for that follows the one already adopted for referenced nodes in DICOM structured reports. The items are numbered starting with number one. Children nodes keep the number of the parent node, append a dot and the number of the child item. The base level of a dataset is item 1. 
 
-The attribute order is a function of two keys applied successively:
-- first, a positional key chain, that we call **"branch"**, indicating the rank of the item in its successive enclosing sequence items. The notation for that was already defined for referenced nodes in DICOM structured reports. The items are numbered starting with number one. Children nodes keep the number of the parent node, append a dot and the number of the child item. The base level of a dataset is item 1. 
-- second, a tag chain, that we call **"tagchain"** with the current attribute prefixed by the tags of its grounding SQ, all of them separated by dots, like in the positional key.
-
-For example: pos(1.2) tag(aaaaaaaa.bbbbbbbb) refers to the attribute bbbbbbbb of the second element of the sequence in the base item of the dataset.
+For example: tag chain (aaaaaaaa.bbbbbbbb) branch (1.2) refers to the attribute tagged bbbbbbbb of the second item of the sequence tagged aaaaaaaa of the dataset.
 
 
 ## XML representation
@@ -38,12 +36,12 @@ In other representations, this triplet may be more difficult to register. For th
 
 
 ## ASCII compound contextualizedKey
-**branch** and **tagchain** and **vr** can be concatenated into a single ASCII string with an "-" (hyphen).
+**branch** and **tagchain** and **vr** can be concatenated into a single ASCII key. This key is crafted so that when sorted within the dataset, the result follows the correct DICOM order for a serialization. To do so we build pairs tag - corresponding node number united by an "-" (hyphen). All the pairs in the identification of an attribute are chained with a "." (dot). Finally, the concatenation is ended with a suffix "~" (tilde) and the value representation of the attribute (two capitalized letters)
 
 Example: Sequence with an empty item (represented with a final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
-   * 1-aaaaaaaa-SQ
-   * 1.1-aaaaaaaa.-
-   * 1.2-aaaaaaaa.bbbbbbbb-LO
+   * aaaaaaaa-1~SQ
+   * aaaaaaaa-1.-1~
+   * aaaaaaaa-1.bbbbbbbb-2~LO
 
 
 ### ASCII compound contextualizedKey range
