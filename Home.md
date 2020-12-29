@@ -53,11 +53,11 @@ Example: Sequence with an empty item (represented with a 00000000 tag final dot 
    * 1-aaaaaaaa.2-bbbbbbbb~LO
    * ...
 
-### ASCII compound contextualizedKey range
+### Selection of ASCII compound contextualizedKey range
 The ASCII compound contextualizedKey range is the primitive way to use ASCII compound contextualizedKey in filters.
 
-* "_" (underscore) articulates the lower and upper boundaries of a range of tag-paths.
-* ".+" (dot plus) at the end of the tag chain extends the range of selected attributes to the highest possible tagchain sharing the same branch or one of its sub branches and the same tagchain prefix. For instance, 1-aaaaaaaa.+-SQ selects the complete sequence. This is usefull to define the upper limit of ranges of attributes.
+* "," (comma) articulates the lower and upper boundaries of a range of tag-paths.
+* ".*" (dot asterisk) at the end of a tag chain makes it a "root" which selects all the tagchains starting with this same root. For instance, 1-aaaaaaaa.+ selects a complete sequence aaaaaaaa.
 
 The ASCII tag path is used in the __[JSON representation of a dataset](https://github.com/jacquesfauquex/APath/wiki/APath-JSON-REST-API)__.
 
