@@ -27,6 +27,7 @@ In DICOM representations, the attributes shall be ordered in tag ascending order
 
 For example: tag chain (aaaaaaaa.bbbbbbbb) branch (1.2) refers to the attribute tagged bbbbbbbb of the second item of the sequence tagged aaaaaaaa of the dataset.
 
+An empty item is represented with a tag 00000000.
 
 ## XML representation
 
@@ -36,13 +37,21 @@ In other representations, this triplet may be more difficult to register. For th
 
 
 ## ASCII compound contextualizedKey
-**branch** and **tagchain** and **vr** can be concatenated into a single ASCII key. This key is crafted so that when sorted within the dataset, the result follows the correct DICOM order for a serialization. To do so we build pairs tag - corresponding node number united by an "-" (hyphen). All the pairs in the identification of an attribute are chained with a "." (dot). Finally, the concatenation is ended with a suffix "~" (tilde) and the value representation of the attribute (two capitalized letters)
+**branch** and **tagchain** and **vr** can be concatenated into a single ASCII key. This key is crafted so that when sorted within the dataset, the result follows the correct DICOM order for a serialization. To do so, we build pairs tag and corresponding node number united by an "-" (hyphen). All the pairs in the identification of an attribute are chained with a "." (dot). Finally, the concatenation is ended with a suffix "~" (tilde) and the value representation of the attribute (two capitalized letters).
 
-Example: Sequence with an empty item (represented with a final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
+With the purpose of being optimized for future serialization for instance in binary DICOM, the ASCII compound contextualizedKey materializes each item start, item end and sequence end as if they were attributes:
+- item start tag=00000000 vr=IQ
+- item end tag=FFFEE00D vr=IZ
+- SQ end tag=FFFEE0DD vr=SZ
+ 
+
+Example: Sequence with an empty item (represented with a 00000000 tag final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
    * aaaaaaaa-1~SQ
-   * aaaaaaaa-1.-1~
+   * aaaaaaaa-1.00000000-1~IQ
+   * aaaaaaaa-1.FFFEE00D-1~IZ
+   * aaaaaaaa-1.00000000-2~IQ
    * aaaaaaaa-1.bbbbbbbb-2~LO
-
+   * ...
 
 ### ASCII compound contextualizedKey range
 The ASCII compound contextualizedKey range is the primitive way to use ASCII compound contextualizedKey in filters.
