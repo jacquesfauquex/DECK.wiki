@@ -39,7 +39,7 @@ In other representations, this triplet may be more difficult to register. For th
 ## ASCII compound contextualizedKey
 **branch** and **tagchain** and **vr** can be concatenated into a single ASCII key. This key is crafted so that when sorted within the dataset, the result follows the correct DICOM order for a serialization. To do so, we build pairs node index and tag united by an "-" (hyphen). All the pairs in the identification of an attribute are chained with a "." (dot). Finally, the concatenation is ended with a suffix "~" (tilde) and the value representation of the attribute (two capitalized letters).
 
-With the purpose of being optimized for future serialization for instance in binary DICOM, the ASCII compound contextualizedKey materializes each item start, item end and sequence end as if they were attributes:
+With the purpose of being optimized for future serialization into binary DICOM, the ASCII compound contextualizedKey may optionally materializes each item start, item end and sequence end as if they were attributes:
 - item start tag=00000000 vr=IQ
 - item end tag=FFFEE00D vr=IZ
 - SQ end tag=FFFEE0DD vr=SZ
