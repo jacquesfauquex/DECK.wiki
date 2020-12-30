@@ -25,9 +25,9 @@ In DICOM representations, the attributes shall be ordered in tag ascending order
 - a tag chain, which concatenates the tags of the successive grounding SQ until the current attribute tag. We separate the tags with dots, exactly like in the notation adopted in the DICOMweb qido service.
 - a positional key chain, that we call **"branch"**, indicating the rank of the item in its successive enclosing sequence items. The notation for that follows the one already adopted for referenced nodes in DICOM structured reports. The items are numbered starting with number one. Children nodes keep the number of the parent node, append a dot and the number of the child item. The base level of a dataset is item 1.
 
-For the branches we limit for now the maximum number of items in a sequence to 65535 (two bytes, written in hexadecimal with values between 0000 and FFFF). This could be increased to 4 bytes in the future in case there exist larger sequences of items.
+For the branches we limit for now the maximum number of items in a sequence to the maximum value of an unsigned 32 bit integer (four bytes, written in hexadecimal with values between 00000000 and FFFFFFFF). This could be increased to 4 bytes in the future in case there exist larger sequences of items.
 
-For example: tag chain (aaaaaaaa.bbbbbbbb) branch (0001.0002) refers to the attribute tagged bbbbbbbb of the second item of the sequence tagged aaaaaaaa of the dataset.
+For example: tag chain (aaaaaaaa.bbbbbbbb) branch (00000001.00000002) refers to the attribute tagged bbbbbbbb of the second item of the sequence tagged aaaaaaaa of the dataset.
 
 An empty item is represented with a tag 00000000 (which also optionally represents the start of an item.
 
@@ -48,11 +48,11 @@ With the purpose of being optimized for future serialization into binary DICOM, 
  
 
 Example: Sequence with an empty item (represented with a 00000000 tag final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
-   * 0001-aaaaaaaa~SQ
-   * 0001-aaaaaaaa.0001-00000000~IQ
-   * 0001-aaaaaaaa.0001-FFFEE00D~IZ
-   * 0001-aaaaaaaa.0002-00000000~IQ
-   * 0001-aaaaaaaa.0002-bbbbbbbb~LO
+   * 00000001-aaaaaaaa~SQ
+   * 00000001-aaaaaaaa.00000001-00000000~IQ
+   * 00000001-aaaaaaaa.00000001-FFFEE00D~IZ
+   * 00000001-aaaaaaaa.00000002-00000000~IQ
+   * 00000001-aaaaaaaa.00000002-bbbbbbbb~LO
    * ...
 
 ### Selection of ASCII compound contextualizedKey range
