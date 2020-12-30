@@ -48,11 +48,11 @@ With the purpose of being optimized for future serialization into binary DICOM, 
  
 
 Example: Sequence with an empty item (represented with a 00000000 tag final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
-   * 01-aaaaaaaa~SQ
-   * 01-aaaaaaaa.01-00000000~IQ
-   * 01-aaaaaaaa.01-FFFEE00D~IZ
-   * 01-aaaaaaaa.02-00000000~IQ
-   * 01-aaaaaaaa.02-bbbbbbbb~LO
+   * 0001-aaaaaaaa~SQ
+   * 0001-aaaaaaaa.0001-00000000~IQ
+   * 0001-aaaaaaaa.0001-FFFEE00D~IZ
+   * 0001-aaaaaaaa.0002-00000000~IQ
+   * 0001-aaaaaaaa.0002-bbbbbbbb~LO
    * ...
 
 ### Selection of ASCII compound contextualizedKey range
