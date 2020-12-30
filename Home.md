@@ -23,9 +23,11 @@ The contextualizedKey-values representation can be translated back and forth fro
 
 In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset and each sequence item. The items shall be ordered within their sequence. An inambiguous identification of attribute implies: 
 - a tag chain, which concatenates the tags of the successive grounding SQ until the current attribute tag. We separate the tags with dots, exactly like in the notation adopted in the DICOMweb qido service.
-- a positional key chain, that we call **"branch"**, indicating the rank of the item in its successive enclosing sequence items. The notation for that follows the one already adopted for referenced nodes in DICOM structured reports. The items are numbered starting with number one. Children nodes keep the number of the parent node, append a dot and the number of the child item. The base level of a dataset is item 1. 
+- a positional key chain, that we call **"branch"**, indicating the rank of the item in its successive enclosing sequence items. The notation for that follows the one already adopted for referenced nodes in DICOM structured reports. The items are numbered starting with number one. Children nodes keep the number of the parent node, append a dot and the number of the child item. The base level of a dataset is item 1.
 
-For example: tag chain (aaaaaaaa.bbbbbbbb) branch (1.2) refers to the attribute tagged bbbbbbbb of the second item of the sequence tagged aaaaaaaa of the dataset.
+For the branches we limit for now the maximum number of items in a sequence to 255 (which is written in one hexa byte).
+
+For example: tag chain (aaaaaaaa.bbbbbbbb) branch (01.02) refers to the attribute tagged bbbbbbbb of the second item of the sequence tagged aaaaaaaa of the dataset.
 
 An empty item is represented with a tag 00000000.
 
@@ -46,11 +48,11 @@ With the purpose of being optimized for future serialization into binary DICOM, 
  
 
 Example: Sequence with an empty item (represented with a 00000000 tag final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
-   * 1-aaaaaaaa~SQ
-   * 1-aaaaaaaa.1-00000000~IQ
-   * 1-aaaaaaaa.1-FFFEE00D~IZ
-   * 1-aaaaaaaa.2-00000000~IQ
-   * 1-aaaaaaaa.2-bbbbbbbb~LO
+   * 01-aaaaaaaa~SQ
+   * 01-aaaaaaaa.01-00000000~IQ
+   * 01-aaaaaaaa.01-FFFEE00D~IZ
+   * 01-aaaaaaaa.02-00000000~IQ
+   * 01-aaaaaaaa.02-bbbbbbbb~LO
    * ...
 
 ### Selection of ASCII compound contextualizedKey range
