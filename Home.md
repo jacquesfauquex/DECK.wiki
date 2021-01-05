@@ -44,7 +44,7 @@ In other representations, this triplet may be more difficult to register. For th
 With the purpose of being optimized for future serialization into binary DICOM, the ASCII compound contextualizedKey may optionally materializes each item start, item end and sequence end as if they were attributes:
 - item start tag=00000000 vr=IQ
 - item end tag=FFFEE00D vr=IZ
-- SQ end tag=FFFEE0DD vr=SZ
+- SQ end branch=FFFEE0DD tag=00000000 vr=SZ
  
 
 Example: Sequence with an empty item (represented with a 00000000 tag final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
@@ -53,7 +53,8 @@ Example: Sequence with an empty item (represented with a 00000000 tag final dot 
    * 00000001-aaaaaaaa.00000001-FFFEE00D~IZ
    * 00000001-aaaaaaaa.00000002-00000000~IQ
    * 00000001-aaaaaaaa.00000002-bbbbbbbb~LO
-   * ...
+   * 00000001-aaaaaaaa.00000001-FFFEE00D~IZ
+   * 00000001-aaaaaaaa.FFFEE0DD-00000000~SZ
 
 ### Selection of ASCII compound contextualizedKey range
 The ASCII compound contextualizedKey range is the primitive way to use ASCII compound contextualizedKey in filters.
