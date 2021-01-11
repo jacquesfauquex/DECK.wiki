@@ -31,21 +31,14 @@ For example: tag chain (aaaaaaaa.bbbbbbbb) branch (00000001.00000002) refers to 
 
 An empty item is represented with a tag 00000000 (which also optionally represents the start of an item.
 
-## XML representation
-
-**branch**, **tagchain** and explicit **vr** (value representation) are respectively the XML attributes @b, @t and @r of an element DICOM attribute named "a" in a __[xml representation of a dataset](https://github.com/jacquesfauquex/APath/tree/master/xml)__.
-
-In other representations, this triplet may be more difficult to register. For this reason we define an ASCII compound contextualizedKey format.
-
 
 ## ASCII compound contextualizedKey
 **branch** and **tagchain** and **vr** can be concatenated into a single ASCII key. This key is crafted so that when sorted within the dataset, the result follows the correct DICOM order for a serialization. To do so, we build pairs node index and tag united by an "-" (hyphen). All the pairs in the identification of an attribute are chained with a "." (dot). Finally, the concatenation is ended with a suffix "~" (tilde) and the value representation of the attribute (two capitalized letters).
 
-With the purpose of being optimized for future serialization into binary DICOM, the ASCII compound contextualizedKey may optionally materializes each item start, item end and sequence end as if they were attributes:
+With the purpose of being optimized for serialization into binary DICOM, the ASCII compound contextualizedKey also materializes each item start, item end and sequence end as if they were attributes:
 - item start tag=00000000 vr=IQ
 - item end tag=FFFEE00D vr=IZ
 - SQ end branch=FFFEE0DD tag=00000000 vr=SZ
- 
 
 Example: Sequence with an empty item (represented with a 00000000 tag final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
    * 00000001-aaaaaaaa~SQ
@@ -56,6 +49,7 @@ Example: Sequence with an empty item (represented with a 00000000 tag final dot 
    * 00000001-aaaaaaaa.00000001-FFFEE00D~IZ
    * 00000001-aaaaaaaa.FFFEE0DD-00000000~SZ
 
+
 ### Selection of ASCII compound contextualizedKey range
 The ASCII compound contextualizedKey range is the primitive way to use ASCII compound contextualizedKey in filters.
 
@@ -65,6 +59,22 @@ The ASCII compound contextualizedKey range is the primitive way to use ASCII com
 The ASCII tag path is used in the __[JSON representation of a dataset](https://github.com/jacquesfauquex/APath/wiki/APath-JSON-REST-API)__.
 
 ### Value formats 
-We follow Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard, with one exception: PN, which components are represented in only one string made of segments separated by ^ and =.
+We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1), with the following exceptions: 
+- We represent PN as one string made of segments separated by ^ and = (like in the binary representation).
+- Base64 encoded octet-stream are strings
+- SQ is not represented as an array but as a <null/> marker as are the end of sequence and start and end of item.
 
-As far as IS, DS, SV and UV are concerned, we apply the string option in all cases.
+Our usage of the <array/> is reserved for empty or multivalve attributes. 
+
+If the attribute contains one value, it is represented as a string or a number:
+- <string key="">value</string>
+- <number key="">value</number>
+
+If the attribute contains zero value, it is represented as an empty array:
+- <array key=""/>
+
+If the attribute contains more than one value, it is represented as an array:
+- <array key=""><string>value</string><string>value</string></array>
+- <array key=""><number>value</number><number>value</number></array>
+
+All the attributes are always included into a <map>
