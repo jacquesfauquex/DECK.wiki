@@ -59,22 +59,22 @@ The ASCII compound contextualizedKey range is the primitive way to use ASCII com
 The ASCII tag path is used in the __[JSON representation of a dataset](https://github.com/jacquesfauquex/APath/wiki/APath-JSON-REST-API)__.
 
 ### Value formats 
-We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1), with the following exceptions: 
+We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1)__, with the following exceptions: 
 - We represent PN as one string made of segments separated by ^ and = (like in the binary representation).
 - Base64 encoded octet-stream are strings
-- SQ is not represented as an array but as a <null/> marker as are the end of sequence and start and end of item.
+- SQ is not represented as an array but as a ```<null/>``` marker as are the end of sequence and start and end of item.
 
-Our usage of the <array/> is reserved for empty or multivalve attributes. 
+Our usage of the ```<array/>``` is reserved for empty or multivalve attributes. 
 
 If the attribute contains one value, it is represented as a string or a number:
-- <string key="">value</string>
-- <number key="">value</number>
+- ```<string key="">value</string>```
+- ```<number key="">value</number>```
 
 If the attribute contains zero value, it is represented as an empty array:
-- <array key=""/>
+- ```<array key=""/>```
 
 If the attribute contains more than one value, it is represented as an array:
-- <array key=""><string>value</string><string>value</string></array>
-- <array key=""><number>value</number><number>value</number></array>
+- ```<array key=""><string>value</string><string>value</string></array>```
+- ```<array key=""><number>value</number><number>value</number></array>```
 
-All the attributes are always included into a <map>
+All the attributes are always included into a ```<map>```
