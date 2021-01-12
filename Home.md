@@ -62,11 +62,14 @@ The ASCII tag path is used in the __[JSON representation of a dataset](https://g
 We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1)__, with the following exceptions: 
 - We represent PN as one string made of segments separated by ^ and = (like in the binary representation).
 - Base64 encoded octet-stream are strings
-- SQ is not represented as an array but as a ```<null/>``` marker as are the end of sequence and start and end of item.
+- SQ is not represented as an empty ```<array key=""/>```
+- The end of SQ is marked up with a ```<null key=""/>```
+- The start of an item is marked up with a ```<boolean key="">true</boolean>```
+- The end of an item is marked up with a ```<boolean key="">false</boolean>```
 
-Our usage of the ```<array/>``` is reserved for empty or multivalve attributes. 
+```<array/>``` is used for empty or multivalue attributes. 
 
-If the attribute contains one value, it is represented as a string or a number:
+If the attribute contains one value only, it may be represented with string or a number shorthands:
 - ```<string key="">value</string>```
 - ```<number key="">value</number>```
 
@@ -77,4 +80,4 @@ If the attribute contains more than one value, it is represented as an array:
 - ```<array key=""><string>value</string><string>value</string></array>```
 - ```<array key=""><number>value</number><number>value</number></array>```
 
-All the attributes are always included into a ```<map>```
+All the dicom attributes are always included into a ```<map>```
