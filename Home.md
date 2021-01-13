@@ -56,7 +56,6 @@ The ASCII compound contextualizedKey range is the primitive way to use ASCII com
 * "," (comma) articulates the lower and upper boundaries of a range of tag-paths.
 * ".*" (dot asterisk) at the end of a tag chain makes it a "root" which selects all the tagchains starting with this same root. For instance, 1-aaaaaaaa.+ selects a complete sequence aaaaaaaa.
 
-The ASCII tag path is used in the __[JSON representation of a dataset](https://github.com/jacquesfauquex/APath/wiki/APath-JSON-REST-API)__.
 
 ### Value formats 
 We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1)__, with the following exceptions: 
