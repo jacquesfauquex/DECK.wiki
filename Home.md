@@ -33,7 +33,7 @@ An empty item is represented with a tag 00000000 (which also optionally represen
 
 
 ## ASCII compound contextualizedKey
-**branch** and **tagchain** and **vr** can be concatenated into a single ASCII key. This key is crafted so that when sorted within the dataset, the result follows the correct DICOM order for a serialization. To do so, we build pairs node index and tag united by an "-" (hyphen). All the pairs in the identification of an attribute are chained with a "." (dot). Finally, the concatenation is ended with a suffix "~" (tilde) and the value representation of the attribute (two capitalized letters).
+**branch** and **tagchain** and **vr** can be concatenated into a single ASCII key. This key is crafted so that when sorted within the dataset, the result follows the correct DICOM order for a serialization. To do so, we build pairs node index and tag united by an "-" (hyphen). All the pairs in the identification of an attribute are chained with a "." (dot). Finally, the concatenation is ended with a suffix "_" (underscore) and the value representation of the attribute (two capitalized letters).
 
 With the purpose of being optimized for serialization into binary DICOM, the ASCII compound contextualizedKey also materializes each item start, item end and sequence end as if they were attributes:
 - item start tag=00000000 vr=IQ
@@ -41,13 +41,13 @@ With the purpose of being optimized for serialization into binary DICOM, the ASC
 - SQ end branch=FFFEE0DD tag=00000000 vr=SZ
 
 Example: Sequence with an empty item (represented with a 00000000 tag final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
-   * 00000001-aaaaaaaa~SQ
-   * 00000001-aaaaaaaa.00000001-00000000~IQ
-   * 00000001-aaaaaaaa.00000001-FFFEE00D~IZ
-   * 00000001-aaaaaaaa.00000002-00000000~IQ
-   * 00000001-aaaaaaaa.00000002-bbbbbbbb~LO
-   * 00000001-aaaaaaaa.00000001-FFFEE00D~IZ
-   * 00000001-aaaaaaaa.FFFEE0DD-00000000~SZ
+   * 00000001-aaaaaaaa_SQ
+   * 00000001-aaaaaaaa.00000001-00000000_IQ
+   * 00000001-aaaaaaaa.00000001-FFFEE00D_IZ
+   * 00000001-aaaaaaaa.00000002-00000000_IQ
+   * 00000001-aaaaaaaa.00000002-bbbbbbbb_LO
+   * 00000001-aaaaaaaa.00000001-FFFEE00D_IZ
+   * 00000001-aaaaaaaa.FFFEE0DD-00000000_SZ
 
 
 ### Selection of ASCII compound contextualizedKey range
