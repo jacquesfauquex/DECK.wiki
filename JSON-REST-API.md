@@ -1,7 +1,6 @@
-# APath JSON REST API
-APath representation optimized for big data is specified as a generic API made of commands REST con JSON objects which can easily drive key-value databases. It should be possible to use other types of datastore backends, but it is supposed that performance would be orders of magnitude faster when the backend is an ordered key-value database.[[Key-Value databases]](https://github.com/jacquesfauquex/APath/wiki/Key-value-databases)
-
-HTTP methods GET and HEAD are provided to communicate with the key-value database. We also define a method POST for higher level functions scripts composing atomic GET and HEAD functions to be executed on the server. 
+# REST API
+- HTTP methods GET and HEAD communicate to the key-value database.
+- POST method is used for higher level functions scripts composing atomic GET and HEAD functions to be executed on the server. 
 
 ### GET
 HTTP GET is the basis for actual WADO-RS and QIDO-RS command:
@@ -12,7 +11,7 @@ HTTP GET is the basis for actual WADO-RS and QIDO-RS command:
 * RetrieveStudyRendered, RetrieveSeriesRendered, RetrieveInstanceRendered, RetrieveFramesRendered,
 * SearchForStudies, SearchForSeries, SearchForInstances
 
-The new GET extends the current QIDO-RS functionality on returned attributes. With the new functionality, it is posible to return a list of attributes limited to the ones specified in the request (can be cero or more, a module, or even a complete instance as in a WADO command). The new GET is called with the suffix "/attributes" appened to the corresponding QIDO-RS path:
+The new GET extends the current QIDO-RS functionality on returned attributes. With the new functionality, it is posible to return a list of attributes limited to the ones specified in the request (can be zero or more, a module, or even a complete instance as in a WADO command). The new GET is called with the suffix "/attributes" appened to the corresponding QIDO-RS path:
 
 * <SERVICE>/studies/attributes?
 * <SERVICE>/studies/{StudyInstanceUID}/series/attributes?
