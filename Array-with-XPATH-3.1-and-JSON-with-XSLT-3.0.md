@@ -93,23 +93,34 @@ https://www.w3.org/TR/xslt-30/#whats-new-in-xslt3
 ```
 keys are represented by the attribute of the same name. Example:
 ```
-<map xmlns="http://www.w3.org/2005/xpath-functions">
-    <string key='updated'>2014-02-04T18:50:45</string>
-    <boolean key="uptodate">true</boolean>
-    <null key="author"/>
-    <map key='cities'>
-      <array key="Brussels">
-        <map>
-            <string key="to">London</string>
-            <number key="distance">322</number>
-        </map> 
-        <map>
-            <string key="to">Paris</string>
-            <number key="distance">265</number>
-        </map> 
-      </array>
-    </map>  
-  </map>
+<?xml version="1.1" encoding="UTF-8"?>
+<map>
+    <map key="dataset">
+        <array key="00000001-00080002_CS">
+            <string>MUNDO</string>
+            <string>LINDO</string>
+        </array>
+        <string key="00000001-00080005_CS">ISO_IR 100</string>
+        <array key="00000001-0008103E_PN">
+            <string>a^^^^=a</string>
+            <string>a^b^c^d^e==^^^^e</string>
+            <string>a^^c=a^^^d=a^^^^e</string>
+        </array>
+        <string key="00000001-0020000E_UI">2.25.122801937713916620771692490997587045049</string>
+        <number key="00000001-00200011_SL">-16</number>
+        <boolean key="00000001-00080000_SQ">true</boolean>        
+        <null key="00000001-00080000.00000001-00000000_IQ"/>
+        <null key="00000001-00080000.00000001-FFFEE00D_IZ"/>
+        <null key="00000001-00080000.00000002-00000000_IQ"/>
+        <boolean key="00000001-00080000.00000002-0000000E_SQ">true</boolean>        
+        <null key="00000001-00080000.00000002-0000000E.00000001-00000000_IQ"/>
+        <string key="00000001-00080000.00000002-0000000E.00000001-00000001_CS">HOLA</string>
+        <null key="00000001-00080000.00000002-0000000E.00000001-FFFEE00D_IZ"/>
+        <null key="00000001-00080000.00000002-FFFEE00D_IZ"/>
+        <boolean key="00000001-00080000.00000002-FFFEE0DD_SZ">false</boolean>
+        <boolean key="00000001-FFFEE0DD_SZ">false</boolean>
+    </map>
+</map>
 ```
 XSLT 3.0 also includes:
 - one standard mapping JSON 2 XML conversion, and the corresponding function json-to-xml
