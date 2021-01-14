@@ -61,10 +61,7 @@ The ASCII compound contextualizedKey range is the primitive way to use ASCII com
 We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1)__, with the following exceptions: 
 - We represent PN as one string made of segments separated by ^ and = (like in the binary representation).
 - Base64 encoded octet-stream are strings
-- SQ is not represented as an empty ```<boolean key="">true</boolean>```
-- The end of SQ is marked up with a ```<boolean key="">false</boolean>```
-- The start of an item is marked up with a ```<null key=""/>```
-- The end of an item is marked up with a ```<null key=""/>```
+- An SQ and its end, also an item and its are all represented as empty ```<array key=""/>```
 
 ```<array/>``` is used for empty or multivalue attributes. 
 
