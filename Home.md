@@ -33,12 +33,12 @@ An empty item is represented with a tag 00000000.
 ## The vr suffix
 A "-" (hyphen) joins the rank_tag and the value representation with a suffix made of the two capitalized letters of the VR.
 
-With the purpose of being optimized for serialization into binary DICOM, we also materializes each item start, item end and sequence end of the dataset as if they were attributes:
+With the purpose of simplifying the serialization into binary DICOM, we also materializes each item start, item end and sequence end of the dataset as if they were attributes and created 3 corresponding vr.
 - item start tag=00000000 vr=IQ
 - item end tag=FFFEE00D vr=IZ
 - SQ end branch=FFFEE0DD tag=00000000 vr=SZ
 
-Example: Sequence with an empty item (represented with a 00000000 tag final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
+Example: Sequence with an empty item (represented with a 00000000 tag) and an item with contents (which doesn't require the start item delimiter):
    * 00000001_aaaaaaaa-SQ
    * 00000001_aaaaaaaa.00000001_00000000-IQ
    * 00000001_aaaaaaaa.00000001_FFFEE00D-IZ
@@ -55,21 +55,7 @@ The ASCII compound contextualizedKey range is the primitive way to use ASCII com
 * ".*" (dot asterisk) at the end of a tag chain makes it a "root" which selects all the tagchains starting with this same root. For instance, 00000001_aaaaaaaa.+ selects a complete sequence aaaaaaaa.
 
 
-### Value formats 
+### Value formats for JSON
 We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1)__, with the following exceptions: 
 - We represent PN as one string made of segments separated by ^ and = (like in the binary representation).
-- Base64 encoded octet-stream are strings
-- ```<array/>``` is used for empty or multivalue attributes. 
-
-If the attribute contains one value only, it may be represented with string or a number shorthands:
-- ```<string key="">value</string>```
-- ```<number key="">value</number>```
-
-If the attribute contains zero value, it is represented as an empty array:
-- ```<array key=""/>```
-
-If the attribute contains more than one value, it is represented as an array:
-- ```<array key=""><string>value</string><string>value</string></array>```
-- ```<array key=""><number>value</number><number>value</number></array>```
-
-All the dicom attributes are always included into a ```<map>```
+- IS and DS are numbers
