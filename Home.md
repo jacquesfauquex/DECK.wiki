@@ -1,4 +1,4 @@
-# Ordered **contextualized key-values** representation of DICOM datasets
+# Contextualized key-values representation of DICOM datasets
 
 ## Background
 
@@ -19,51 +19,47 @@ The eventual multiplicity of values for a key was made explicit, but the encapsu
 The contextualizedKey-values representation can be translated back and forth from and to binary, XML and JSON representations.
 
 
-## Tags in ascending order
+## rank_tags chain as an implementation of the "ascending order" rule
 
-In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset and each sequence item. The items shall be ordered within their sequence. An inambiguous identification of attribute implies: 
-- a tag chain, which concatenates the tags of the successive grounding SQ until the current attribute tag. We separate the tags with dots, exactly like in the notation adopted in the DICOMweb qido service.
-- a positional key chain, that we call **"branch"**, indicating the rank of the item in its successive enclosing sequence items. The notation for that follows the one already adopted for referenced nodes in DICOM structured reports. The items are numbered starting with number one. Children nodes keep the number of the parent node, append a dot and the number of the child item. The base level of a dataset is item 1.
+In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset and each sequence item. The items shall be ordered within their sequence. An inambiguous identification of each attribute considered individually implies a rank_tag chain, which concatenates the rank_tags of the successive grounding SQ until the current attribute tag. We separate the rank_tags with dots, exactly like in the notation adopted in the DICOMweb qido service. 
 
-For the branches we limit for now the maximum number of items in a sequence to the maximum value of an unsigned 32 bit integer (four bytes, written in hexadecimal with values between 00000000 and FFFFFFFF). This could be increased to 4 bytes in the future in case there exist larger sequences of items.
+The rank prefix to the tag is the rank of the item in its successive enclosing sequence items. Root tags in the dataset have a 00000001_ rank. The ranking is written in hexadecimal with left zeros padding so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
 
-For example: tag chain (aaaaaaaa.bbbbbbbb) branch (00000001.00000002) refers to the attribute tagged bbbbbbbb of the second item of the sequence tagged aaaaaaaa of the dataset.
+For example, the rank_tag chain 00000001_aaaaaaaa.00000002_bbbbbbbb refers to the attribute tagged bbbbbbbb of the second item of the root sequence attribute tagged aaaaaaaa of the dataset.
 
-An empty item is represented with a tag 00000000 (which also optionally represents the start of an item.
+An empty item is represented with a tag 00000000.
 
 
-## ASCII compound contextualizedKey
-**branch** and **tagchain** and **vr** can be concatenated into a single ASCII key. This key is crafted so that when sorted within the dataset, the result follows the correct DICOM order for a serialization. To do so, we build pairs node index and tag united by an "-" (hyphen). All the pairs in the identification of an attribute are chained with a "." (dot). Finally, the concatenation is ended with a suffix "_" (underscore) and the value representation of the attribute (two capitalized letters).
+## The vr suffix
+A "-" (hyphen) joins the rank_tag and the value representation with a suffix made of the two capitalized letters of the VR.
 
-With the purpose of being optimized for serialization into binary DICOM, the ASCII compound contextualizedKey also materializes each item start, item end and sequence end as if they were attributes:
+With the purpose of being optimized for serialization into binary DICOM, we also materializes each item start, item end and sequence end of the dataset as if they were attributes:
 - item start tag=00000000 vr=IQ
 - item end tag=FFFEE00D vr=IZ
 - SQ end branch=FFFEE0DD tag=00000000 vr=SZ
 
 Example: Sequence with an empty item (represented with a 00000000 tag final dot in the tagchain) and an item with contents (which doesn't require the start item delimiter):
-   * 00000001-aaaaaaaa_SQ
-   * 00000001-aaaaaaaa.00000001-00000000_IQ
-   * 00000001-aaaaaaaa.00000001-FFFEE00D_IZ
-   * 00000001-aaaaaaaa.00000002-00000000_IQ
-   * 00000001-aaaaaaaa.00000002-bbbbbbbb_LO
-   * 00000001-aaaaaaaa.00000001-FFFEE00D_IZ
-   * 00000001-aaaaaaaa.FFFEE0DD-00000000_SZ
+   * 00000001_aaaaaaaa-SQ
+   * 00000001_aaaaaaaa.00000001_00000000-IQ
+   * 00000001_aaaaaaaa.00000001_FFFEE00D-IZ
+   * 00000001_aaaaaaaa.00000002_00000000-IQ
+   * 00000001_aaaaaaaa.00000002_bbbbbbbb-LO
+   * 00000001_aaaaaaaa.00000001_FFFEE00D-IZ
+   * 00000001_aaaaaaaa.FFFEE0DD_00000000-SZ
 
 
 ### Selection of ASCII compound contextualizedKey range
 The ASCII compound contextualizedKey range is the primitive way to use ASCII compound contextualizedKey in filters.
 
 * "," (comma) articulates the lower and upper boundaries of a range of tag-paths.
-* ".*" (dot asterisk) at the end of a tag chain makes it a "root" which selects all the tagchains starting with this same root. For instance, 1-aaaaaaaa.+ selects a complete sequence aaaaaaaa.
+* ".*" (dot asterisk) at the end of a tag chain makes it a "root" which selects all the tagchains starting with this same root. For instance, 00000001_aaaaaaaa.+ selects a complete sequence aaaaaaaa.
 
 
 ### Value formats 
 We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1)__, with the following exceptions: 
 - We represent PN as one string made of segments separated by ^ and = (like in the binary representation).
 - Base64 encoded octet-stream are strings
-- An SQ and its end, also an item and its are all represented as empty ```<array key=""/>```
-
-```<array/>``` is used for empty or multivalue attributes. 
+- ```<array/>``` is used for empty or multivalue attributes. 
 
 If the attribute contains one value only, it may be represented with string or a number shorthands:
 - ```<string key="">value</string>```
