@@ -59,3 +59,4 @@ The ASCII compound contextualizedKey range is the primitive way to use ASCII com
 We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1)__, with the following exceptions: 
 - We represent PN as one string made of segments separated by ^ and = (like in the binary representation).
 - IS and DS are numbers
+- AT is represented in the string form, like the tag part of rank_tag.
