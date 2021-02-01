@@ -34,9 +34,9 @@ An empty item is represented with a tag 00000000.
 A "-" (hyphen) joins the rank_tag and the value representation with a suffix made of the two capitalized letters of the VR.
 
 With the purpose of simplifying the serialization into binary DICOM, we also materializes each item start, item end and sequence end of the dataset as if they were attributes and created 3 corresponding vr.
-- item start tag=00000000 vr=IQ
-- item end tag=FFFEE00D vr=IZ
-- SQ end branch=FFFEE0DD tag=00000000 vr=SZ
+- item start tag: [item  ]_00000000-IQ
+- item end tag  : [item  ]_FFFEE00D-IZ
+- SQ end        : FFFEE0DD_00000000-SZ
 
 Example: Sequence with an empty item (represented with a 00000000 tag) and an item with contents (which doesn't require the start item delimiter):
    * 00000001_aaaaaaaa-SQ
