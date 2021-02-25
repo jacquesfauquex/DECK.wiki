@@ -1,4 +1,4 @@
-# Contextualized key-values representation of DICOM datasets
+# DICOM Contextualized Key-Values (DCKV) representation of DICOM datasets
 
 ## Background
 
@@ -12,16 +12,20 @@ A translation of the binary model into XML facilitated the discrete access to an
 
 Another translation of the binary model into JSON simplified the parsing of subsets of metadata in QIDO responses using ecmascript (javascript) and the many other languages which support maps (also called associative array, or dictionary).
 
-Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginning and end tags, etc) by textual markup, which allows to inherit and replicate the capacity to associate multiple values to a key and the encapsulation mechanism of sequences and items.
+Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginning and end tags, etc) by textual markup, which allows to replicate the capacity to : 
+- associate multiple values to a key and the encapsulation mechanism of sequences and items.
+- nest datasets into sequences of items
 
-The eventual multiplicity of values for a key was made explicit, but the encapsulation context was not. We aim at making the latter explicit too for each attribute, so that each attribute might be individually related to the corresponding semantic node defined in the tree object model of part 3 of the standard. We call this new representation **"contextualizedKey-values"**.
+This second feature implies that an attribute can not ce correctly parsed without parsing the complete context preceeding it. This is really burdensome when the focus is merely to get or set one attribute in accordance to the object model of part 3 of the standard.
 
-The contextualizedKey-values representation can be translated back and forth from and to binary, XML and JSON representations.
+Our new representation aims at incorporating the context into the tag part of thee attribute, so that each attribute is fully defined individually in relation to the corresponding semantic node defined in the tree object model of part 3 of the standard. There is no need any more for the analysis of the preceeding attributes. Each reading or editing operation can be limited to the scope of one attribute only. We call this new representation **"DICOM Contextualized Key-Values"**.
+
+Though the contextualizedKey-values representation changes the paradigm, it still can be translated back and forth from and to the already existing binary, XML and JSON representations of the object model.
 
 
 ## rank_tags chain as an implementation of the "ascending order" rule
 
-In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset and each sequence item. The items shall be ordered within their sequence. An inambiguous identification of each attribute considered individually implies a rank_tag chain, which concatenates the rank_tags of the successive grounding SQ until the current attribute tag. We separate the rank_tags with dots, exactly like in the notation adopted in the DICOMweb qido service. 
+In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset and each sequence item. The items shall be ordered within their sequence. An unambiguous identification of each attribute considered individually implies a rank_tag chain, which concatenates the rank_tags of the successive grounding SQ until the current attribute tag. We separate the rank_tags with dots, exactly like in the notation adopted in the DICOMweb qido service. 
 
 The rank prefix to the tag is the rank of the item in its successive enclosing sequence items. Root tags in the dataset have a 00000001_ rank. The ranking is written in hexadecimal with left zeros padding so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
 
@@ -31,7 +35,7 @@ An empty item is represented with a tag 00000000.
 
 
 ## The vr suffix
-A "-" (hyphen) joins the rank_tag and the value representation with a suffix made of the two capitalized letters of the VR.
+A "-" (hyphen) joins the rank_tag and the value representation with a suffix ending with the two capitalized letters of the VR. Within the suffix before the two letters, they may be one or more groups of four digits, referring to the specific charset encoding in the original DICOM representation.
 
 With the purpose of simplifying the serialization into binary DICOM, we also materializes each item start, item end and sequence end of the dataset as if they were attributes and created 3 corresponding vr.
 - item start tag: [item  ]_00000000-IQ
