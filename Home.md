@@ -35,16 +35,26 @@ Un tag in binary is a sequence of two two-bytes words (group and unit). The orde
 - 1 group most significative byte (G)
 - 2 unit less significative byte (u)
 - 3 unit most significative byte (U)
-This serialization makes ordering tags difficult, because it implies permuting the byte order in each of the tags before ordering them. This is what is performed in the text representation of a tag as as a chain of 8 hexadecimal chars (two consecutive ones represent one byte). And they respect the order GgUu, ready for ordering, whereas they appear in the order gGuU, not ready for ordering, in the binary serialization.
 
-Our internal model of tag follows the textual representation. Alternatively we also use the corresponding unsigned four byte integer, which allows for faster ordering.
+Such serialization makes ordering tags difficult, because it implies permuting the byte order in each of the tags before ordering them. This is in fact what is performed in the text representation of a tag as as a chain of 8 hexadecimal chars (two consecutive ones represent one byte). And they respect the order GgUu, ready for ordering, whereas they appear in the order gGuU, not ready for ordering, in the binary serialization.
+
+Our internal model of tag follows the textual representation. Alternatively we also use corresponding unsigned four byte integer variables, which allow for faster ordering.
 
 
-### "rank-tag chain" 
+## item-tag chain 
 
-An unambiguous identification of each attribute considered individually implies a "rank_tag" chain, which concatenates the rank_tags of the successive grounding SQ until the current attribute tag. We separate the rank_tags with dots, exactly like in the notation adopted in the DICOMweb qido service.
+﻿### item-tag
 
-The rank prefix to the tag is the rank of the item within the sequence. Root tags in the dataset have a 00000001_ rank. Ranking is written in hexadecimal textual represeprefixed by padding with zeros, so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
+A list of attributes is called an item.
+A special atribute of type sequence contain an ordered list of items.
+Recursion of sequence containment is authorized.
+This implies that at each level of depth, an attribute is characterized by its item number and its tag.
+
+### item-tag chain
+
+When the attribute is burried into one or more levels of sequences, a chain of item-tags is required to locate it fully.
+
+The rank prefix to the tag is the rank of the item within the sequence. Root tags in the dataset have a 00000001_ rank. Ranking is written in hexadecimal textual representation prefixed by padding with zeros, so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
 
 For example, the rank_tag chain 00000001_aaaaaaaa.00000002_bbbbbbbb refers to the attribute tagged bbbbbbbb of the second item of the root sequence attribute tagged aaaaaaaa of the dataset.
 
