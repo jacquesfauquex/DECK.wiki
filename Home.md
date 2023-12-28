@@ -39,6 +39,9 @@ This serialization makes ordering tags difficult, because it implies permuting t
 
 Our internal model of tag follows the textual representation. Alternatively we also use the corresponding unsigned four byte integer, which allows for faster ordering.
 
+
+### "rank-tag chain" 
+
 An unambiguous identification of each attribute considered individually implies a "rank_tag" chain, which concatenates the rank_tags of the successive grounding SQ until the current attribute tag. We separate the rank_tags with dots, exactly like in the notation adopted in the DICOMweb qido service.
 
 The rank prefix to the tag is the rank of the item within the sequence. Root tags in the dataset have a 00000001_ rank. Ranking is written in hexadecimal textual represeprefixed by padding with zeros, so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
