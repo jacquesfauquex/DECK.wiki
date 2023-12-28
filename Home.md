@@ -19,18 +19,29 @@ Both the XML and JSON traductions are text-based representations derived from th
 
 These features imply that an attribute can not be correctly parsed without parsing the complete context preceding it in order to discover its chain of encapsulation. This is really burdensome when the focus is merely to get or set one attribute in accordance to the object model of part 3 of the standard.
 
-Our new representation aims at incorporating the context into the tag part of the attribute, so that each attribute is fully defined individually. Each reading or editing can be limited to the scope of one attribute only. 
+Our new representation aims at incorporating the context into a key part for the attribute, so that each attribute is fully defined individually. 
 
 We call this new representation **"DICOM Contextualized Key-Values"**.
 
-The contextualizedKey-values representation still can still be translated back and forth from and to the already existing binary, XML and JSON representations of DICOM datasets.
+The contextualizedKey-values representation can still be translated back and forth from and to the already existing binary, XML and JSON representations of DICOM datasets. It has been designed to easily serialize to anyone of the three others.
 
 
 ## implementation of the "ascending order" rule
 
-In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset (and also within any encapsulated dataset). An unambiguous identification of each attribute considered individually implies a "rank_tag" chain, which concatenates the rank_tags of the successive grounding SQ until the current attribute tag. We separate the rank_tags with dots, exactly like in the notation adopted in the DICOMweb qido service. 
+In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset (and also within any encapsulated dataset). 
 
-The rank prefix to the tag is the rank of the item within the sequence. Root tags in the dataset have a 00000001_ rank. Ranking is written in hexadecimal prefixed by padding with zeros, so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
+Un tag in binary is a sequence of two two-bytes words (group and unit). The order of the bytes within the two-bytes words used to depend on the endianness of the computer. But as for now, big endian has been deprecated, and the canonical little endian binary representation of the tag in DICOM binary is a sequence of four bytes:
+- 0 group less significative byte (g)
+- 1 group most significative byte (G)
+- 2 unit less significative byte (u)
+- 3 unit most significative byte (U)
+This serialization makes ordering tags difficult, because it implies permuting the byte order in each of the tags before ordering them. This is what is performed in the text representation of a tag as as a chain of 8 hexadecimal chars (two consecutive ones represent one byte). And they respect the order GgUu, ready for ordering, whereas they appear in the order gGuU, not ready for ordering, in the binary serialization.
+
+Our internal model of tag follows the textual representation. Alternatively we also use the corresponding unsigned four byte integer, which allows for faster ordering.
+
+An unambiguous identification of each attribute considered individually implies a "rank_tag" chain, which concatenates the rank_tags of the successive grounding SQ until the current attribute tag. We separate the rank_tags with dots, exactly like in the notation adopted in the DICOMweb qido service.
+
+The rank prefix to the tag is the rank of the item within the sequence. Root tags in the dataset have a 00000001_ rank. Ranking is written in hexadecimal textual represeprefixed by padding with zeros, so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
 
 For example, the rank_tag chain 00000001_aaaaaaaa.00000002_bbbbbbbb refers to the attribute tagged bbbbbbbb of the second item of the root sequence attribute tagged aaaaaaaa of the dataset.
 
