@@ -1,3 +1,0 @@
-As wikipedia puts it: "A key–value database, or key–value store, is a data storage paradigm designed for storing, retrieving, and managing associative arrays, a data structure more commonly known today as a dictionaryor hash" (https://en.wikipedia.org/wiki/Key-value_database).
-
-Or as stated in the introduction to Google's LevelDB README on GitHub, "The leveldb library provides a persistent key value store. Keys and values are arbitrary byte arrays. The keys are ordered within the key value store according to a user-specified comparator function." There are three basic operations only PUT (key, Value), GET (key), DELETE (key). Multiple changes can be made in an atomic operation, that is a transaction.
