@@ -52,34 +52,7 @@ Por ejemplo:
 - Un pacs no necesita guardar los datos del paciente, del estudio o de la serie repetidos en cada una de las instancias de un estudio. 
 
 Definimos las categorias siguientes:
-  
-  - fmi: file meta information (group 0002)
-    
-  - pri: atributos de grupo impar, privados
-    
-  - stu: (study) atributos de nivel paciente y estudio, comunes a todas las instancias
-    
-  - ser: (series) atributos de nivel serie, incluyendo los de modalidad también
-    
-  - can: (canvas) atributos de presenentación de la imagen en un canvas (columnas, profundidad, ventana, etc...).
-    
-  - nat: (native) atributos específicos de la representación nativa (bitmap) de la imagen, incluyendo el atributo 7FE0,0010 de pixeles
-    
-  - cod: alternativa a nat conteniendo en versión comprimida.
-    
-  - enc: (encapsulated) complemento de cod, que contiene los fragmentos de la codificación. En el caso de un archivo multiframe, hacemos corresponder un frame con un fragmento exactamente.
-    
-  - res: (resource) atributos que en JSON o XML se registran como referencia a un archivo de bulkdata separado (quedan excluidos los enc que )
-    
-  - ref: (reference) lo mismo que res, pero haciendo referencia a la data presentada en el archivo dicom de input (sin copia de la misma)
-    
-  - dat: (dataset) todo los otros atributos. En caso que la clasificación dentro de una categoría no sea exhaustiva, no tendría consecuencias graves, porque el atributo no categorizado se encontraría en la categoría de todo lo no categorizado.
-    
-  
-  Notas:
-  
-  (1) En cuanto a imagen, si es nativa, can+nat permite mostrar la en pantalla. Si es comprimida, can+cod+enc son necesarios
-  
+ 
   - fmi: file meta information (group 0002)
     
   - pri: atributos de grupo impar, privados
