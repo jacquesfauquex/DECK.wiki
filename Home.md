@@ -30,15 +30,15 @@ The contextualizedKey-values representation can still be translated back and for
 
 In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset (and also within any encapsulated dataset). 
 
-Un tag in binary is a sequence of two two-bytes words (group and unit). The order of the bytes within the two-bytes words used to depend on the endianness of the computer. But as for now, big endian has been deprecated, and the canonical little endian binary representation of the tag in DICOM binary is a sequence of four bytes:
+A tag in binary is a sequence of two two-bytes words (group and unit). The order of the bytes within the two-bytes words depends on the endianness of the computer. But as for now, big endian has been deprecated, and the canonical little endian binary representation of the tag in DICOM binary is a sequence of four bytes:
 - 0 group less significative byte (g)
 - 1 group most significative byte (G)
 - 2 unit less significative byte (u)
 - 3 unit most significative byte (U)
 
-Such serialization makes ordering tags difficult, because it implies permuting the byte order in each of the tags before ordering them. This is in fact what is performed in the text representation of a tag as as a chain of 8 hexadecimal chars (two consecutive ones represent one byte). And they respect the order GgUu, ready for ordering, whereas they appear in the order gGuU, not ready for ordering, in the binary serialization.
+Such serialization makes ordering tags difficult, because it implies permuting the byte order in each of the tags before ordering them. This is in fact what is performed in the text representation of a tag by means of a chain of 8 hexadecimal chars (two consecutive ones represent one byte). And they respect the order GgUu, ready for ordering, whereas they appear in the order gGuU, not ready for ordering, in the binary serialization.
 
-Our internal model of tag follows the textual representation. Alternatively we also use corresponding unsigned four byte integer variables, which allow for faster ordering.
+Our internal model of tag is a 4 bytes chain which follows the textual representation.
 
 
 ## item-tag chain 
@@ -46,15 +46,15 @@ Our internal model of tag follows the textual representation. Alternatively we a
 ﻿### item-tag
 
 A list of attributes is called an item.
-A special atribute of type sequence contain an ordered list of items.
+A special atribute of type sequence contains an numbered list (1,2,...) of items.
 Recursion of sequence containment is authorized.
 This implies that at each level of depth, an attribute is characterized by its item number and its tag.
 
 ### item-tag chain
 
-When the attribute is burried into one or more levels of sequences, a chain of item-tags is required to locate it fully.
+When the attribute is buried into one or more levels of sequences, a chain of item-tags is required to locate it fully.
 
-The rank prefix to the tag is the rank of the item within the sequence. Root tags in the dataset have a 00000001_ rank. Ranking is written in hexadecimal textual representation prefixed by padding with zeros, so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
+The rank prefix to the tag is the number of the item within the sequence. Root tags in the dataset don't need a rank. Ranking is written in hexadecimal textual representation prefixed by padding with zeros, so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
 
 For example, the rank_tag chain 00000001_aaaaaaaa.00000002_bbbbbbbb refers to the attribute tagged bbbbbbbb of the second item of the root sequence attribute tagged aaaaaaaa of the dataset.
 
