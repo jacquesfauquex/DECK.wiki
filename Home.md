@@ -54,20 +54,31 @@ This implies that at each level of depth, an attribute is characterized by its i
 
 When the attribute is buried into one or more levels of sequences, a chain of item-tags is required to locate it fully.
 
-The rank prefix to the tag is the number of the item within the sequence. Root tags in the dataset don't need a rank. Ranking is written in hexadecimal textual representation prefixed by padding with zeros, so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
+The item rank prefix to the tag is the number of the item within the sequence. Although root tags in the dataset of a DICOM instance wouldn't need to be prefixed by an item rank (there is none in the DICOM file), we keep it. The idea is that the basic input for parsing isn't the instance but instead the series. So the rank of root tags may convey the instance number. All the instances of a series are registered within a unique LSM-Tree and diferenciated by the initial rank prefix of the item-tag chain, which repeats the instance number
+ 
+#### textual representation
+
+Ranking is written in hexadecimal textual representation prefixed by padding with zeros, so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
 
 For example, the rank_tag chain 00000001_aaaaaaaa.00000002_bbbbbbbb refers to the attribute tagged bbbbbbbb of the second item of the root sequence attribute tagged aaaaaaaa of the dataset.
 
-An empty item is represented with a tag 00000000.
+#### binary representation
 
+A four byte chain is used for that.
 
-## The vr suffix
-A "-" (hyphen) joins the rank_tag and the value representation with a suffix ending with the two capitalized letters of the VR. Within the suffix before the two letters, they may be one or more groups of four digits, referring to the specific charset encoding in the original DICOM representation.
+## vr suffix
 
-With the purpose of simplifying the serialization into binary DICOM, we also materializes each item start, item end and sequence end of the dataset as if they were attributes and created 3 corresponding vr.
+We add a two byte suffix to the key byte chain, in order to precise de datatype of the value.
+
+In the textual representation of the key, a "-" (hyphen) joins the rank_tag chain with a suffix ending with the two capitalized letters of the VR. In the binary one, there is just two ascii bytes at the end of the byte chain.
+
+### Sequences and items delimitations
+
+With the purpose of simplifying the serialization into binary DICOM, we also materialize each item start, item end and sequence end of the dataset as if they were attributes and created 3 corresponding vr.
 - item start tag: [item  ]_00000000-IQ
 - item end tag  : [item  ]_FFFEE00D-IZ
 - SQ end        : FFFEE0DD_00000000-SZ
+
 
 Example: Sequence with an empty item (represented with a 00000000 tag) and an item with contents (which doesn't require the start item delimiter):
    * 00000001_aaaaaaaa-SQ
