@@ -2,7 +2,7 @@
 
 ## Background
 
-DICOM binary metadata format improves the key/value paradigm of any basic metadata in three axes:
+DICOM binary metadata format improves the key/value paradigm of any basic metadata in three axis:
 
 * the attributes are orderered within lists in function of 4-bytes tags identifying each attribute.
 * an attribute can be multivalued,
@@ -17,9 +17,9 @@ Both the XML and JSON traductions are text-based representations derived from th
 - the encapsulation of various items into one sequence,
 - the nesting of the various attributes of a dataset into one items
 
-These features imply that an attribute can not be correctly parsed without parsing the complete context preceding it in order to discover its chain of encapsulation. This is really burdensome when the focus is merely to get or set one attribute in accordance to the object model of part 3 of the standard.
+These features imply that an attribute can not be correctly parsed without parsing the complete context preceeding it in order to discover its chain of encapsulation. This is really burdensome when the focus is merely to get or set one attribute in accordance to the object model defined in part 3 of the standard.
 
-Our new representation aims at incorporating the context into a key part for the attribute, so that each attribute is fully defined individually. 
+Our new representation aims at incorporating the context into a key part for the attribute, so that each attribute is fully defined individually by the key. 
 
 We call this new representation **"DICOM Contextualized Key-Values"**.
 
@@ -30,15 +30,15 @@ The contextualizedKey-values representation can still be translated back and for
 
 In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset (and also within any encapsulated dataset). 
 
-A tag in binary is a sequence of two two-bytes words (group and unit). The order of the bytes within the two-bytes words depends on the endianness of the computer. But as for now, big endian has been deprecated, and the canonical little endian binary representation of the tag in DICOM binary is a sequence of four bytes:
+A tag in its binary form is a sequence of two two-bytes words (group and unit). The order of the bytes within the two-bytes words depends on the endianness of the computer. But as for now, big endian has been deprecated, and the canonical little endian binary representation of the tag in DICOM binary is a sequence of four bytes as follows:
 - 0 group less significative byte (g)
 - 1 group most significative byte (G)
 - 2 unit less significative byte (u)
 - 3 unit most significative byte (U)
 
-Such serialization makes ordering tags difficult, because it implies permuting the byte order in each of the tags before ordering them. This is in fact what is performed in the text representation of a tag by means of a chain of 8 hexadecimal chars (two consecutive ones represent one byte). And they respect the order GgUu, ready for ordering, whereas they appear in the order gGuU, not ready for ordering, in the binary serialization.
+Such serialization makes ordering tags difficult, because it implies permuting the byte order in each of the tags before ordering them. This is in fact what is performed in the text representation of a tag by means of a chain of 8 hexadecimal chars (two consecutive ones represent one byte) which respect the order GgUu, ready for ordering.
 
-Our internal model of tag is a 4 bytes chain which follows the textual representation.
+So our internal model of a tag is a chain of 4 bytes ordered GgUu.
 
 
 ## item-tag chain 
@@ -46,47 +46,49 @@ Our internal model of tag is a 4 bytes chain which follows the textual represent
 ﻿### item-tag
 
 A list of attributes is called an item.
-A special atribute of type sequence contains an numbered list (1,2,...) of items.
+A special attribute type sequence (SQ) contains a positional list of items (item 1 comes before item 2, which comes before item 3 and so on.
 Recursion of sequence containment is authorized.
-This implies that at each level of depth, an attribute is characterized by its item number and its tag.
+This implies that at each level of depth, an attribute is characterized by its item number followed by its tag.
 
 ### item-tag chain
 
-When the attribute is buried into one or more levels of sequences, a chain of item-tags is required to locate it fully.
+When the attribute is buried into one or more levels of encapsulation of sequence, a chain of item-tags is required to locate it fully.
 
-The item rank prefix to the tag is the number of the item within the sequence. Although root tags in the dataset of a DICOM instance wouldn't need to be prefixed by an item rank (there is none in the DICOM file), we keep it. The idea is that the basic input for parsing isn't the instance but instead the series. So the rank of root tags may convey the instance number. All the instances of a series are registered within a unique LSM-Tree and diferenciated by the initial rank prefix of the item-tag chain, which repeats the instance number
+Although root tags in the dataset of a DICOM instance wouldn't need to be prefixed by an item number (there is none in the DICOM file), we we nonetheless create one. The idea is that the basic input for parsing isn't the instance but the series. So our itm number for root tags convey the instance number. 
+
+All the instances of a series are registered within a unique LSM-Tree and diferenciated by the initial item number of the item-tag chain.
  
 #### textual representation
 
-Ranking is written in hexadecimal textual representation prefixed by padding with zeros, so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
+Numbering is written in a byte chain of hexadecimals prefixed by padding zeros so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
 
-For example, the rank_tag chain 00000001_aaaaaaaa.00000002_bbbbbbbb refers to the attribute tagged bbbbbbbb of the second item of the root sequence attribute tagged aaaaaaaa of the dataset.
+For example, the item_tag chain 00000001_aaaaaaaa.00000002_bbbbbbbb refers to the attribute tagged bbbbbbbb of the second item of the root sequence attribute tagged aaaaaaaa of the dataset of the first instance within the LSM-Tree database.
 
 #### binary representation
 
-A four byte chain is used for that.
+A four byte chain is used for that. In relation to the textual representation, two adjacent hexadecimals are perfectly represented by one byte.
 
 ## vr suffix
 
-We add a two byte suffix to the key byte chain, in order to precise de datatype of the value.
+We add a two byte suffix to the item-tag chain, in order to precise de datatype of the value.
 
-In the textual representation of the key, a "-" (hyphen) joins the rank_tag chain with a suffix ending with the two capitalized letters of the VR. In the binary one, there is just two ascii bytes at the end of the byte chain.
+In the textual representation of the key, a "-" (hyphen) joins the item-tag chain with the the two capitalized letters of the VR. In the binary one, there is just two ascii bytes at the end of the byte chain.
 
 ### Sequences and items delimitations
 
-With the purpose of simplifying the serialization into binary DICOM, we also materialize each item start, item end and sequence end of the dataset as if they were attributes and created 3 corresponding vr.
+With the purpose of simplifying the serialization into binary DICOM, we also materialize each item start, item end and sequence end of the dataset as if they were attributes. To make it possible, we created 3 private vr.
 - item start tag: [item  ]_00000000-IQ
 - item end tag  : [item  ]_FFFEE00D-IZ
 - SQ end        : FFFEE0DD_00000000-SZ
 
 
-Example: Sequence with an empty item (represented with a 00000000 tag) and an item with contents (which doesn't require the start item delimiter):
+Example: Sequence with an empty item (represented with a 00000000 tag) and an item with contents :
    * 00000001_aaaaaaaa-SQ
    * 00000001_aaaaaaaa.00000001_00000000-IQ
    * 00000001_aaaaaaaa.00000001_FFFEE00D-IZ
    * 00000001_aaaaaaaa.00000002_00000000-IQ
    * 00000001_aaaaaaaa.00000002_bbbbbbbb-LO
-   * 00000001_aaaaaaaa.00000001_FFFEE00D-IZ
+   * 00000001_aaaaaaaa.00000002_FFFEE00D-IZ
    * 00000001_aaaaaaaa.FFFEE0DD_00000000-SZ
 
 
