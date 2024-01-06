@@ -92,11 +92,12 @@ Example: Sequence with an empty item (represented with a 00000000 tag) and an it
    * 00000001_aaaaaaaa.FFFEE0DD_00000000-SZ
 
 
-### Selection of ASCII compound contextualizedKey range
-The ASCII compound contextualizedKey range is the primitive way to use ASCII compound contextualizedKey in filters.
+### Range selection
 
-* "," (comma) articulates the lower and upper boundaries of a range of tag-paths.
-* ".*" (dot asterisk) at the end of a tag chain makes it a "root" which selects all the tagchains starting with this same root. For instance, 00000001_aaaaaaaa.+ selects a complete sequence aaaaaaaa.
+Within the key ordered list, range selection is apropriate to select DICOM objects. A specific range selection, the sharedPrefix one is very usefull:
+- for groups (group 0002, group 0010, private groups (odds with the exception of 0001,0003,0005,0007,FFFF
+- for sequence contents (all the items). Also works for encapsulated sequences
+- for items
 
 
 ### Value formats for JSON
