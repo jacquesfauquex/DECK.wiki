@@ -94,14 +94,349 @@ Example: Sequence with an empty item (represented with a 00000000 tag) and an it
 
 ### Range selection
 
-Within the key ordered list, range selection is apropriate to select DICOM objects. A specific range selection, the sharedPrefix one is very usefull:
-- for groups (group 0002, group 0010, private groups (odds with the exception of 0001,0003,0005,0007,FFFF
-- for sequence contents (all the items). Also works for encapsulated sequences
-- for items
+Within the key ordered list, range selection is apropriate to select DICOM objects. A specific range selection, the sharedPrefix one is very usefull for:
+- groups (group 0002, group 0010, private groups (odds with the exception of 0001,0003,0005,0007,FFFF
+- sequence contents (all the items). Also works for encapsulated sequences
+- item contents 
+- attributes, when the VR is unknown
 
 
-### Value formats for JSON
-We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1)__, with the following exceptions: 
+## Value formats
+
+Rocksdb stores the value as a byte chain. This is ideal for binary contents
+
+The last two ascii bytes of the key inform about the value DICOM format.
+
+We follow __[Table F.2.3-1. DICOM VR to JSON Data Type Mapping of the DICOM standard](http://dicom.nema.org/medical/dicom/current/output/html/part18.html#table_F.2.3-1)__, with some improvements: 
 - We represent PN as one string made of segments separated by ^ and = (like in the binary representation).
 - IS and DS are numbers
 - AT is represented in the string form, like the tag part of rank_tag.
+
+<html><body>
+<!--StartFragment-->
+VR Name | Type | JSON Data Type
+-- | -- | --
+AE | Application Entity | String
+AS | Age String | String
+AT | Attribute Tag | String
+CS | Code String | String
+DA | Date | String
+DS | Decimal String | Number or String                                                                             See note.
+DT | Date Time | String
+FL | Floating Point Single | Number
+FD | Floating Point Double | Number
+IS | Integer String | Number or String                                                                             See note.
+LO | Long String | String
+LT | Long Text | String
+OB | Other Byte | Base64 encoded octet-stream
+OD | Other Double | Base64 encoded octet-stream
+OF | Other Float | Base64 encoded octet-stream
+OL | Other Long | Base64 encoded octet-stream
+OV | Other 64-bit Very Long | Base64 encoded octet-stream
+OW | Other Word | Base64 encoded octet-stream
+PN | Person Name | Object containing Person Name component groups as strings (see Section F.2.2)
+SH | Short String | String
+SL | Signed Long | Number
+SQ | Sequence of Items | Array containing DICOM JSON Objects
+SS | Signed Short | Number
+ST | Short Text | String
+SV | Signed 64-bit Very Long | Number or String                                                                             See Note.
+TM | Time | String
+UC | Unlimited Characters | String
+UI | Unique Identifier (UID) | String
+UL | Unsigned Long | Number
+UN | Unknown | Base64 encoded octet-stream
+UR | Universal Resource Identifier or Universal Resource Locator (URI/URL) | String
+US | Unsigned Short | Number
+UT | Unlimited Text | String
+UV | Unsigned 64-bit Very Long | Number or String.                                                                             See Note.
+
+<!--EndFragment-->
+</body>
+</html>VR Name
+	
+
+Type
+	
+
+JSON Data Type
+
+AE
+	
+
+Application Entity
+	
+
+String
+
+AS
+	
+
+Age String
+	
+
+String
+
+AT
+	
+
+Attribute Tag
+	
+
+String
+
+CS
+	
+
+Code String
+	
+
+String
+
+DA
+	
+
+Date
+	
+
+String
+
+DS
+	
+
+Decimal String
+	
+
+Number or String
+
+See note.
+
+DT
+	
+
+Date Time
+	
+
+String
+
+FL
+	
+
+Floating Point Single
+	
+
+Number
+
+FD
+	
+
+Floating Point Double
+	
+
+Number
+
+IS
+	
+
+Integer String
+	
+
+Number or String
+
+See note.
+
+LO
+	
+
+Long String
+	
+
+String
+
+LT
+	
+
+Long Text
+	
+
+String
+
+OB
+	
+
+Other Byte
+	
+
+Base64 encoded octet-stream
+
+OD
+	
+
+Other Double
+	
+
+Base64 encoded octet-stream
+
+OF
+	
+
+Other Float
+	
+
+Base64 encoded octet-stream
+
+OL
+	
+
+Other Long
+	
+
+Base64 encoded octet-stream
+
+OV
+	
+
+Other 64-bit Very Long
+	
+
+Base64 encoded octet-stream
+
+OW
+	
+
+Other Word
+	
+
+Base64 encoded octet-stream
+
+PN
+	
+
+Person Name
+	
+
+Object containing Person Name component groups as strings (see [Section F.2.2](https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_F.2.2))
+
+SH
+	
+
+Short String
+	
+
+String
+
+SL
+	
+
+Signed Long
+	
+
+Number
+
+SQ
+	
+
+Sequence of Items
+	
+
+Array containing DICOM JSON Objects
+
+SS
+	
+
+Signed Short
+	
+
+Number
+
+ST
+	
+
+Short Text
+	
+
+String
+
+SV
+	
+
+Signed 64-bit Very Long
+	
+
+Number or String
+
+See Note.
+
+TM
+	
+
+Time
+	
+
+String
+
+UC
+	
+
+Unlimited Characters
+	
+
+String
+
+UI
+	
+
+Unique Identifier (UID)
+	
+
+String
+
+UL
+	
+
+Unsigned Long
+	
+
+Number
+
+UN
+	
+
+Unknown
+	
+
+Base64 encoded octet-stream
+
+UR
+	
+
+Universal Resource Identifier or Universal Resource Locator (URI/URL)
+	
+
+String
+
+US
+	
+
+Unsigned Short
+	
+
+Number
+
+UT
+	
+
+Unlimited Text
+	
+
+String
+
+UV
+	
+
+Unsigned 64-bit Very Long
+	
+
+Number or String.
+
+See Note.
