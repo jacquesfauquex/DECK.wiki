@@ -1,0 +1,182 @@
+DCKV-rocksdb algoritmo
+======================
+
+lexico
+------
+
+buffer : espacio mutable FIFO de recepción de bytes. Recibe sucesivamente nuevos bytes hasta una entrega final desde un proceso. Entrega una cantidad de los bytes recibidos los más viejos a otro proceso. Una vez entregados, los bytes ya no son disponibles par el consumidor.
+
+bytechain : cadena immutable de bytes a los cuales se accede mediante índice dónde el numero corresponde a un byte 
+
+shortchain : cadena de bytes (big endian) a los cuales se accede mediante índice dónde el numero corresponde a un short dos bytes. shortchain puede verse como short[] (array de short).  El índice del ultimo element de un buffer visto como shortchain es la mitad del mismo buffer visto como bytechain.
+
+(bytechain:offset:length) : slice de bytechain
+
+(shortchain:offset:length) : slice de shortchain. (multiplicar offset y length por 2 para conocer la cantidad de bytes
+
+vr : value representation DICOM (bytechain de dos bytes ascii). Lo leimos dentro de un unsigned short little endian
+
+vl : valuelength (short) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
+
+tag : etiqueta de dos short DICOM. Lo leimos dentro bytestream de largo 4 con swap de bytes gGuU -> GgUu
+
+keypref : attribute prefix bytechain representando (item_attr.)*item
+
+itemlength : largo de un item DICOM (cuando esta conocido) o 0xffffffff si esta desconocido 
+
+itemstarttag : 0000000100000000IQ
+
+itemendtag : 00000001FFFEE00DIZ
+
+SQendtag : FFFEE0DD00000000SZ
+
+emptyvalue : shortchain de largo 0
+
+
+
+métodos
+=======
+
+
+DICMstreamProcessor(stream, rootDir)
+------------------------------------
+
+
+El metodo DICMstreamProcessor(stream, rootDir) 
+- lee un stream DICOM binario (DICM)
+- elimina los primeros 144 bytes si se confirma que (stream:128:4 == 0x4D434944, es decir en caso de lectura de un archivo)
+- dentro de un rocksdb temporario en memoria, llama parse(data,baseoffset=144,itemlength=datalength-144,lastleveltag=7FE00003,keyprefix='') con keys de nivel raíz sin keypref. Este parseo permite obtener:
+-- la información para crear el keypref definitivo de nivel raíz (instanceNumber, aquisition Time ...)
+-- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre del dump de rocksdb
+-- eventualmente, información para recuperar los fragmentos de pixel data (extended offset table de fragment-frame)
+- busca si existe un dump de la serie o study dentro de rootDir y lo abre, sino crea un nuevo rocksdb
+- itera el rocksdb temporario y crea los records correspondientes en el rocksdb definitivo, luego de prefijar los keys con el numero computado desde los atributos que fueron parseados en el rocksdb temporario. Los escribe dentro del rocksdb definitivo clasificandolos por categoria
+- elimina rocksdb temporario
+- lee tag siguiente y si existe y < FFFAFFFA, llama alternativamente:
+-- procesa7FE00008() e intenta leer tagsiguiente (OF pixels)
+-- procesa7FE00009() e intenta leer tagsiguiente (OD pixels)
+-- procesa7FE00010(extendedOffsetTable, ExtendedOffsetTableLength,EncapsulatedPixelDataValueTotalLength) e intenta leer tagsiguiente
+- si tagsiguiente==FFFAFFFA procesaFFFAFFFA() (DigitalSignature) e intenta leer tagsiguiente
+- si tagsiguiente==FFFCFFFC procesaFFFCFFFC() (DatasetTrailingPadding)
+
+
+
+
+parse(data, offset, itemlength, lastleveltag, keyprefix)
+-------------------------------------------------------
+
+- DICOM binario (DICM) fue diseñado para procesador con registros de 16 bit (2 bytes). Parseamos entonces el bytechain como un shortchain, de por 2 bytes (short) a la vez. 
+- el metodo lee los atributos sucesivamente hasta encontrar un tag > lastleveltag o hasta superar itemlength
+- el metodo contiene un llamado a si mismo (caso attributo vr SQ) de naturaleza recursiva para explorar los datasets encapsulados.
+- itemlength, lastleveltag con valor 0 significa que son desconocidos y son ignorados. Cuando ambos tienen valor, la validación de cualquiera de las dos condiciones finaliza el parseo del dataset.
+- data tiene imperativamente que ser más largo que 12 bytes
+
+parse(data, baseoffset, itemlength, lastleveltag, keyprefix){
+tag = data[baseoffset] + (data[baseoffset+1] << 16)
+while (( tag <= lastleveltag ) && (curoffset < baseoffset + itemlength ))
+    vr = data[currentoffset + 2]
+    vl = data[currentoffset + 3]
+
+    switch (vr)
+	case 0x5341://AS 4 chars (one value only)
+	case 0x4144://DA 8 chars (one value only)
+    	case 0x4541://AE variable length (eventually ended with 0x20)
+	case 0x5444://DT variable length (eventually ended with 0x20)
+	case 0x4d54://TM variable length (eventually ended with 0x20)
+	case 0x5343://CS variable length (eventually ended with 0x20)
+	case 0x4853://SH variable length (eventually ended with 0x20) charset no CR (0D) LF (0A) TAB (09) FF (0B)
+	case 0x4f4c://LO variable length (eventually ended with 0x20) charset contains CR (0D) LF (0A) TAB (09) FF (0B)
+	case 0x544c://LT variable length (eventually ended with 0x20) charset contains CR (0D) LF (0A) TAB (09) FF (0B)
+	case 0x5453://ST variable length (eventually ended with 0x20) charset contains CR (0D) LF (0A) TAB (09) FF (0B)
+	case 0x4e50://PN variable length (eventually ended with 0x20) charset
+	case 0x5349://IS variable length (eventually ended with 0x20)
+	case 0x5344://DS variable length (eventually ended with 0x20)
+	case 0x4C53: //SL Signed Long
+	case 0x4C55: //UL Unsigned Long
+	case 0x5353: //SS Signed Short
+	case 0x5355: //US Unsigned Short
+	case 0x4C46: //FL Float
+	case 0x4446: //DL Double
+	case 0x5441: //AT hexBinary 4 bytes
+	    rocksdb set (data:currentoffset + 4:vl) forkey concat(keyprefix,tag,vr)];
+	    currentofset+=4+vl
+	    break;
+
+	case 0x4955://UI eventual padding 0x00 cuidado con end C string ! (opción to optimize rep....)
+	    rocksdb set (data:currentoffset + 4:vl) forkey concat(keyprefix,tag,vr)];
+	    currentofset+=4+vl
+	    break;
+
+	case 0x4355://UC
+	case 0x5455://UT contains one or more paragraphs and Control Characters, CR, LF, FF, and ESC.
+	    //may be padded with trailing spaces, which may be ignored, but leading spaces are considered to be significant.
+	    //Data Elements with this VR shall not be multi-valued 
+	    //and therefore character code 5CH (the BACKSLASH "\" in ISO-IR 6) may be used.
+	case 0x5255://UR (URI/URL) always UTF-8
+	case 0x5653: //Signed 64-bit Very Long
+	case 0x5655: //Unsigned 64-bit Very Long
+	case 0x424F://OB
+            /* An octet-stream where the encoding of the contents is specified by the negotiated Transfer Syntax. OB is a VR that is insensitive to byte ordering (see Section 7.3). The octet-stream shall be padded with a single trailing NULL byte value (00H) when necessary to achieve even length.*/
+	case 0x444F://OD
+            /* A stream of 64-bit IEEE 754:1985 floating point words. OD is a VR that requires byte swapping within each 64-bit word when changing byte ordering (see Section 7.3).*/
+	case 0x464F://OF
+	    /* A stream of 32-bit IEEE 754:1985 floating point words. OF is a VR that requires byte swapping within each 32-bit word when changing byte ordering (see Section 7.3).*/
+	case 0x4C4F://OL
+	    /* A stream of 32-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax. OL is a VR that requires byte swapping within each word when changing byte ordering (see Section 7.3).*/
+	case 0x564F://OV
+	    /* A stream of 64-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax. OV is a VR that requires byte swapping within each word when changing byte ordering (see Section 7.3).*/
+	case 0x574F://OW
+            /* A stream of 16-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax. OW is a VR that requires byte swapping within each word when changing byte ordering (see Section 7.3).*/
+	case 0x4E55://UN
+	    unsigned int vll = data[currentoffset+4] + ( data[currentoffset+5] << 16 )
+	    rocksdb set (data:currentoffset + 6:vll) forkey concat(keyprefix,tag,vr)];
+            currentoffset+=6+(vll/2);
+            break;
+            
+	case 0x5153://SQ
+	    unsigned int itemcounter=1;
+	    newkeyprefix=concat(keyprefix,tag)
+	    uint32 vll = data[currentoffset+4] + ( data[currentoffset+5] << 16 )
+	    rocksdb set emptyvalue forkey concat(keyprefix,tag,vr)];
+	    currentoffset+=6
+
+            if (vll==0x0) //empty defined length sequence
+	    	rocksdb set emptyvalue forkey concat(keyprefix,tag,SQend)];
+	    else 
+
+		//sequence terminated by endtag or defined length
+		nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
+		if (nexttag==0xe0ddfffe)//SQ without contents
+		    rocksdb set emptyvalue forkey concat(keyprefix,tag,SQend)];
+		    currentoffset+=4
+		else
+
+		    //sequence with item(s)
+		    while ((nexttag==0xe000fffe) //itemstart
+			rocksdb set emptyvalue forkey concat(keyprefix,tag,itemstart)]
+                	unsigned int itemlength=data[currentoffset+2]+(data[currentoffset+3]<<16)
+			currentoffset+=4
+			if (itemlength==0)
+			    rocksdb set emptyvalue forkey concat(keyprefix,tag,itemend)]
+			else
+
+			    //recursion
+			    currentoffset = parse(data, currentoffset, itemlength, 0xe00dfffe, concat(keyprefix,tag,itemcounter){
+			    itemcounter++
+			    rocksdb set emptyvalue forkey concat(keyprefix,tag,itemend)]
+			    nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
+
+		    rocksdb set emptyvalue forkey concat(keyprefix,tag,SQend)];
+
+
+++++
+TODO
+++++
+
+#pragma mark · fragments
+ 
+
+
+Slice
+
+The return value of the it->key() and it->value() calls above are instances of the rocksdb::Slice type. Slice is a simple structure that contains a length and a pointer to an external byte array. Returning a Slice is a cheaper alternative to returning a std::string since we do not need to copy potentially large keys and values. In addition, rocksdb methods do not return null-terminated C-style strings since rocksdb keys and values are allowed to contain '\0' bytes.
