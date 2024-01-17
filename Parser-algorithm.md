@@ -5,7 +5,7 @@ Parséa exclusivamente la succesión de atributos, items y datasets dentro de un
 El tipo bytechain de los valores permite copia directa a la base de datos, sin análisis de dichos valores. El análisis de los valores (que sería un segundo nivel de parseo, no contemplado en DCKV parser) queda reservado para la serialización, cuando este necesario.
 
 
-## casos de uso ejemplares
+## Casos de uso ejemplares
 
 ### segundo nivel de parseo inútil
 Queremos corregir el patientID. Parseamos, sobreescribimos el value de 00100010 en rocksdb y serializamos, copiando de vuelta los valores tales cuales como habían sido guardado.
@@ -28,10 +28,6 @@ Queremos obtener una representación json del dataset. Parseamos, y luego iteram
 
 **vr** : value representation DICOM (dúobytechain de dos bytes ascii). Lo leimos dentro de un unsigned short little endian, por lo cual los dos caracteres ascii están en el orden invertido. Pero esta lectura permite usar una construcción switch case muy eficiente en el código.
 
-**vl** : valuelength (short little endian) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
-
-**vll** : valuelargelength (int little endian) largo del valor de los otros vr. Se lee como dos dúobytes consecutivos data[offset] + ( data[offset+1] << 16 )
-
 **tag** : etiqueta de dos short DICOM. Lo leimos dentro bytestream de largo 4 con swap de bytes gGuU -> GgUu
 
 **keyprefix** : attribute prefix bytechain representando (item_attr.)*item
@@ -46,16 +42,19 @@ Queremos obtener una representación json del dataset. Parseamos, y luego iteram
 
 **emptyvalue** : dúobytechain de largo 0
 
+**vl** : valuelength (short little endian) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
+
+**vll** : valuelargelength (int little endian) largo del valor de los otros vr. Se lee como dos dúobytes consecutivos data[offset] + ( data[offset+1] << 16 )
 
 La gramática binaria de un atributo tiene dos formas, una para atributo de valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
 - **vl (<65536):** 0xGGgg 0xUUuu 'vr' 0x00vl
 - **vll (>65535):** 0xGGgg 0xUUuu 'vr' 0x00 0x00000vll
 El principio es igual en ambas gramáticas (dúobytes 0=grupo, 1=unidad, 2=vr). Varían en lo que sigue:
 - **vl:** dúobyte 3:vl 
-- vll: dúobyte 3 sin uso, dúobytes 4 y 5 contienen vll 
+- vll: dúobyte 3 (que normalmente contiene vl) sin uso, dúobytes 4 y 5 contienen vll 
 
 
-## métodos
+## Métodos
 
 
 ### DICMstreamProcessor(&stream, rootDir)
