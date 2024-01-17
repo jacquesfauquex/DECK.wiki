@@ -1,26 +1,30 @@
 # DCKV-rocksdb algoritmo
 
+Parsea exclusivamente DICOM explicit little endian y derivados (todas las transfer syntax comprimidas)
+
 ## lexico
 
 **buffer** : espacio mutable FIFO de recepción de bytes. Recibe sucesivamente nuevos bytes hasta una entrega final desde un proceso. Entrega una cantidad de los bytes recibidos los más viejos a otro proceso. Una vez entregados, los bytes ya no son disponibles par el consumidor.
 
 **bytechain** : cadena immutable de bytes a los cuales se accede mediante índice dónde el numero corresponde a un byte 
 
-**shortchain** : cadena de bytes (big endian) a los cuales se accede mediante índice dónde el numero corresponde a un short dos bytes. shortchain puede verse como short[] (array de short).  El índice del ultimo element de un buffer visto como shortchain es la mitad del mismo buffer visto como bytechain.
+**dúobytechain** : cadena de bytes (big endian) a los cuales se accede mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio visto como bytechain.
 
 **(bytechain:offset:length)** : slice de bytechain
 
-**(shortchain:offset:length)** : slice de shortchain. (multiplicar offset y length por 2 para conocer la cantidad de bytes
+**(dúobytechain:offset:length)** : slice de dúobytechain. (multiplicar offset y length por 2 para conocer la cantidad de bytes)
 
-**vr** : value representation DICOM (bytechain de dos bytes ascii). Lo leimos dentro de un unsigned short little endian
+**vr** : value representation DICOM (dúobytechain de dos bytes ascii). Lo leimos dentro de un unsigned short little endian, por lo cual los dos caracteres ascii están en el orden invertido. Pero esta lectura permite usar una construcción switch case muy eficiente en el código.
 
-**vl** : valuelength (short) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
+**vl** : valuelength (short little endian) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
+
+**vll** : valuelargelength (int little endian) largo del valor de los otros vr. Se lee como dos dúobytes consecutivos data[offset] + ( data[offset+1] << 16 )
 
 **tag** : etiqueta de dos short DICOM. Lo leimos dentro bytestream de largo 4 con swap de bytes gGuU -> GgUu
 
 **keyprefix** : attribute prefix bytechain representando (item_attr.)*item
 
-**itemlength** : largo de un item DICOM (cuando esta conocido) o 0xffffffff si esta desconocido 
+**itemlength** : largo de un item DICOM (cuando esta conocido) o 0xffffffff si está desconocido 
 
 **itemstarttag** : 0000000100000000IQ
 
@@ -28,8 +32,15 @@
 
 **SQendtag** : FFFEE0DD00000000SZ
 
-**emptyvalue** : shortchain de largo 0
+**emptyvalue** : dúobytechain de largo 0
 
+
+La gramática binaria de un atributo tiene dos formas, una para atributo de valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
+- **vl (<65536):** 0xGGgg 0xUUuu 'vr' 0x00vl
+- **vll (>65535):** 0xGGgg 0xUUuu 'vr' 0x00 0x00000vll
+El principio es igual en ambas gramáticas (dúobytes 0=grupo, 1=unidad, 2=vr). Varían en lo que sigue:
+- **vl:** dúobyte 3:vl 
+- vll: dúobyte 3 sin uso, dúobytes 4 y 5 contienen vll 
 
 
 ## métodos
@@ -60,7 +71,7 @@ El metodo DICMstreamProcessor(stream, rootDir)
 
 ### parse(data, offset, itemlength, lastleveltag, keyprefix)
 
-- DICOM binario (DICM) fue diseñado para procesador con registros de 16 bit (2 bytes). Parseamos entonces el bytechain como un shortchain, de por 2 bytes (short) a la vez. 
+- DICOM binario (DICM) fue diseñado para procesador con registros de 16 bit (2 bytes). Parseamos entonces el bytechain como un dúobytechain, de por 2 bytes a la vez. 
 - el metodo lee los atributos sucesivamente hasta encontrar un tag > lastleveltag o hasta superar itemlength
 - el metodo contiene un llamado a si mismo (caso attributo vr SQ) de naturaleza recursiva para explorar los datasets encapsulados.
 - itemlength, lastleveltag con valor 0 significa que son desconocidos y son ignorados. Cuando ambos tienen valor, la validación de cualquiera de las dos condiciones finaliza el parseo del dataset.
@@ -74,19 +85,19 @@ while (( tag <= lastleveltag ) && (curoffset < baseoffset + itemlength ))
     vl = data[currentoffset + 3]
 
     switch (vr)
-	case 0x5341://AS 4 chars (one value only)
-	case 0x4144://DA 8 chars (one value only)
-    	case 0x4541://AE variable length (eventually ended with 0x20)
-	case 0x5444://DT variable length (eventually ended with 0x20)
-	case 0x4d54://TM variable length (eventually ended with 0x20)
-	case 0x5343://CS variable length (eventually ended with 0x20)
-	case 0x4853://SH variable length (eventually ended with 0x20) charset no CR (0D) LF (0A) TAB (09) FF (0B)
-	case 0x4f4c://LO variable length (eventually ended with 0x20) charset contains CR (0D) LF (0A) TAB (09) FF (0B)
-	case 0x544c://LT variable length (eventually ended with 0x20) charset contains CR (0D) LF (0A) TAB (09) FF (0B)
-	case 0x5453://ST variable length (eventually ended with 0x20) charset contains CR (0D) LF (0A) TAB (09) FF (0B)
-	case 0x4e50://PN variable length (eventually ended with 0x20) charset
-	case 0x5349://IS variable length (eventually ended with 0x20)
-	case 0x5344://DS variable length (eventually ended with 0x20)
+	case 0x5341: //AS 4 chars (one value only)
+	case 0x4144: //DA 8 chars (one value only)
+    	case 0x4541: //AE variable length (eventually ended with 0x20)
+	case 0x5444: //DT variable length (eventually ended with 0x20)
+	case 0x4d54: //TM variable length (eventually ended with 0x20)
+	case 0x5343: //CS variable length (eventually ended with 0x20)
+	case 0x4853: //SH variable length (eventually ended with 0x20) charset - CR (0D) LF (0A) TAB (09) FF (0B)
+	case 0x4f4c: //LO variable length (eventually ended with 0x20) charset + CR (0D) LF (0A) TAB (09) FF (0B)
+	case 0x544c: //LT variable length (eventually ended with 0x20) charset + CR (0D) LF (0A) TAB (09) FF (0B)
+	case 0x5453: //ST variable length (eventually ended with 0x20) charset + CR (0D) LF (0A) TAB (09) FF (0B)
+	case 0x4e50: //PN variable length (eventually ended with 0x20) charset
+	case 0x5349: //IS variable length (eventually ended with 0x20)
+	case 0x5344: //DS variable length (eventually ended with 0x20)
 	case 0x4C53: //SL Signed Long
 	case 0x4C55: //UL Unsigned Long
 	case 0x5353: //SS Signed Short
