@@ -60,16 +60,16 @@ El principio es igual en ambas gramáticas (dúobytes 0=grupo, 1=unidad, 2=vr). 
 ### DICMstreamProcessor(&stream, rootDir)
 
 
-El método DICMstreamProcessor(&stream, rootDir) 
-- lee un stream DICOM binario (DICM)
-- elimina los primeros 144 bytes si se confirma que (stream:128:4) == 0x4D434944, es decir en caso de lectura de un archivo
-- llama parse(&data,baseoffset=144,itemlength=datalength-144,lastdatasettag=7FE00003,keyprefix='',&hashmap) que devuelve un nuevo offset y guarda el resultado del parseo dentro de un hashmap rust. Permite obtener:
+El método DICMstreamProcessor(&stream, rootDir): 
+- lee 144 bytes de un stream DICOM binario (DICM)
+- ajusta el baseoffset de 0 a 144 si se confirma que (stream:128:4) == 0x4D434944, es decir en caso de lectura de un archivo part 10 DICOM
+- llama parse(&data,baseoffset,itemlength=datalength-baseoffset,lastdatasettag=7FE00003,keyprefix='',&hashmap), que devuelve un newoffset y guarda el resultado del parseo dentro del hashmap rust referenciado en parametro. Permite obtener:
 -- la información para crear el keyprefix definitivo de nivel raíz (instanceNumber, aquisition Time ...)
--- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre del dump de rocksdb dentro de rootDir.
+-- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre de archivo de dump de rocksdb dentro de rootDir.
 -- eventualmente, información para recuperar los fragmentos de pixel data (extended offset table de fragment-frame)
-- busca si existe un dump de la serie o study dentro de rootDir y lo abre, sino crea un nuevo rocksdb
-- itera el hashmap rust y crea los records correspondientes en el rocksdb definitivo, luego de prefijar los keys con el numero computado desde los atributos que fueron parseados en el rocksdb temporario. Los escribe dentro del rocksdb definitivo, clasificandolos por categoria.
-- lee los tags siguientes y si existe y < FFFAFFFA, llama alternativamente:
+- busca si existe un dump de la serie dentro de rootDir y lo abre, sino crea un nuevo rocksdb
+- itera el hashmap rust y crea los records correspondientes en la rocksdb, clasificandolos por categoria, y luego de prefijar los keys con el numero computado desde los atributos que fueron parseados.
+- lee uno de los tags de pixel y si existe mediante método específico:
 -- procesa7FE00008() e intenta leer tagsiguiente (OF pixels)
 -- procesa7FE00009() e intenta leer tagsiguiente (OD pixels)
 -- procesa7FE00010(extendedOffsetTable, ExtendedOffsetTableLength,EncapsulatedPixelDataValueTotalLength) e intenta leer tagsiguiente
@@ -187,6 +187,14 @@ while (( tag <= lastdatasettag ) && (curoffset < baseoffset + itemlength ))
 }
 ```
 
+### procesa7FE00008() OF pixels
+
+### procesa7FE00009() OD pixels
+
+### procesa7FE00010(extendedOffsetTable, ExtendedOffsetTableLength,EncapsulatedPixelDataValueTotalLength)
+Contiene los pixeles en uno de dos formatos:
+- bitmap
+- comprimido encapsulado dentro de fragmentos. Eventualmente precedidos por un fragmento tabla de offset.
 
 ++++
 TODO
