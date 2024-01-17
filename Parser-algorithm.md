@@ -1,6 +1,18 @@
-# DCKV-rocksdb algoritmo
+# DCKV-rocksdb algoritmo de un parseo perezoso (lazy parsing)
 
-Parsea exclusivamente DICOM explicit little endian y derivados (todas las transfer syntax comprimidas)
+Parséa exclusivamente la succesión de atributos, items y datasets dentro de un stream DICOM explicit little endian (o derivados como lo son todas las transfer syntax comprimidas) y crea los key-value de tipo bytechain correspondientes dentro de una base de datos rocksdb, o similar.
+
+El tipo bytechain de los valores permite su copia o referencia directa a la base de datos, sin análisis de dichos valores. El análisis de los valores (que sería un segundo nivel de parseo, no contemplado en DCKV parser) queda reservado para la etapa de serialización, cuando se requiera.
+
+
+## casos de uso ejemplares
+
+### segundo nivel de parseo inútil
+Queremos corregir el patientID. Parseamos, sobreescribimos 00100010 en rocksdb serializamos, copiando de vuelta los valores tal cual como habían sido guardado.
+
+### segundo nivel de parseo necesario
+Queremos obtener una representación json del dataset. Parseamosd, y luego iteramos rocksdb. los dos ultimos bytes del value indican una eventual encapsulación o el vr del atributo. En base al vr, se transforma el contenido binario del value en string, number, base64 o lo que corresponda en la representación json.
+
 
 ## lexico
 
@@ -46,20 +58,19 @@ El principio es igual en ambas gramáticas (dúobytes 0=grupo, 1=unidad, 2=vr). 
 ## métodos
 
 
-### DICMstreamProcessor(stream, rootDir)
+### DICMstreamProcessor(&stream, rootDir)
 
 
-El metodo DICMstreamProcessor(stream, rootDir) 
+El método DICMstreamProcessor(&stream, rootDir) 
 - lee un stream DICOM binario (DICM)
-- elimina los primeros 144 bytes si se confirma que (stream:128:4 == 0x4D434944, es decir en caso de lectura de un archivo)
-- dentro de un rocksdb temporario en memoria, llama parse(data,baseoffset=144,itemlength=datalength-144,lastleveltag=7FE00003,keyprefix='') con keys de nivel raíz sin keyprefix. Este parseo permite obtener:
+- elimina los primeros 144 bytes si se confirma que (stream:128:4) == 0x4D434944, es decir en caso de lectura de un archivo
+- llama parse(&data,baseoffset=144,itemlength=datalength-144,lastdatasettag=7FE00003,keyprefix='',&hashmap) que devuelve un nuevo offset y guarda el resultado del parseo dentro de un hashmap rust. Permite obtener:
 -- la información para crear el keyprefix definitivo de nivel raíz (instanceNumber, aquisition Time ...)
--- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre del dump de rocksdb
+-- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre del dump de rocksdb dentro de rootDir.
 -- eventualmente, información para recuperar los fragmentos de pixel data (extended offset table de fragment-frame)
 - busca si existe un dump de la serie o study dentro de rootDir y lo abre, sino crea un nuevo rocksdb
-- itera el rocksdb temporario y crea los records correspondientes en el rocksdb definitivo, luego de prefijar los keys con el numero computado desde los atributos que fueron parseados en el rocksdb temporario. Los escribe dentro del rocksdb definitivo clasificandolos por categoria
-- elimina rocksdb temporario
-- lee tag siguiente y si existe y < FFFAFFFA, llama alternativamente:
+- itera el hashmap rust y crea los records correspondientes en el rocksdb definitivo, luego de prefijar los keys con el numero computado desde los atributos que fueron parseados en el rocksdb temporario. Los escribe dentro del rocksdb definitivo, clasificandolos por categoria.
+- lee los tags siguientes y si existe y < FFFAFFFA, llama alternativamente:
 -- procesa7FE00008() e intenta leer tagsiguiente (OF pixels)
 -- procesa7FE00009() e intenta leer tagsiguiente (OD pixels)
 -- procesa7FE00010(extendedOffsetTable, ExtendedOffsetTableLength,EncapsulatedPixelDataValueTotalLength) e intenta leer tagsiguiente
@@ -69,18 +80,18 @@ El metodo DICMstreamProcessor(stream, rootDir)
 
 
 
-### parse(data, offset, itemlength, lastleveltag, keyprefix)
+### unsigned int newoffset parse(&data, offset, itemlength, lastdatasettag, keyprefix, &hashmap)
 
 - DICOM binario (DICM) fue diseñado para procesador con registros de 16 bit (2 bytes). Parseamos entonces el bytechain como un dúobytechain, de por 2 bytes a la vez. 
-- el metodo lee los atributos sucesivamente hasta encontrar un tag > lastleveltag o hasta superar itemlength
+- el metodo lee los atributos sucesivamente hasta encontrar un tag > lastdatasettag o hasta superar itemlength
 - el metodo contiene un llamado a si mismo (caso attributo vr SQ) de naturaleza recursiva para explorar los datasets encapsulados.
-- itemlength, lastleveltag con valor 0 significa que son desconocidos y son ignorados. Cuando ambos tienen valor, la validación de cualquiera de las dos condiciones finaliza el parseo del dataset.
+- itemlength, lastdatasettag con valor 0 significa que son desconocidos y son ignorados. Cuando ambos tienen valor, la validación de cualquiera de las dos condiciones finaliza el parseo del dataset.
 - data tiene imperativamente que ser más largo que 12 bytes
 
 ```
-parse(data, baseoffset, itemlength, lastleveltag, keyprefix){
+unsigned int newoffset parse(&data, baseoffset, itemlength, lastdatasettag, keyprefix, &hashmap){
 tag = data[baseoffset] + (data[baseoffset+1] << 16)
-while (( tag <= lastleveltag ) && (curoffset < baseoffset + itemlength ))
+while (( tag <= lastdatasettag ) && (curoffset < baseoffset + itemlength ))
     vr = data[currentoffset + 2]
     vl = data[currentoffset + 3]
 
