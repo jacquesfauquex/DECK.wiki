@@ -1,52 +1,48 @@
-DCKV-rocksdb algoritmo
-======================
+# DCKV-rocksdb algoritmo
 
-lexico
-------
+## lexico
 
-buffer : espacio mutable FIFO de recepción de bytes. Recibe sucesivamente nuevos bytes hasta una entrega final desde un proceso. Entrega una cantidad de los bytes recibidos los más viejos a otro proceso. Una vez entregados, los bytes ya no son disponibles par el consumidor.
+**buffer** : espacio mutable FIFO de recepción de bytes. Recibe sucesivamente nuevos bytes hasta una entrega final desde un proceso. Entrega una cantidad de los bytes recibidos los más viejos a otro proceso. Una vez entregados, los bytes ya no son disponibles par el consumidor.
 
-bytechain : cadena immutable de bytes a los cuales se accede mediante índice dónde el numero corresponde a un byte 
+**bytechain** : cadena immutable de bytes a los cuales se accede mediante índice dónde el numero corresponde a un byte 
 
-shortchain : cadena de bytes (big endian) a los cuales se accede mediante índice dónde el numero corresponde a un short dos bytes. shortchain puede verse como short[] (array de short).  El índice del ultimo element de un buffer visto como shortchain es la mitad del mismo buffer visto como bytechain.
+**shortchain** : cadena de bytes (big endian) a los cuales se accede mediante índice dónde el numero corresponde a un short dos bytes. shortchain puede verse como short[] (array de short).  El índice del ultimo element de un buffer visto como shortchain es la mitad del mismo buffer visto como bytechain.
 
-(bytechain:offset:length) : slice de bytechain
+**(bytechain:offset:length)** : slice de bytechain
 
-(shortchain:offset:length) : slice de shortchain. (multiplicar offset y length por 2 para conocer la cantidad de bytes
+**(shortchain:offset:length)** : slice de shortchain. (multiplicar offset y length por 2 para conocer la cantidad de bytes
 
-vr : value representation DICOM (bytechain de dos bytes ascii). Lo leimos dentro de un unsigned short little endian
+**vr** : value representation DICOM (bytechain de dos bytes ascii). Lo leimos dentro de un unsigned short little endian
 
-vl : valuelength (short) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
+**vl** : valuelength (short) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
 
-tag : etiqueta de dos short DICOM. Lo leimos dentro bytestream de largo 4 con swap de bytes gGuU -> GgUu
+**tag** : etiqueta de dos short DICOM. Lo leimos dentro bytestream de largo 4 con swap de bytes gGuU -> GgUu
 
-keypref : attribute prefix bytechain representando (item_attr.)*item
+**keyprefix** : attribute prefix bytechain representando (item_attr.)*item
 
-itemlength : largo de un item DICOM (cuando esta conocido) o 0xffffffff si esta desconocido 
+**itemlength** : largo de un item DICOM (cuando esta conocido) o 0xffffffff si esta desconocido 
 
-itemstarttag : 0000000100000000IQ
+**itemstarttag** : 0000000100000000IQ
 
-itemendtag : 00000001FFFEE00DIZ
+**itemendtag** : 00000001FFFEE00DIZ
 
-SQendtag : FFFEE0DD00000000SZ
+**SQendtag** : FFFEE0DD00000000SZ
 
-emptyvalue : shortchain de largo 0
+**emptyvalue** : shortchain de largo 0
 
 
 
-métodos
-=======
+## métodos
 
 
-DICMstreamProcessor(stream, rootDir)
-------------------------------------
+### DICMstreamProcessor(stream, rootDir)
 
 
 El metodo DICMstreamProcessor(stream, rootDir) 
 - lee un stream DICOM binario (DICM)
 - elimina los primeros 144 bytes si se confirma que (stream:128:4 == 0x4D434944, es decir en caso de lectura de un archivo)
-- dentro de un rocksdb temporario en memoria, llama parse(data,baseoffset=144,itemlength=datalength-144,lastleveltag=7FE00003,keyprefix='') con keys de nivel raíz sin keypref. Este parseo permite obtener:
--- la información para crear el keypref definitivo de nivel raíz (instanceNumber, aquisition Time ...)
+- dentro de un rocksdb temporario en memoria, llama parse(data,baseoffset=144,itemlength=datalength-144,lastleveltag=7FE00003,keyprefix='') con keys de nivel raíz sin keyprefix. Este parseo permite obtener:
+-- la información para crear el keyprefix definitivo de nivel raíz (instanceNumber, aquisition Time ...)
 -- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre del dump de rocksdb
 -- eventualmente, información para recuperar los fragmentos de pixel data (extended offset table de fragment-frame)
 - busca si existe un dump de la serie o study dentro de rootDir y lo abre, sino crea un nuevo rocksdb
@@ -62,8 +58,7 @@ El metodo DICMstreamProcessor(stream, rootDir)
 
 
 
-parse(data, offset, itemlength, lastleveltag, keyprefix)
--------------------------------------------------------
+### parse(data, offset, itemlength, lastleveltag, keyprefix)
 
 - DICOM binario (DICM) fue diseñado para procesador con registros de 16 bit (2 bytes). Parseamos entonces el bytechain como un shortchain, de por 2 bytes (short) a la vez. 
 - el metodo lee los atributos sucesivamente hasta encontrar un tag > lastleveltag o hasta superar itemlength
@@ -71,6 +66,7 @@ parse(data, offset, itemlength, lastleveltag, keyprefix)
 - itemlength, lastleveltag con valor 0 significa que son desconocidos y son ignorados. Cuando ambos tienen valor, la validación de cualquiera de las dos condiciones finaliza el parseo del dataset.
 - data tiene imperativamente que ser más largo que 12 bytes
 
+```
 parse(data, baseoffset, itemlength, lastleveltag, keyprefix){
 tag = data[baseoffset] + (data[baseoffset+1] << 16)
 while (( tag <= lastleveltag ) && (curoffset < baseoffset + itemlength ))
@@ -167,6 +163,8 @@ while (( tag <= lastleveltag ) && (curoffset < baseoffset + itemlength ))
 			    nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
 
 		    rocksdb set emptyvalue forkey concat(keyprefix,tag,SQend)];
+}
+```
 
 
 ++++
