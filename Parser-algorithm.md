@@ -34,11 +34,11 @@ Queremos obtener una representación json del dataset. Parseamos, y luego iteram
 
 **itemlength** : largo de un item DICOM (cuando esta conocido) o 0xffffffff si está desconocido 
 
-**itemstarttag** : 0000000100000000IQ
+**itemstarttag** : 00 00 00 01 00 00 00 00 I Q (4 hexadecimales nro de item, 4 hexadecimales vll=0, vr ascii IQ )
 
-**itemendtag** : 00000001FFFEE00DIZ
+**itemendtag** : 00 00 00 01 FF FE E0 0D IZ (4 hexadecimales nro de item, 4 hexadecimales bigger than any tag, vr ascii IZ )
 
-**SQendtag** : FFFEE0DD00000000SZ
+**SQendtag** : FF FE E0 DD 00 00 00 00 SZ (4 hexadecimales bigger than any nro de item, 4 hexadecimales vll=0, vr ascii SZ )
 
 **emptyvalue** : dúobytechain de largo 0
 
