@@ -1,17 +1,17 @@
 # DCKV-rocksdb algoritmo de un parseo perezoso (lazy parsing)
 
-Parséa exclusivamente la succesión de atributos, items y datasets dentro de un stream DICOM explicit little endian (o derivados como lo son todas las transfer syntax comprimidas) y crea los key-value de tipo bytechain correspondientes dentro de una base de datos rocksdb, o similar.
+Parséa exclusivamente la succesión de atributos, items y datasets dentro de un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todas las transfer syntax comprimidas) y crea los key-value con key y  value de tipo bytechain correspondientes dentro de una base de datos rocksdb, o similar.
 
-El tipo bytechain de los valores permite su copia o referencia directa a la base de datos, sin análisis de dichos valores. El análisis de los valores (que sería un segundo nivel de parseo, no contemplado en DCKV parser) queda reservado para la etapa de serialización, cuando se requiera.
+El tipo bytechain de los valores permite copia directa a la base de datos, sin análisis de dichos valores. El análisis de los valores (que sería un segundo nivel de parseo, no contemplado en DCKV parser) queda reservado para la serialización, cuando este necesario.
 
 
 ## casos de uso ejemplares
 
 ### segundo nivel de parseo inútil
-Queremos corregir el patientID. Parseamos, sobreescribimos 00100010 en rocksdb serializamos, copiando de vuelta los valores tal cual como habían sido guardado.
+Queremos corregir el patientID. Parseamos, sobreescribimos el value de 00100010 en rocksdb y serializamos, copiando de vuelta los valores tales cuales como habían sido guardado.
 
 ### segundo nivel de parseo necesario
-Queremos obtener una representación json del dataset. Parseamosd, y luego iteramos rocksdb. los dos ultimos bytes del value indican una eventual encapsulación o el vr del atributo. En base al vr, se transforma el contenido binario del value en string, number, base64 o lo que corresponda en la representación json.
+Queremos obtener una representación json del dataset. Parseamos, y luego iteramos rocksdb. los dos últimos bytes del key indican una eventual encapsulación o el vr del atributo. En base al vr, se transforma el contenido binario del value en string, number, base64 o lo que corresponda en la representación json.
 
 
 ## lexico
@@ -20,7 +20,7 @@ Queremos obtener una representación json del dataset. Parseamosd, y luego itera
 
 **bytechain** : cadena immutable de bytes a los cuales se accede mediante índice dónde el numero corresponde a un byte 
 
-**dúobytechain** : cadena de bytes (big endian) a los cuales se accede mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio visto como bytechain.
+**dúobytechain** : cadena de bytes a los cuales se accede mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio visto como bytechain.
 
 **(bytechain:offset:length)** : slice de bytechain
 
