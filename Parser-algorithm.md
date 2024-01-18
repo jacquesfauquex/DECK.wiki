@@ -90,8 +90,9 @@ El método DICMstreamProcessor(&stream, rootDir):
 ```
 unsigned int newoffset parse(&data, baseoffset, itemlength, lastdatasettag, keyprefix, &hashmap){
 currentoffset=baseoffset
+itemmaxattroffset = baseoffset + itemlength - 8
 tag = data[currentoffset] + (data[currentoffset+1] << 16)
-while (( tag <= lastdatasettag ) && (currentoffset < baseoffset + itemlength - 8))
+while (( tag <= lastdatasettag ) && (currentoffset < itemmaxattroffset))
     vr = data[currentoffset + 2]
     vl = data[currentoffset + 3]
 
@@ -172,22 +173,26 @@ while (( tag <= lastdatasettag ) && (currentoffset < baseoffset + itemlength - 8
 	    unsigned int itemcounter=1;
 	    newkeyprefix=concat(keyprefix,tag)
 	    uint32 vll = data[currentoffset+4] + ( data[currentoffset+5] << 16 )
-	    rocksdb set emptyvalue forkey concat(keyprefix,tag,vr)];
+	    hashmap.set emptyvalue forkey concat(keyprefix,tag,vr)];
 	    currentoffset+=6
-
             if (vll==0x0) //empty defined length sequence
-	    	rocksdb set emptyvalue forkey concat(keyprefix,tag,SQend)];
+	    	hashmap.set emptyvalue forkey concat(keyprefix,tag,SQend)];
+                if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
+                break;
 	    else 
+                nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
 
-		//sequence terminated by endtag or defined length
-		nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
 		if (nexttag==0xe0ddfffe)//SQ without contents
-		    rocksdb set emptyvalue forkey concat(keyprefix,tag,SQend)];
+		    hashmap.set emptyvalue forkey concat(keyprefix,tag,SQend)];
 		    currentoffset+=4
+                    if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
+                    break;
 		else
-
 		    //sequence with item(s)
-		    while ((nexttag==0xe000fffe) //itemstart
+currentoffset=baseoffset
+itemmaxattroffset = baseoffset + itemlength - 8
+
+		    while ((nexttag==0xe000fffe) //itemstart (si no, será end tag o atributo siguiente del nivel superior)
 			rocksdb set emptyvalue forkey concat(keyprefix,tag,itemstart)]
                 	unsigned int itemlength=data[currentoffset+2]+(data[currentoffset+3]<<16)
 			currentoffset+=4
