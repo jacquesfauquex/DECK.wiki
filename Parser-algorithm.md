@@ -1,14 +1,14 @@
 # DCKV-rocksdb: algoritmo de un parseo perezoso (lazy parsing)
 
-DCKV-rocksdb parséa exclusivamente la succesión de atributos, items y datasets dentro de un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todas las transfer syntax comprimidas) y crea los key-value con key y value de tipo bytechain correspondientes dentro de una base de datos rocksdb, o similar.
+DCKV-rocksdb parsea exclusivamente la succesión de atributos, items y datasets dentro de un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todas las transfer syntax comprimidas) y crea los key-value con key y value de tipo bytechain correspondientes dentro de una base de datos rocksdb, o similar.
 
-El tipo bytechain de los valores permite copiarlos directamente desde el DICM binario a la base de datos, sin análisis de dichos valores. El análisis de los valores (que sería un segundo nivel de parseo, no contemplado en DCKV-rocksdb parser) queda reservado para la serialización, cuando este necesario.
+El tipo bytechain de los valores permite copiarlos directamente desde el DICM binario a la base de datos, sin análisis de dichos valores. El análisis de los valores (que sería un segundo nivel de parseo, no contemplado en DCKV-rocksdb parser) queda reservado para la serialización, cuando fuese necesario.
 
 
 ## Casos de uso ejemplares
 
 ### segundo nivel de parseo inútil
-Queremos corregir el patientID. Parseamos, sobreescribimos el value de 00100010 en rocksdb y serializamos, copiando de vuelta los valores tales cuales como habían sido guardado.
+Queremos corregir el patientID. Parseamos, sobreescribimos el value de 00100010 en rocksdb y serializamos, copiando de vuelta los valores tales cuales como habían sido guardados.
 
 ### segundo nivel de parseo necesario
 Queremos obtener una representación json del dataset. Parseamos, y luego iteramos rocksdb. los dos últimos bytes del key indican una eventual encapsulación o el vr del atributo. En base al vr, se transforma el contenido binario del value en string, number, base64 o lo que corresponda en la representación json.
@@ -62,8 +62,8 @@ El principio es igual en ambas gramáticas (dúobytes 0=grupo, 1=unidad, 2=vr). 
 
 El método DICMstreamProcessor(&stream, rootDir): 
 - lee 144 bytes de un stream DICOM binario (DICM)
-- ajusta el baseoffset de 0 a 144 si se confirma que (stream:128:4) == 0x4D434944, es decir en caso de lectura de un archivo part 10 DICOM
-- llama parse(&data,baseoffset,itemlength=datalength-baseoffset,lastdatasettag=7FE00003,keyprefix='',&hashmap), que devuelve un newoffset dentro de data y guarda el resultado del parseo dentro del hashmap rust referenciado en parametro. Permite obtener:
+- ajusta el baseoffset de 0 a 144 si se confirma que (stream:128:4) == 0x4D434944, es decir en caso de lectura de un archivo parte 10 del estándar DICOM
+- llama parse(&data,baseoffset,itemlength=datalength-baseoffset,lastdatasettag=7FE00003,keyprefix='',&hashmap), que devuelve un newoffset para escrutinar data y guarda el resultado del parseo dentro del hashmap rust referenciado en parámetro &hashtag. Permite obtener:
 -- la información para crear el keyprefix definitivo de nivel raíz (instanceNumber, aquisition Time ...)
 -- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre de archivo de dump de rocksdb dentro de rootDir.
 -- eventualmente, información para recuperar los fragmentos de pixel data (extended offset table de fragment-frame)
@@ -72,25 +72,26 @@ El método DICMstreamProcessor(&stream, rootDir):
 - lee uno de los tags de pixel y si existe mediante método específico:
 -- procesa7FE00008() e intenta leer tagsiguiente (OF pixels)
 -- procesa7FE00009() e intenta leer tagsiguiente (OD pixels)
--- procesa7FE00010(extendedOffsetTable, ExtendedOffsetTableLength,EncapsulatedPixelDataValueTotalLength) e intenta leer tagsiguiente
-- si tagsiguiente==FFFAFFFA procesaFFFAFFFA() (DigitalSignature) e intenta leer tagsiguiente
-- si tagsiguiente==FFFCFFFC procesaFFFCFFFC() (DatasetTrailingPadding)
+-- procesa7FE00010(extendedOffsetTable, ExtendedOffsetTableLength,EncapsulatedPixelDataValueTotalLength)
+- si FFFAFFFA existe, procesaFFFAFFFA() (DigitalSignature)
+- si FFFCFFFC existe, procesaFFFCFFFC() (DatasetTrailingPadding)
 
 
 
 
 ### unsigned int newoffset parse(&data, offset, itemlength, lastdatasettag, keyprefix, &hashmap)
 
-- DICOM binario (DICM) fue diseñado para procesador con registros de 16 bit (2 bytes). Parseamos entonces el bytechain como un dúobytechain, de por 2 bytes a la vez. 
-- el metodo lee los atributos sucesivamente hasta encontrar un tag > lastdatasettag o hasta superar itemlength
+- DICOM binario (DICM) fue diseñado para microprocesador con registros de 16 bit (2 bytes). Parseamos entonces el bytechain como un dúobytechain, de por 2 bytes a la vez. 
+- el metodo lee los atributos sucesivamente hasta encontrar un tag > lastdatasettag o hasta superar itemlength - 8. Menos 8 porque otro atributo más requiere por lo menos 8 bytes (tag + vr + length). Es necesaria esta sustracción para que le lectura del tag siguiente, necesaria para el while, no se haga por fuera del espacio de data cuando se llega al fin del parseo.
 - el metodo contiene un llamado a si mismo (caso attributo vr SQ) de naturaleza recursiva para explorar los datasets encapsulados.
-- itemlength, lastdatasettag con valor 0 significa que son desconocidos y son ignorados. Cuando ambos tienen valor, la validación de cualquiera de las dos condiciones finaliza el parseo del dataset.
-- data tiene imperativamente que ser más largo que 12 bytes
+- itemlength, lastdatasettag con valor 0xFFFFFFFF tiene por consecuencia natural que sean ignorados. Cuando ambos tienen valor inferior a max unsigned int, la validación de cualquiera de las dos condiciones finaliza el parseo del dataset.
+- data tiene imperativamente que ser más largo que 12 bytes para que el parseo pueda empezar la primera iteración.
 
 ```
 unsigned int newoffset parse(&data, baseoffset, itemlength, lastdatasettag, keyprefix, &hashmap){
-tag = data[baseoffset] + (data[baseoffset+1] << 16)
-while (( tag <= lastdatasettag ) && (curoffset < baseoffset + itemlength ))
+currentoffset=baseoffset
+tag = data[currentoffset] + (data[currentoffset+1] << 16)
+while (( tag <= lastdatasettag ) && (currentoffset < baseoffset + itemlength - 8))
     vr = data[currentoffset + 2]
     vl = data[currentoffset + 3]
 
@@ -115,14 +116,16 @@ while (( tag <= lastdatasettag ) && (curoffset < baseoffset + itemlength ))
 	case 0x4C46: //FL Float
 	case 0x4446: //DL Double
 	case 0x5441: //AT hexBinary 4 bytes
-	    rocksdb set (data:currentoffset + 4:vl) forkey concat(keyprefix,tag,vr)];
-	    currentofset+=4+vl
+	    hashmap.set (data:currentoffset + 4:vl) forkey concat(keyprefix,tag,vr)];
+	    currentoffset+=4+vl
+            tag = data[currentoffset] + (data[currentoffset+1] << 16)
 	    break;
 
 	case 0x4955://UI eventual padding 0x00 cuidado con end C string ! (opción to optimize rep....)
-	    rocksdb set (data:currentoffset + 4:vl) forkey concat(keyprefix,tag,vr)];
-	    currentofset+=4+vl
-	    break;
+	    hashmap.set (data:currentoffset + 4:vl) forkey concat(keyprefix,tag,vr)];
+	    currentoffset+=4+vl
+	    tag = data[currentoffset] + (data[currentoffset+1] << 16)
+            break;
 
 	case 0x4355://UC
 	case 0x5455://UT contains one or more paragraphs and Control Characters, CR, LF, FF, and ESC.
@@ -133,21 +136,36 @@ while (( tag <= lastdatasettag ) && (curoffset < baseoffset + itemlength ))
 	case 0x5653: //Signed 64-bit Very Long
 	case 0x5655: //Unsigned 64-bit Very Long
 	case 0x424F://OB
-            /* An octet-stream where the encoding of the contents is specified by the negotiated Transfer Syntax. OB is a VR that is insensitive to byte ordering (see Section 7.3). The octet-stream shall be padded with a single trailing NULL byte value (00H) when necessary to achieve even length.*/
+            // An octet-stream where the encoding of the contents is specified by the negotiated Transfer Syntax. 
+            // OB is a VR that is insensitive to byte ordering 
+            // see Section 7.3
+            // The octet-stream shall be padded with a single trailing NULL byte value (00H) when necessary
 	case 0x444F://OD
-            /* A stream of 64-bit IEEE 754:1985 floating point words. OD is a VR that requires byte swapping within each 64-bit word when changing byte ordering (see Section 7.3).*/
+            // A stream of 64-bit IEEE 754:1985 floating point words. 
+            // OD is a VR that requires byte swapping within each 64-bit word when changing byte ordering 
+            // see Section 7.3
 	case 0x464F://OF
-	    /* A stream of 32-bit IEEE 754:1985 floating point words. OF is a VR that requires byte swapping within each 32-bit word when changing byte ordering (see Section 7.3).*/
+	    // A stream of 32-bit IEEE 754:1985 floating point words. 
+            // OF is a VR that requires byte swapping within each 32-bit word when changing byte ordering
+            // see Section 7.3
 	case 0x4C4F://OL
-	    /* A stream of 32-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax. OL is a VR that requires byte swapping within each word when changing byte ordering (see Section 7.3).*/
+	    // A stream of 32-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax.
+            // OL is a VR that requires byte swapping within each word when changing byte ordering
+            // see Section 7.3
 	case 0x564F://OV
-	    /* A stream of 64-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax. OV is a VR that requires byte swapping within each word when changing byte ordering (see Section 7.3).*/
+	    // A stream of 64-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax.   
+            // OV is a VR that requires byte swapping within each word when changing byte ordering
+            // see Section 7.3
 	case 0x574F://OW
-            /* A stream of 16-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax. OW is a VR that requires byte swapping within each word when changing byte ordering (see Section 7.3).*/
+            // A stream of 16-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax. 
+            // OW is a VR that requires byte swapping within each word when changing byte ordering 
+            // see Section 7.3
 	case 0x4E55://UN
+            // undefined
 	    unsigned int vll = data[currentoffset+4] + ( data[currentoffset+5] << 16 )
-	    rocksdb set (data:currentoffset + 6:vll) forkey concat(keyprefix,tag,vr)];
+	    hashmap.set (data:currentoffset + 6:vll) forkey concat(keyprefix,tag,vr)];
             currentoffset+=6+(vll/2);
+            tag = data[currentoffset] + (data[currentoffset+1] << 16)
             break;
             
 	case 0x5153://SQ
@@ -184,6 +202,7 @@ while (( tag <= lastdatasettag ) && (curoffset < baseoffset + itemlength ))
 			    nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
 
 		    rocksdb set emptyvalue forkey concat(keyprefix,tag,SQend)];
+
 }
 ```
 
