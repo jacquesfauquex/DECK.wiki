@@ -1,8 +1,8 @@
-# DCKV-rocksdb algoritmo de un parseo perezoso (lazy parsing)
+# DCKV-rocksdb: algoritmo de un parseo perezoso (lazy parsing)
 
-Parséa exclusivamente la succesión de atributos, items y datasets dentro de un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todas las transfer syntax comprimidas) y crea los key-value con key y  value de tipo bytechain correspondientes dentro de una base de datos rocksdb, o similar.
+DCKV-rocksdb parséa exclusivamente la succesión de atributos, items y datasets dentro de un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todas las transfer syntax comprimidas) y crea los key-value con key y value de tipo bytechain correspondientes dentro de una base de datos rocksdb, o similar.
 
-El tipo bytechain de los valores permite copia directa a la base de datos, sin análisis de dichos valores. El análisis de los valores (que sería un segundo nivel de parseo, no contemplado en DCKV parser) queda reservado para la serialización, cuando este necesario.
+El tipo bytechain de los valores permite copiarlos directamente desde el DICM binario a la base de datos, sin análisis de dichos valores. El análisis de los valores (que sería un segundo nivel de parseo, no contemplado en DCKV-rocksdb parser) queda reservado para la serialización, cuando este necesario.
 
 
 ## Casos de uso ejemplares
@@ -46,12 +46,12 @@ Queremos obtener una representación json del dataset. Parseamos, y luego iteram
 
 **vll** : valuelargelength (int little endian) largo del valor de los otros vr. Se lee como dos dúobytes consecutivos data[offset] + ( data[offset+1] << 16 )
 
-La gramática binaria de un atributo tiene dos formas, una para atributo de valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
+La gramática binaria de un atributo tiene una de dos formas, una para atributo de valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
 - **vl (<65536):** 0xGGgg 0xUUuu 'vr' 0x00vl
-- **vll (>65535):** 0xGGgg 0xUUuu 'vr' 0x00 0x00000vll
+- **vll (>65535):** 0xGGgg 0xUUuu 'vr' 0x0000 0x00000vll
 El principio es igual en ambas gramáticas (dúobytes 0=grupo, 1=unidad, 2=vr). Varían en lo que sigue:
 - **vl:** dúobyte 3:vl 
-- vll: dúobyte 3 (que normalmente contiene vl) sin uso, dúobytes 4 y 5 contienen vll 
+- **vll:** dúobyte 3 (que normalmente contiene vl) sin uso, dúobytes 4 y 5 contienen vll 
 
 
 ## Métodos
@@ -63,7 +63,7 @@ El principio es igual en ambas gramáticas (dúobytes 0=grupo, 1=unidad, 2=vr). 
 El método DICMstreamProcessor(&stream, rootDir): 
 - lee 144 bytes de un stream DICOM binario (DICM)
 - ajusta el baseoffset de 0 a 144 si se confirma que (stream:128:4) == 0x4D434944, es decir en caso de lectura de un archivo part 10 DICOM
-- llama parse(&data,baseoffset,itemlength=datalength-baseoffset,lastdatasettag=7FE00003,keyprefix='',&hashmap), que devuelve un newoffset y guarda el resultado del parseo dentro del hashmap rust referenciado en parametro. Permite obtener:
+- llama parse(&data,baseoffset,itemlength=datalength-baseoffset,lastdatasettag=7FE00003,keyprefix='',&hashmap), que devuelve un newoffset dentro de data y guarda el resultado del parseo dentro del hashmap rust referenciado en parametro. Permite obtener:
 -- la información para crear el keyprefix definitivo de nivel raíz (instanceNumber, aquisition Time ...)
 -- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre de archivo de dump de rocksdb dentro de rootDir.
 -- eventualmente, información para recuperar los fragmentos de pixel data (extended offset table de fragment-frame)
