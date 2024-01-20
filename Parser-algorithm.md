@@ -188,7 +188,7 @@ while (( tag <= lastdatasettag ) && (currentoffset < itemmaxattroffset))
                     if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
                     break;
 		else
-		    //sequence with item(s)
+		    //sequence with one or more item(s)
 currentoffset=baseoffset
 itemmaxattroffset = baseoffset + itemlength - 8
 
