@@ -1,14 +1,14 @@
 # DCKV-rocksdb: algoritmo de un parseo perezoso (lazy parsing)
 
-DCKV-rocksdb parsea exclusivamente la succesión de atributos, items y datasets dentro de un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todas las transfer syntax comprimidas) y crea los key-value con key y value de tipo bytechain correspondientes dentro de una base de datos rocksdb, o similar.
+DCKV-rocksdb parsea exclusivamente la succesión de atributos, items y datasets desde un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todos los transfer syntax comprimidos) y crea los key-value con key y value de tipo bytechain dentro de una base de datos rocksdb, o similar.
 
-El tipo bytechain de los valores permite copiarlos directamente desde el DICM binario a la base de datos, sin análisis de dichos valores. El análisis de los valores (que sería un segundo nivel de parseo, no contemplado en DCKV-rocksdb parser) queda reservado para la serialización, cuando fuese necesario.
+El tipo bytechain de los valores permite copiarlos directamente de DICM binario a base de datos, sin análisis de dichos valores. Tal análisis (segundo nivel de parseo no contemplado dentro de DCKV-rocksdb parser) queda reservado para la serialización, cuando fuese necesario.
 
 
-## Casos de uso ejemplares
+## Casos de uso ejemplos
 
-### segundo nivel de parseo inútil
-Queremos corregir el patientID. Parseamos, sobreescribimos el value de 00100010 en rocksdb y serializamos, copiando de vuelta los valores tales cuales como habían sido guardados.
+### segundo nivel de parseo innecesario
+Queremos corregir el PatientID. Parseamos, sobreescribimos el value de key 00100010PN dentro de rocksdb y serializamos, copiando de vuelta los bytechain de valores tales cuales como habían sido guardados.
 
 ### segundo nivel de parseo necesario
 Queremos obtener una representación json del dataset. Parseamos, y luego iteramos rocksdb. los dos últimos bytes del key indican una eventual encapsulación o el vr del atributo. En base al vr, se transforma el contenido binario del value en string, number, base64 o lo que corresponda en la representación json.
@@ -47,11 +47,13 @@ Queremos obtener una representación json del dataset. Parseamos, y luego iteram
 **vll** : valuelargelength (int little endian) largo del valor de los otros vr. Se lee como dos dúobytes consecutivos data[offset] + ( data[offset+1] << 16 )
 
 La gramática binaria de un atributo tiene una de dos formas, una para atributo de valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
-- **vl (<65536):** 0xGGgg 0xUUuu 'vr' 0x00vl
-- **vll (>65535):** 0xGGgg 0xUUuu 'vr' 0x0000 0x00000vll
+- **vl (<65536):** 
+```0xGGgg 0xUUuu 'vr' 0x00vl```
+- **vll (>65535):** 
+```0xGGgg 0xUUuu 'vr' 0x0000 0x00000vll```
 El principio es igual en ambas gramáticas (dúobytes 0=grupo, 1=unidad, 2=vr). Varían en lo que sigue:
 - **vl:** dúobyte 3:vl 
-- **vll:** dúobyte 3 (que normalmente contiene vl) sin uso, dúobytes 4 y 5 contienen vll 
+- **vll:** dúobyte 3 (que normalmente contiene vl) con valor fijo 0, dúobytes 4 y 5 contienen vll 
 
 
 ## Métodos
