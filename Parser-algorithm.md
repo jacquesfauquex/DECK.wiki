@@ -24,7 +24,12 @@ val ```10 00 10 00  P  N 02 00  Y  O```
 
 idx ```00 01 02 03 04 05 06 07 08 09```
 
-**dúobytechain** : cadena de bytes a los cuales se accede por pares mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio visto como bytechain.
+**dúobytechain** : cadena de bytes a los cuales se accede por pares mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio visto como bytechain. Ejemplo:
+
+val ```1000 1000  P N 0200  Y O```
+
+idx ```00   01   02   03   04  ```
+
 
 **(bytechain:offset:length)** : slice de bytechain
 
