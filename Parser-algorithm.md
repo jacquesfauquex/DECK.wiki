@@ -24,7 +24,7 @@ val ```10 00 10 00 P_ N_ 02 00 Y_ O_```
 
 idx ```00 01 02 03 04 05 06 07 08 09```
 
-**dúobytechain** : cadena de bytes a los cuales se accede por pares mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio visto como bytechain. Ejemplo:
+**dúobytechain** : cadena de bytes a los cuales se acceden de por pares mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio en memoria visto como bytechain. Ejemplo:
 
 val ```1000 1000 P_N_ 0200 Y_O_```
 
@@ -48,7 +48,7 @@ idx ```00   01   02   03   04  ```
 
 **SQendtag** : FF FE E0 DD 00 00 00 00 SZ (4 hexadecimales bigger than any nro de item, 4 hexadecimales vll=0, vr ascii SZ )
 
-**emptyvalue** : dúobytechain de largo 0
+**dúobytenull** : dúobytechain conteniendo 0000
 
 **vl** : valuelength (short little endian) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
 
@@ -187,17 +187,17 @@ while (( tag <= lastdatasettag ) && (currentoffset < itemmaxattroffset))
 	    unsigned int itemcounter=1;
 	    newkeyprefix=concat(keyprefix,tag)
 	    uint32 vll = data[currentoffset+4] + ( data[currentoffset+5] << 16 )
-	    hashmap.set emptyvalue forkey concat(keyprefix,tag,vr)];
+	    hashmap.set dúobytenull forkey concat(keyprefix,tag,vr)];
 	    currentoffset+=6
             if (vll==0x0) //empty defined length sequence
-	    	hashmap.set emptyvalue forkey concat(keyprefix,tag,SQend)];
+	    	hashmap.set dúobytenull forkey concat(keyprefix,tag,SQend)];
                 if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
                 break;
 	    else 
                 nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
 
 		if (nexttag==0xe0ddfffe)//SQ without contents
-		    hashmap.set emptyvalue forkey concat(keyprefix,tag,SQend)];
+		    hashmap.set dúobytenull forkey concat(keyprefix,tag,SQend)];
 		    currentoffset+=4
                     if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
                     break;
@@ -207,20 +207,20 @@ currentoffset=baseoffset
 itemmaxattroffset = baseoffset + itemlength - 8
 
 		    while ((nexttag==0xe000fffe) //itemstart (si no, será end tag o atributo siguiente del nivel superior)
-			rocksdb set emptyvalue forkey concat(keyprefix,tag,itemstart)]
+			rocksdb set dúobytenull forkey concat(keyprefix,tag,itemstart)]
                 	unsigned int itemlength=data[currentoffset+2]+(data[currentoffset+3]<<16)
 			currentoffset+=4
 			if (itemlength==0)
-			    rocksdb set emptyvalue forkey concat(keyprefix,tag,itemend)]
+			    rocksdb set dúobytenull forkey concat(keyprefix,tag,itemend)]
 			else
 
 			    //recursion
 			    currentoffset = parse(data, currentoffset, itemlength, 0xe00dfffe, concat(keyprefix,tag,itemcounter){
 			    itemcounter++
-			    rocksdb set emptyvalue forkey concat(keyprefix,tag,itemend)]
+			    rocksdb set dúobytenull forkey concat(keyprefix,tag,itemend)]
 			    nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
 
-		    rocksdb set emptyvalue forkey concat(keyprefix,tag,SQend)];
+		    rocksdb set dúobytenull forkey concat(keyprefix,tag,SQend)];
 
 }
 ```
