@@ -18,9 +18,13 @@ Queremos obtener una representación json del dataset. Parseamos, y luego iteram
 
 **buffer** : espacio mutable FIFO de recepción de bytes. Recibe sucesivamente nuevos bytes hasta una entrega final desde un proceso. Entrega una cantidad de los bytes recibidos los más viejos a otro proceso. Una vez entregados, los bytes ya no son disponibles par el consumidor.
 
-**bytechain** : cadena immutable de bytes a los cuales se accede mediante índice dónde el numero corresponde a un byte 
+**bytechain** : cadena immutable de bytes a los cuales se accede mediante índice dónde el numero corresponde a un byte. Representamos cada byte del bytechain por separado por un espacio o mediante dos caracteres hexadecimales, o mediante un caracter ASCII precedido de un espacio. Ejemplo:
 
-**dúobytechain** : cadena de bytes a los cuales se accede mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio visto como bytechain.
+val ```10 00 10 00  P  N 02 00  Y  O```
+
+idx ```00 01 02 03 04 05 06 07 08 09```
+
+**dúobytechain** : cadena de bytes a los cuales se accede por pares mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio visto como bytechain.
 
 **(bytechain:offset:length)** : slice de bytechain
 
@@ -48,9 +52,13 @@ Queremos obtener una representación json del dataset. Parseamos, y luego iteram
 
 La gramática binaria de un atributo tiene una de dos formas, una para atributo de valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
 - **vl (<65536):** 
+
 ```0xGGgg 0xUUuu 'vr' 0x00vl```
+
 - **vll (>65535):** 
+
 ```0xGGgg 0xUUuu 'vr' 0x0000 0x00000vll```
+
 El principio es igual en ambas gramáticas (dúobytes 0=grupo, 1=unidad, 2=vr). Varían en lo que sigue:
 - **vl:** dúobyte 3:vl 
 - **vll:** dúobyte 3 (que normalmente contiene vl) con valor fijo 0, dúobytes 4 y 5 contienen vll 
