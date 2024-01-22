@@ -61,8 +61,8 @@ La gramática binaria de un atributo tiene una de dos formas, una para atributo 
 largo max   | grup | unid | vr   | vl   | vll
 ------------|------|------|------|------|----
 dúobyte idx | 0    | 1    | 2    | 3    | 4-5
-ushort      | GGgg | UUuu | V_R_ | xxxx | -
-uint        | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx
+ushort      | GGgg | UUuu | V_R_ | xxxx | value
+uint        | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx | value
 
 
 ## Métodos
