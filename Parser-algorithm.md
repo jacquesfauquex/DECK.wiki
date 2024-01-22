@@ -34,8 +34,6 @@ idx ```00   01   02   03   04  ```
 
 **(dúobytechain:offset:length)** : slice de dúobytechain. (multiplicar offset y length por 2 para conocer la cantidad de bytes)
 
-**dúobytenull** : dúobytechain conteniendo 0000
-
 **vr** : value representation DICOM (dúobytechain de dos bytes ascii). Lo leimos dentro de un unsigned short little endian, por lo cual los dos caracteres ascii están en el orden invertido. Pero esta lectura permite usar una construcción switch case muy eficiente en el código.
 
 **keyprefix** : attribute prefix bytechain representando (item_attr.)*item
@@ -44,13 +42,24 @@ idx ```00   01   02   03   04  ```
 
 Tags estructurales que complementan el key SQ: itemstart, itemstop, SQstop (registramos toda secuencia e item como siendo de tamaños indefinidos.
 
-attributo | key_item_number | key_tag  | key_suffix | value             | comentario
-----------|-----------------|----------|------------|-------------------|-----------
-IQ        | 1 .. FFFEDFFF   | 00000000 | IQ         | FFFEE000 FFFFFFFF | El key_tag es más chico que cualquier tag del item
-IZ        | 1 .. FFFEDFFF   | FFFEE00D | IZ         | FFFEE00D 00000000 | el key_item_number incrementa desde 1
-SZ        |      FFFEE0DD   | 00000000 | SZ         | FFFEE0DD 00000000 | FFFEE0DD más grande que cualquier key_item_number
+key_item_number | key_tag  | key_suffix | value                  | comentario
+----------------|----------|------------|------------------------|-----------
+                |          | SQ         | GGggUUuuSQ0000FFFFFFFF |
+1 .. FFFEDFFF   | 00000000 | IQ         | FFFEE000FFFFFFFF       | El key_tag es más chico que cualquier tag del item
+1 .. FFFEDFFF   | FFFEE00D | IZ         | FFFEE00D00000000       | el key_item_number incrementa desde 1
+     FFFEE0DD   | 00000000 | SZ         | FFFEE0DD00000000       | FFFEE0DD más grande que cualquier key_item_number
 
-nota: los valores de IQ,IZ y SZ son serializados por mera copia.
+nota: los valores de SQ, IQ,IZ y SZ son serializados por mera copia del value
+
+**shortnull** : dúobytechain conteniendo 0000
+
+**undefsize** : FFFFFFFF
+
+**IQvalue** : FFFEE000FFFFFFFF
+
+**IZvalue** : FFFEE00D00000000
+
+**SZvalue** : FFFEE0DD00000000
 
 **vl** : valuelength (short little endian) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
 
@@ -60,7 +69,7 @@ La gramática binaria de un atributo tiene una de dos formas, una para atributo 
 
 largo max   | grup | unid | vr   | vl   | vll 
 ------------|------|------|------|------|----
-dúobyte idx | 0    | 1    | 2    | 3    | 4-5      
+dúobyte idx | 0    | 1    | 2    | 3    | 4-5 ...     
 ushort      | GGgg | UUuu | V_R_ | xxxx | value 
 uint        | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx value
 
@@ -100,10 +109,10 @@ El método DICMstreamProcessor(&stream, rootDir):
 
 ```
 unsigned int newoffset parse(&data, baseoffset, itemlength, lastdatasettag, keyprefix, &hashmap){
-currentoffset=baseoffset
+currentoffset = baseoffset
 itemmaxattroffset = baseoffset + itemlength - 8
 tag = data[currentoffset] + (data[currentoffset+1] << 16)
-while (( tag <= lastdatasettag ) && (currentoffset < itemmaxattroffset))
+while (( currentoffset < itemmaxattroffset ) && ( tag <= lastdatasettag ))
     vr = data[currentoffset + 2]
     vl = data[currentoffset + 3]
 
@@ -182,42 +191,39 @@ while (( tag <= lastdatasettag ) && (currentoffset < itemmaxattroffset))
             
 	case 0x5153://SQ
 	    unsigned int itemcounter=1;
-	    newkeyprefix=concat(keyprefix,tag)
+	    keypSQprefix=concat(keyprefix,tag)
 	    uint32 vll = data[currentoffset+4] + ( data[currentoffset+5] << 16 )
-	    hashmap.set dúobytenull forkey concat(keyprefix,tag,vr)];
+	    hashmap.set concat(tag,'SQ',00FFFFFFFF) forkey concat(keyprefix,tag,vr)];
 	    currentoffset+=6
-            if (vll==0x0) //empty defined length sequence
-	    	hashmap.set dúobytenull forkey concat(keyprefix,tag,SQend)];
-                if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
-                break;
+            tag = data[currentoffset] + (data[currentoffset+1] << 16)
+            if (vll==0x0) //empty defined SQ length sequence
+	    	hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,SQend)];
 	    else 
-                nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
-
-		if (nexttag==0xe0ddfffe)//SQ without contents
-		    hashmap.set dúobytenull forkey concat(keyprefix,tag,SQend)];
+		if ( tag==0xe0ddfffe )//SQ undefined length without contents
+		    hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,SQend)];
 		    currentoffset+=4
                     if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
                     break;
 		else
 		    //sequence with one or more item(s)
-currentoffset=baseoffset
-itemmaxattroffset = baseoffset + itemlength - 8
+                    currentoffset = baseoffset
+                    itemmaxattroffset = baseoffset + itemlength - 8
 
 		    while ((nexttag==0xe000fffe) //itemstart (si no, será end tag o atributo siguiente del nivel superior)
-			rocksdb set dúobytenull forkey concat(keyprefix,tag,itemstart)]
+			rocksdb set shortnull forkey concat(keyprefix,tag,itemstart)]
                 	unsigned int itemlength=data[currentoffset+2]+(data[currentoffset+3]<<16)
 			currentoffset+=4
 			if (itemlength==0)
-			    rocksdb set dúobytenull forkey concat(keyprefix,tag,itemend)]
+			    rocksdb set shortnull forkey concat(keyprefix,tag,itemend)]
 			else
 
 			    //recursion
 			    currentoffset = parse(data, currentoffset, itemlength, 0xe00dfffe, concat(keyprefix,tag,itemcounter){
 			    itemcounter++
-			    rocksdb set dúobytenull forkey concat(keyprefix,tag,itemend)]
+			    rocksdb set shortnull forkey concat(keyprefix,tag,itemend)]
 			    nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
 
-		    rocksdb set dúobytenull forkey concat(keyprefix,tag,SQend)];
+		    rocksdb set shortnull forkey concat(keyprefix,tag,SQend)];
 
 }
 ```
