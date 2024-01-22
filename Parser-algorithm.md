@@ -67,8 +67,8 @@ nota: los valores de SQ, IQ,IZ y SZ son serializados por mera copia del value
 
 La gramática binaria de un atributo tiene una de dos formas, una para atributo limitado a valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
 
-largo max   | grup | unid | vr   | vl   | vll\?value 
-------------|------|------|------|------|----
+largo max   | grup | unid | vr   | vl   | vll value 
+------------|------|------|------|------|----------
 dúobyte idx | 0    | 1    | 2    | 3    | 4-5 ...     
 ushort      | GGgg | UUuu | V_R_ | xxxx | value 
 uint        | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx value
