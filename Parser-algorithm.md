@@ -1,6 +1,6 @@
 # DCKV-rocksdb: algoritmo de un parseo perezoso (lazy parsing)
 
-DCKV-rocksdb parsea exclusivamente la succesión de atributos, items y datasets desde un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todos los transfer syntax comprimidos) y crea los key-value con key y value de tipo bytechain dentro de una base de datos rocksdb, o similar.
+DCKV-rocksdb parsea exclusivamente la succesión de atributos, items y datasets desde un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todos los transfer syntax comprimidos) y crea los key-value con key y value de tipo bytechain dentro de una base de datos rocksdb, un hashmap rust, o similares.
 
 El tipo bytechain de los valores permite copiarlos directamente de DICM binario a base de datos, sin análisis de dichos valores. Tal análisis (segundo nivel de parseo no contemplado dentro de DCKV-rocksdb parser) queda reservado para la serialización, cuando fuese necesario.
 
@@ -34,21 +34,32 @@ idx ```00   01   02   03   04  ```
 
 **(dúobytechain:offset:length)** : slice de dúobytechain. (multiplicar offset y length por 2 para conocer la cantidad de bytes)
 
-**vr** : value representation DICOM (dúobytechain de dos bytes ascii). Lo leimos dentro de un unsigned short little endian, por lo cual los dos caracteres ascii están en el orden invertido. Pero esta lectura permite usar una construcción switch case muy eficiente en el código.
+**dúobytenull** : dúobytechain conteniendo 0000
 
-**tag** : etiqueta de dos short DICOM. Lo leimos dentro bytestream de largo 4 con swap de bytes gGuU -> GgUu
+**vr** : value representation DICOM (dúobytechain de dos bytes ascii). Lo leimos dentro de un unsigned short little endian, por lo cual los dos caracteres ascii están en el orden invertido. Pero esta lectura permite usar una construcción switch case muy eficiente en el código.
 
 **keyprefix** : attribute prefix bytechain representando (item_attr.)*item
 
+**tag** : etiqueta de dos short DICOM. Lo leimos dentro bytestream de largo 4 con swap de bytes gGuU -> GgUu
+
+Tags estructurales que complementan el key SQ: itemstart, itemstop, SQstop (registramos toda secuencia e item como siendo de tamaños indefinidos.
+
+attributo | key_item_number | key_tag  | key_suffix | value             | comentario
+----------|-----------------|----------|------------|-------------------|-----------
+IQ        | 1 .. FFFEDFFF   | 00000000 | IQ         | FFFEE000 FFFFFFFF | El key_tag es más chico que cualquier tag del item
+IZ        | 1 .. FFFEDFFF   | FFFEE00D | IZ         | FFFEE00D 00000000 | el key_item_number incrementa desde 1
+SZ        |      FFFEE0DD   | 00000000 | SZ         | FFFEE0DD 00000000 | FFFEE0DD más grande que cualquier key_item_number
+
+nota: los valores de IQ,IZ y SZ son serializados por mera copia.
+
 **itemlength** : largo de un item DICOM (cuando esta conocido) o 0xffffffff si está desconocido 
 
-**itemstarttag** : 00 00 00 01 00 00 00 00 I Q (4 hexadecimales nro de item, 4 hexadecimales vll=0, vr ascii IQ )
+**itemstarttag** : 00000001 00000000 I_Q_ (4 hexadecimales nro de item, 4 00000000 , vr ascii IQ )
 
 **itemendtag** : 00 00 00 01 FF FE E0 0D IZ (4 hexadecimales nro de item, 4 hexadecimales bigger than any tag, vr ascii IZ )
 
 **SQendtag** : FF FE E0 DD 00 00 00 00 SZ (4 hexadecimales bigger than any nro de item, 4 hexadecimales vll=0, vr ascii SZ )
 
-**dúobytenull** : dúobytechain conteniendo 0000
 
 **vl** : valuelength (short little endian) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
 
