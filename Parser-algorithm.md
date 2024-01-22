@@ -142,46 +142,46 @@ while (( currentoffset < itemmaxattroffset ) && ( tag <= lastdatasettag ))
             tag = data[currentoffset] + (data[currentoffset+1] << 16)
 	    break;
 
-	case 0x4955://UI eventual padding 0x00 cuidado con end C string ! (opción to optimize rep....)
+	case 0x4955: //UI eventual padding 0x00 cuidado con end C string ! (opción to optimize rep....)
 	    hashmap.set (data:currentoffset + 4:vl) forkey concat(keyprefix,tag,vr)];
 	    currentoffset+=4+vl
 	    tag = data[currentoffset] + (data[currentoffset+1] << 16)
             break;
 
-	case 0x4355://UC
-	case 0x5455://UT contains one or more paragraphs and Control Characters, CR, LF, FF, and ESC.
+	case 0x4355: //UC
+	case 0x5455: //UT contains one or more paragraphs and Control Characters, CR, LF, FF, and ESC.
 	    //may be padded with trailing spaces, which may be ignored, but leading spaces are considered to be significant.
 	    //Data Elements with this VR shall not be multi-valued 
 	    //and therefore character code 5CH (the BACKSLASH "\" in ISO-IR 6) may be used.
-	case 0x5255://UR (URI/URL) always UTF-8
+	case 0x5255: //UR (URI/URL) always UTF-8
 	case 0x5653: //Signed 64-bit Very Long
 	case 0x5655: //Unsigned 64-bit Very Long
-	case 0x424F://OB
+	case 0x424F: //OB
             // An octet-stream where the encoding of the contents is specified by the negotiated Transfer Syntax. 
             // OB is a VR that is insensitive to byte ordering 
             // see Section 7.3
             // The octet-stream shall be padded with a single trailing NULL byte value (00H) when necessary
-	case 0x444F://OD
+	case 0x444F: //OD
             // A stream of 64-bit IEEE 754:1985 floating point words. 
             // OD is a VR that requires byte swapping within each 64-bit word when changing byte ordering 
             // see Section 7.3
-	case 0x464F://OF
+	case 0x464F: //OF
 	    // A stream of 32-bit IEEE 754:1985 floating point words. 
             // OF is a VR that requires byte swapping within each 32-bit word when changing byte ordering
             // see Section 7.3
-	case 0x4C4F://OL
+	case 0x4C4F: //OL
 	    // A stream of 32-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax.
             // OL is a VR that requires byte swapping within each word when changing byte ordering
             // see Section 7.3
-	case 0x564F://OV
+	case 0x564F: //OV
 	    // A stream of 64-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax.   
             // OV is a VR that requires byte swapping within each word when changing byte ordering
             // see Section 7.3
-	case 0x574F://OW
+	case 0x574F: //OW
             // A stream of 16-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax. 
             // OW is a VR that requires byte swapping within each word when changing byte ordering 
             // see Section 7.3
-	case 0x4E55://UN
+	case 0x4E55: //UN
             // undefined
 	    unsigned int vll = data[currentoffset+4] + ( data[currentoffset+5] << 16 )
 	    hashmap.set (data:currentoffset + 6:vll) forkey concat(keyprefix,tag,vr)];
@@ -189,7 +189,7 @@ while (( currentoffset < itemmaxattroffset ) && ( tag <= lastdatasettag ))
             tag = data[currentoffset] + (data[currentoffset+1] << 16)
             break;
             
-	case 0x5153://SQ
+	case 0x5153: //SQ
 	    unsigned int itemcounter=1;
 	    keypSQprefix=concat(keyprefix,tag)
 	    uint32 vll = data[currentoffset+4] + ( data[currentoffset+5] << 16 )
@@ -206,18 +206,19 @@ while (( currentoffset < itemmaxattroffset ) && ( tag <= lastdatasettag ))
                     break;
 		else
 		    //sequence with one or more item(s)
-                    currentoffset = baseoffset
-                    itemmaxattroffset = baseoffset + itemlength - 8
-
-		    while ((nexttag==0xe000fffe) //itemstart (si no, será end tag o atributo siguiente del nivel superior)
-			rocksdb set shortnull forkey concat(keyprefix,tag,itemstart)]
+		    while (tag==0xe000fffe) //itemstart (si no, será end tag o atributo siguiente del nivel superior)
+			rocksdb set FFFEE000FFFFFFFF forkey concat(keySQprefix,itemnumber,00000000IQ)
                 	unsigned int itemlength=data[currentoffset+2]+(data[currentoffset+3]<<16)
 			currentoffset+=4
 			if (itemlength==0)
-			    rocksdb set shortnull forkey concat(keyprefix,tag,itemend)]
-			else
+			    rocksdb set FFFEE00D00000000 forkey concat(keySQprefix,itemnumber,FFFEE00DIZ)]
+		        else
 
-			    //recursion
+
+
+			    //itemend o recursion
+
+
 			    currentoffset = parse(data, currentoffset, itemlength, 0xe00dfffe, concat(keyprefix,tag,itemcounter){
 			    itemcounter++
 			    rocksdb set shortnull forkey concat(keyprefix,tag,itemend)]
