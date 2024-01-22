@@ -52,31 +52,17 @@ SZ        |      FFFEE0DD   | 00000000 | SZ         | FFFEE0DD 00000000 | FFFEE0
 
 nota: los valores de IQ,IZ y SZ son serializados por mera copia.
 
-**itemlength** : largo de un item DICOM (cuando esta conocido) o 0xffffffff si está desconocido 
-
-**itemstarttag** : 00000001 00000000 I_Q_ (4 hexadecimales nro de item, 4 00000000 , vr ascii IQ )
-
-**itemendtag** : 00 00 00 01 FF FE E0 0D IZ (4 hexadecimales nro de item, 4 hexadecimales bigger than any tag, vr ascii IZ )
-
-**SQendtag** : FF FE E0 DD 00 00 00 00 SZ (4 hexadecimales bigger than any nro de item, 4 hexadecimales vll=0, vr ascii SZ )
-
-
 **vl** : valuelength (short little endian) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
 
 **vll** : valuelargelength (int little endian) largo del valor de los otros vr. Se lee como dos dúobytes consecutivos data[offset] + ( data[offset+1] << 16 )
 
-La gramática binaria de un atributo tiene una de dos formas, una para atributo de valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
-- **vl (<65536):** 
+La gramática binaria de un atributo tiene una de dos formas, una para atributo limitado a valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
 
-```0xGGgg 0xUUuu 'vr' 0x00vl```
-
-- **vll (>65535):** 
-
-```0xGGgg 0xUUuu 'vr' 0x0000 0x00000vll```
-
-El principio es igual en ambas gramáticas (dúobytes 0=grupo, 1=unidad, 2=vr). Varían en lo que sigue:
-- **vl:** dúobyte 3:vl 
-- **vll:** dúobyte 3 (que normalmente contiene vl) con valor fijo 0, dúobytes 4 y 5 contienen vll 
+largo max   | grup | unid | vr   | vl   | vll
+dúobyte idx | 0    | 1    | 2    | 3    | 4-5
+------------|------|------|------|------|----
+ushort      | GGgg | UUuu | V_R_ | xxxx | -
+uint        | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx
 
 
 ## Métodos
