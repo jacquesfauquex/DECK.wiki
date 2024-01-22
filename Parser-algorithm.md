@@ -42,12 +42,12 @@ idx ```00   01   02   03   04  ```
 
 Tags estructurales que complementan el key SQ: itemstart, itemstop, SQstop (registramos toda secuencia e item como siendo de tamaños indefinidos.
 
-key_item_number | key_tag  | key_suffix | value                  | comentario
-----------------|----------|------------|------------------------|-----------
-                |          | SQ         | GGggUUuuSQ0000FFFFFFFF | 
-1 .. FFFEDFFF   | 00000000 | IQ         | FFFEE000FFFFFFFF       | El key_tag es más chico que cualquier tag del item
-1 .. FFFEDFFF   | FFFEE00D | IZ         | FFFEE00D00000000       | el key_item_number incrementa desde 1
-     FFFEE0DD   | 00000000 | SZ         | FFFEE0DD00000000       | FFFEE0DD más grande que cualquier key_item_number
+| key_item_number | key_tag  | key_suffix | value                  | comentario
+|-----------------|----------|------------|------------------------|-----------
+|                 |          | SQ         | GGggUUuuSQ0000FFFFFFFF | 
+| 1 .. FFFEDFFF   | 00000000 | IQ         | FFFEE000FFFFFFFF       | El key_tag es más chico que cualquier tag del item
+| 1 .. FFFEDFFF   | FFFEE00D | IZ         | FFFEE00D00000000       | el key_item_number incrementa desde 1
+|      FFFEE0DD   | 00000000 | SZ         | FFFEE0DD00000000       | FFFEE0DD más grande que cualquier key_item_number
 
 nota: los valores de SQ, IQ,IZ y SZ son serializados por mera copia del value
 
