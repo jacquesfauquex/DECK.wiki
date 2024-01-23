@@ -114,7 +114,7 @@ dataset
 |            |            |       |           |
 attr vl      attr vll     SQ      item end    end tag
                           |
-+--------------+------------------+
++--------------+----------+-------+
 |              |                  |
 0 length       SQ end tag         item
                                   |
