@@ -205,10 +205,10 @@ while (( currentoffset < itemmaxattroffset ) && ( tag <= lastdatasettag ))
 	    currentoffset+=6
             tag = data[currentoffset] + (data[currentoffset+1] << 16)
             if (vll==0x0) //empty defined SQ length sequence
-	    	hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,SQend)];
+	    	hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,FFFEE0DD00000000SZ)];
 	    else 
 		if ( tag==0xe0ddfffe )//SQ undefined length without contents
-		    hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,SQend)];
+		    hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,FFFEE0DD00000000SZ)];
 		    currentoffset+=4
                     if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
                     break;
@@ -221,22 +221,16 @@ while (( currentoffset < itemmaxattroffset ) && ( tag <= lastdatasettag ))
 			if (itemlength==0)
 			    rocksdb set FFFEE00D00000000 forkey concat(keySQprefix,itemnumber,FFFEE00DIZ)]
 		        else
-
-
-
-			    //itemend o recursion
-
-
-			    currentoffset = parse(data, currentoffset, itemlength, 0xe00dfffe, concat(keyprefix,tag,itemcounter){
-			    itemcounter++
-			    rocksdb set shortnull forkey concat(keyprefix,tag,itemend)]
-			    nexttag = data[currentoffset] + (data[currentoffset+1] << 16)
-
-		    rocksdb set shortnull forkey concat(keyprefix,tag,SQend)];
-
+		            if ( tag==0xe00dfffe )//SQ undefined length without contents
+//call to recursion
+                            else
+                                 currentOffset+=4
+		            hashmap.set FFFEE00D00000000 forkey concat(keySQprefix,itemnumber,FFFEE00DIZ)];
+	                    itemcount++
+                            if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
+		    hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,FFFEE0DD00000000SZ)];
 }
 ```
-
 ### procesa7FE00008() OF pixels
 
 ### procesa7FE00009() OD pixels
