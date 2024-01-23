@@ -108,6 +108,24 @@ El método DICMstreamProcessor(&stream, rootDir):
 - data tiene imperativamente que ser más largo que 12 bytes para que el parseo pueda empezar la primera iteración.
 
 ```
+dataset
+|
++------------+------------+-------+-----------+
+|            |            |       |           |
+attr vl      attr vll     SQ      item end    end tag
+                          |
++--------------+------------------+
+|              |                  |
+0 length       SQ end tag         item
+                                  |
+                                  +--------------+-----------------+
+                                  |              |                 |
+                                  0 length       item end tag      dataset
+```
+
+
+
+```
 unsigned int newoffset parse(&data, baseoffset, itemlength, lastdatasettag, keyprefix, &hashmap){
 currentoffset = baseoffset
 itemmaxattroffset = baseoffset + itemlength - 8
