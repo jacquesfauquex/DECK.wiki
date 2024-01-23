@@ -40,27 +40,17 @@ idx ```00   01   02   03   04  ```
 
 **tag** : etiqueta de dos short DICOM. Lo leimos dentro bytestream de largo 4 con swap de bytes gGuU -> GgUu
 
-Tags estructurales que complementan el key SQ: itemstart, itemstop, SQstop (registramos toda secuencia e item como siendo de tamaños indefinidos.
+Rgistramos toda secuencia e item como siendo de tamaños indefinidos, delimitados por attributos estructurales que complementan el attributo SQ. Tenemos principio y fin de secuencia y de item, respectivamente SQ, SZ, IQ, IZ. AL keySQtag se le sufija con
 
 | key_item_number | key_tag  | key_suffix | value                  | comentario
 |-----------------|----------|------------|------------------------|-----------
 |                 |          | SQ         | GGggUUuuSQ0000FFFFFFFF | 
-| 1 .. FFFEDFFF   | 00000000 | IQ         | FFFEE000FFFFFFFF       | El key_tag es más chico que cualquier tag del item
-| 1 .. FFFEDFFF   | FFFEE00D | IZ         | FFFEE00D00000000       | el key_item_number incrementa desde 1
+| 1 .. FFFEDFFF   | 00000000 | IQ         | FFFEE000FFFFFFFF       | El key_tag 00000000 es siempre el primero del item
+| 1 .. FFFEDFFF   | FFFEE00D | IZ         | FFFEE00D00000000       | el key_item_number incrementa desde 1 y nunca llega a FFFEE00D
 |      FFFEE0DD   | 00000000 | SZ         | FFFEE0DD00000000       | FFFEE0DD más grande que cualquier key_item_number
 
-nota: los valores de SQ, IQ,IZ y SZ son serializados por mera copia del value
-
-**shortnull** : dúobytechain conteniendo 0000
-
-**undefsize** : FFFFFFFF
-
-**IQvalue** : FFFEE000FFFFFFFF
-
-**IZvalue** : FFFEE00D00000000
-
-**SZvalue** : FFFEE0DD00000000
-
+nota: los valores de SQ, IQ, IZ y SZ contienen bytechain permitiendo serialización por copia.
+ 
 **vl** : valuelength (short little endian) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
 
 **vll** : valuelargelength (int little endian) largo del valor de los otros vr. Se lee como dos dúobytes consecutivos data[offset] + ( data[offset+1] << 16 )
