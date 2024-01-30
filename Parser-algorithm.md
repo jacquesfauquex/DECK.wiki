@@ -1,6 +1,6 @@
 # DCKV-rocksdb: algoritmo de un parseo perezoso (lazy parsing)
 
-DCKV-rocksdb parsea exclusivamente la succesión de atributos, items y datasets desde un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todos los transfer syntax comprimidos) y crea los key-value con key y value de tipo bytechain dentro de una base de datos rocksdb, un hashmap rust, o similares.
+DCKV-rocksdb parsea exclusivamente la succesión de atributos, items y datasets desde un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todos los transfer syntax comprimidos) y crea los key-value con key y value de tipo bytechain dentro de un hashmap rust, una base de datos rocksdb o similares.
 
 El tipo bytechain de los valores permite copiarlos directamente de DICM binario a base de datos, sin análisis de dichos valores. Tal análisis (segundo nivel de parseo no contemplado dentro de DCKV-rocksdb parser) queda reservado para la serialización, cuando fuese necesario.
 
@@ -16,29 +16,35 @@ Queremos obtener una representación json del dataset. Parseamos, y luego iteram
 
 ## lexico
 
-**buffer** : espacio mutable FIFO de recepción de bytes. Recibe sucesivamente nuevos bytes hasta una entrega final desde un proceso. Entrega una cantidad de los bytes recibidos los más viejos a otro proceso. Una vez entregados, los bytes ya no son disponibles par el consumidor.
+**buffer** : espacio mutable FIFO de recepción de bytes. Recibe sucesivamente nuevos bytes hasta una entrega final. Entrega una cantidad de los bytes recibidos los más viejos. Una vez entregados, los bytes ya no son disponibles par el consumidor.
 
-**bytechain** : cadena immutable de bytes a los cuales se accede mediante índice dónde el numero corresponde a un byte. Representamos por separado cada byte del bytechain o mediante dos caracteres hexadecimales, o mediante un caracter ASCII seguido de un guión bajo. Ejemplo:
-
-val ```10 00 10 00 P_ N_ 02 00 Y_ O_```
+**bytechain** : cadena immutable de bytes a los cuales se accede mediante índice dónde el numero corresponde a un byte. A continuación, a modo de ejemplo, representamos por separado cada byte del bytechain o mediante dos caracteres hexadecimales, o mediante un caracter ASCII seguido de un guión bajo :
 
 idx ```00 01 02 03 04 05 06 07 08 09```
 
-**dúobytechain** : cadena de bytes a los cuales se acceden de por pares mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio en memoria visto como bytechain. Ejemplo:
+val ```10 00 10 00 P_ N_ 02 00 Y_ O_```
 
-val ```1000 1000 P_N_ 0200 Y_O_```
+**dúobytechain** : cadena de bytes a los cuales se acceden por pares mediante índice dónde el numero corresponde a dos bytes consecutivos. El índice del ultimo element de un dúobytechain es la mitad del mismo espacio en memoria visto como bytechain. Ejemplo del bytechain visto como dúobytechain :
 
 idx ```00   01   02   03   04  ```
+
+val ```1000 1000 P_N_ 0200 Y_O_```
 
 **(bytechain:offset:length)** : slice de bytechain
 
 **(dúobytechain:offset:length)** : slice de dúobytechain. (multiplicar offset y length por 2 para conocer la cantidad de bytes)
 
-**vr** : value representation DICOM (dúobytechain de dos bytes ascii). Lo leimos dentro de un unsigned short little endian, por lo cual los dos caracteres ascii están en el orden invertido. Pero esta lectura permite usar una construcción switch case muy eficiente en el código.
-
-**keyprefix** : attribute prefix bytechain representando (item_attr.)*item
-
 **tag** : etiqueta de dos short DICOM. Lo leimos dentro bytestream de largo 4 con swap de bytes gGuU -> GgUu
+
+**vr** : value representation DICOM (dúobytechain de dos bytes ascii). Lo leimos dentro de un dúobyte. vr está representado en nuestro parseo por a keysuffix
+
+**keyprefix** : parte del key que precede al tag del atributo. Tiene el formato 
+
+```(item_attr.)*item``` 
+
+O sea: cero o más repeticiones de la dupla número de item + tag del atributo, una para cada nivel de encapsulación, seguido del número del item actual.
+
+En resumen, un key esta formado de la concatenación de keyprefix + tag + vr
 
 Rgistramos toda secuencia e item como siendo de tamaños indefinidos, delimitados por attributos estructurales que complementan el attributo SQ. Tenemos principio y fin de secuencia y de item, respectivamente SQ, SZ, IQ, IZ. AL keySQtag se le sufija con
 
