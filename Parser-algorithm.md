@@ -40,7 +40,7 @@ val ```1000 1000 P_N_ 0200 Y_O_```
 
 **keyprefix** : parte del key que precede al tag del atributo. Tiene el formato 
 
-```(item_attr.)*item``` 
+```( item attr )* item``` 
 
 O sea: cero o más repeticiones de la dupla número de item + tag del atributo, una para cada nivel de encapsulación, seguido del número del item actual.
 
@@ -69,6 +69,26 @@ dúobyte idx  | | 0    | 1    | 2    | 3    | 4 ...
 largo ushort | | GGgg | UUuu | V_R_ | xxxx | (value) 
 largo uint   | | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx (value)
 
+## arquitectura
+
+DCKV usa streams para pasar los objetos de un componente a otro.
+Especificamos 4 tipos de componentes:
+- input stream demultiplexer
+- hashmap parser worker
+- series queuing router
+- series rocksdb writer
+
+### input stream demultiplexer
+
+Se trata de la entrada dentro del workflow. Definimos 4 componentes alternativos según el modo de entrada:
+- servicio DICOMweb store (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario (uno por chunk)
+- servicio propietario zipstore chunked que contiene un zip multipart (chunked o no) serializando una o más instancias DICM binario (uno por chunk)
+- folders and DICMfiles reader
+- DIMSE storescp
+
+En todos casos, se crea un stream para cada objeto DICM recortado del preámbulo
+
+### hashmap parser worker
 
 ## Métodos
 
