@@ -51,8 +51,8 @@ Rgistramos toda secuencia e item como siendo de tamaños indefinidos, delimitado
 | key_item_idx | key_tag  | key_vr | value                | comentario
 |--------------|----------|--------|----------------------|-----------
 |              |          | SQ     | GGggUUuuSQ00FFFFFFFF | 
-| 00000001 ++  | 00000000 | IQ     | FFFEE000FFFFFFFF     | El key_tag 00000000 es siempre el primero del item
-| 00000001 ++  | FFFEE00D | IZ     | FFFEE00D00000000     | el key_item_number incrementa desde 1 y nunca llega a FFFEE00D
+| 00000001++   | 00000000 | IQ     | FFFEE000FFFFFFFF     | El key_tag 00000000 es siempre el primero del item
+| 00000001++   | FFFEE00D | IZ     | FFFEE00D00000000     | el key_item_number incrementa desde 1 y nunca llega a FFFEE00D
 | FFFEE0DD     | 00000000 | SZ     | FFFEE0DD00000000     | FFFEE0DD más grande que cualquier key_item_number
 
 nota: los valores de SQ, IQ, IZ y SZ contienen bytechains permitiendo serialización por copia.
@@ -66,7 +66,6 @@ La gramática binaria de un atributo tiene una de dos formas, una para atributo 
              | grup | unid | vr   | vl   | vll val 
 -------------|------|------|------|------|--------
 dúobyte idx  | 0    | 1    | 2    | 3    | 4-5 ...     
-             |      |      |      |      | 
 largo ushort | GGgg | UUuu | V_R_ | xxxx | value 
 largo uint   | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx value
 
