@@ -32,11 +32,11 @@ val ```1000 1000 P_N_ 0200 Y_O_```
 
 **(bytechain:offset:length)** : slice de bytechain
 
-**(dúobytechain:offset:length)** : slice de dúobytechain. (multiplicar offset y length por 2 para conocer la cantidad de bytes)
+**(dúobytechain:offset:length)** : slice de dúobytechain. Multiplicar offset y length por 2 para conocer la cantidad de bytes.
 
-**tag** : etiqueta de dos short DICOM. Lo leimos dentro bytestream de largo 4 con swap de bytes gGuU -> GgUu
+**tag** : etiqueta de dos short DICOM. Lo leimos con swap de bytes gGuU -> GgUu
 
-**vr** : value representation DICOM (dúobytechain de dos bytes ascii). Lo leimos dentro de un dúobyte. vr está representado en nuestro parseo por a keysuffix
+**vr** : value representation DICOM (dúobytechain ascii). vr está representado en nuestro parseo por a keysuffix ascii
 
 **keyprefix** : parte del key que precede al tag del atributo. Tiene el formato 
 
@@ -44,30 +44,31 @@ val ```1000 1000 P_N_ 0200 Y_O_```
 
 O sea: cero o más repeticiones de la dupla número de item + tag del atributo, una para cada nivel de encapsulación, seguido del número del item actual.
 
-En resumen, un key esta formado de la concatenación de keyprefix + tag + vr
+En resumen, un key esta formado de la concatenación keyprefix + tag + vr
 
-Rgistramos toda secuencia e item como siendo de tamaños indefinidos, delimitados por attributos estructurales que complementan el attributo SQ. Tenemos principio y fin de secuencia y de item, respectivamente SQ, SZ, IQ, IZ. AL keySQtag se le sufija con
+Rgistramos toda secuencia e item como siendo de tamaños indefinidos, delimitados por attributos estructurales que complementan el attributo SQ. Tenemos principio y fin de secuencia y de item, respectivamente SQ, SZ, IQ, IZ.
 
-| key_item_number | key_tag  | key_suffix | value                  | comentario
-|-----------------|----------|------------|------------------------|-----------
-|                 |          | SQ         | GGggUUuuSQ0000FFFFFFFF | 
-| 1 .. FFFEDFFF   | 00000000 | IQ         | FFFEE000FFFFFFFF       | El key_tag 00000000 es siempre el primero del item
-| 1 .. FFFEDFFF   | FFFEE00D | IZ         | FFFEE00D00000000       | el key_item_number incrementa desde 1 y nunca llega a FFFEE00D
-|      FFFEE0DD   | 00000000 | SZ         | FFFEE0DD00000000       | FFFEE0DD más grande que cualquier key_item_number
+| key_item_idx | key_tag  | key_vr | value                | comentario
+|--------------|----------|--------|----------------------|-----------
+|              |          | SQ     | GGggUUuuSQ00FFFFFFFF | 
+| 00000001 ++  | 00000000 | IQ     | FFFEE000FFFFFFFF     | El key_tag 00000000 es siempre el primero del item
+| 00000001 ++  | FFFEE00D | IZ     | FFFEE00D00000000     | el key_item_number incrementa desde 1 y nunca llega a FFFEE00D
+| FFFEE0DD     | 00000000 | SZ     | FFFEE0DD00000000     | FFFEE0DD más grande que cualquier key_item_number
 
-nota: los valores de SQ, IQ, IZ y SZ contienen bytechain permitiendo serialización por copia.
+nota: los valores de SQ, IQ, IZ y SZ contienen bytechains permitiendo serialización por copia.
+
+La gramática binaria de un atributo tiene una de dos formas, una para atributo limitado a valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
  
 **vl** : valuelength (short little endian) largo del valor para los atritubos de vr en los cuales el largo no puede superar 65535 bytes (AE,AS,AT,CS,DA,DS,DT,FL,FD,IS,LO,LT,PN,SH,SL,SS,ST,TM,UI,UL,US)
 
-**vll** : valuelargelength (int little endian) largo del valor de los otros vr. Se lee como dos dúobytes consecutivos data[offset] + ( data[offset+1] << 16 )
+**vll** : valuelargelength (int little endian) largo del valor de los otros vr
 
-La gramática binaria de un atributo tiene una de dos formas, una para atributo limitado a valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
-
-largo max   | grup | unid | vr   | vl   | vll val 
-------------|------|------|------|------|--------
-dúobyte idx | 0    | 1    | 2    | 3    | 4-5 ...     
-ushort      | GGgg | UUuu | V_R_ | xxxx | value 
-uint        | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx value
+             | grup | unid | vr   | vl   | vll val 
+-------------|------|------|------|------|--------
+dúobyte idx  | 0    | 1    | 2    | 3    | 4-5 ...     
+             |      |      |      |      | 
+largo ushort | GGgg | UUuu | V_R_ | xxxx | value 
+largo uint   | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx value
 
 
 ## Métodos
