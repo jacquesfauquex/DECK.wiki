@@ -69,7 +69,7 @@ dúobyte idx  | | 0    | 1    | 2    | 3    | 4 ...
 largo ushort | | GGgg | UUuu | V_R_ | xxxx | (value) 
 largo uint   | | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx (value)
 
-## arquitectura
+## Arquitectura
 
 DCKV usa streams para pasar los objetos de un componente a otro.
 Especificamos 4 tipos de componentes:
@@ -80,8 +80,10 @@ Especificamos 4 tipos de componentes:
 
 ### input stream demultiplexer
 
-Se trata de la entrada dentro del workflow. Definimos 4 componentes alternativos según el modo de entrada:
-- servicio DICOMweb store (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario (uno por chunk)
+Se trata de la entrada dentro del workflow. Definimos varios componentes alternativos según el modo de entrada:
+- servicio DICOMweb store HTTP/1.1 (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario (uno por chunk)
+- servicio DICOMweb store HTTP/2 (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario
+- servicio DICOMweb store HTTP/3 (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario
 - servicio propietario zipstore chunked que contiene un zip multipart (chunked o no) serializando una o más instancias DICM binario (uno por chunk)
 - folders and DICMfiles reader
 - DIMSE storescp
@@ -89,6 +91,10 @@ Se trata de la entrada dentro del workflow. Definimos 4 componentes alternativos
 En todos casos, se crea un stream para cada objeto DICM recortado del preámbulo
 
 ### hashmap parser worker
+
+Se reparte la tarea de parseo entre los varios workers predefinidos. En INPUT se recibe un stream. En OUTPUT, se entrega el hashmap y la parte del stream que corresponde a pixeles, signature y trailing atributes.
+
+
 
 ## Métodos
 
