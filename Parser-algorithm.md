@@ -63,11 +63,11 @@ La gramática binaria de un atributo tiene una de dos formas, una para atributo 
 
 **vll** : valuelargelength (int little endian) largo del valor de los otros vr
 
-             | grup | unid | vr   | vl   | vll val 
--------------|------|------|------|------|--------
-dúobyte idx  | 0    | 1    | 2    | 3    | 4-5 ...     
-largo ushort | GGgg | UUuu | V_R_ | xxxx | value 
-largo uint   | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx value
+idx vl vll   || grup | unid | vr   | vl   | vll val 
+-------------||------|------|------|------|--------
+dúobyte idx  || 0    | 1    | 2    | 3    | 4-5 ...     
+largo ushort || GGgg | UUuu | V_R_ | xxxx | value 
+largo uint   || GGgg | UUuu | V_R_ | 0000 | xxxxxxxx value
 
 
 ## Métodos
