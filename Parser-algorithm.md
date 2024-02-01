@@ -74,9 +74,9 @@ largo uint   | | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx (value)
 DCKV usa streams para pasar los objetos de un componente a otro.
 Especificamos 4 tipos de componentes:
 - input stream demultiplexer
-- hashmap parser worker
+-- hashmap parser worker
 - series queuing router
-- series rocksdb writer
+-- series rocksdb writer
 
 ### input stream demultiplexer
 
@@ -86,11 +86,12 @@ Se trata de la entrada dentro del workflow. Definimos varios componentes alterna
 - servicio DICOMweb store HTTP/3 (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario
 - servicio propietario zipstore chunked que contiene un zip multipart (chunked o no) serializando una o más instancias DICM binario (uno por chunk)
 - folders and DICMfiles reader
+- folders and DICMfiles reader por referencia
 - DIMSE storescp
 
-En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama el parseador y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando que se pudo parsear, o no. El llamado a parseador se puede paralelizar.
+En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama por closure al parseador y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando que se pudo parsear, o no. El llamado a parseador, siendo closure, se puede paralelizar.
 
-### hashmap parser worker
+#### hashmap parser worker
 
 Se reparte la tarea de parseo entre los varios workers predefinidos. 
 
@@ -98,50 +99,13 @@ INPUT :
 - dúobytechain DICM recortado del preámbulo
 - referencia a un hashmap vacio
 - referencia a un registro de error 
-- referencia a variable (para recibir el offset de la parte del stream no parseado)
+- referencia a variable (para recibir el offset de la parte del stream no parseada)
+- referencia a url del archivo (en caso de file DICOM por referencia)
 
 El proceso realiza el parseo, evalua si la parte de pixeles es de tamaño correspondiente a la metadata
 
-En OUTPUT, se entrega : 
-- un int de status (OK, err, ...).
+```unsigned int newoffset parse(&data, offset, dúobytechainlength, lastdatasettag, keyprefix, &hashmap)```
 
-Los ootros resultados están dentro de variables propiedades de la clase que llamó al parser
-
-### series queuing router
-
-
-### series rocksdb writer
-
-
-
-## Métodos
-
-
-### DICMstreamProcessor(&stream, rootDir)
-
-
-El método DICMstreamProcessor(&stream, rootDir): 
-- lee 144 bytes de un stream DICOM binario (DICM)
-- ajusta el baseoffset de 0 a 144 si se confirma que (stream:128:4) == 0x4D434944, es decir en caso de lectura de un archivo parte 10 del estándar DICOM
-- llama parse(&data,baseoffset,itemlength=datalength-baseoffset,lastdatasettag=7FE00003,keyprefix='',&hashmap), que devuelve un newoffset para escrutinar data y guarda el resultado del parseo dentro del hashmap rust referenciado en parámetro &hashmap. Permite obtener:
--- la información para crear el keyprefix definitivo de nivel raíz (instanceNumber, aquisition Time ...)
--- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre de archivo de dump de rocksdb dentro de rootDir.
--- eventualmente, información para recuperar los fragmentos de pixel data (extended offset table de fragment-frame)
-- busca si existe un dump de la serie dentro de rootDir y lo abre, sino crea un nuevo rocksdb
-- itera el hashmap rust y crea los records correspondientes en la rocksdb, clasificandolos por categoria, y luego de prefijar los keys con el numero computado desde los atributos que fueron parseados.
-- lee uno de los tags de pixel y si existe mediante método específico:
--- procesa7FE00008() e intenta leer tagsiguiente (OF pixels)
--- procesa7FE00009() e intenta leer tagsiguiente (OD pixels)
--- procesa7FE00010(extendedOffsetTable, ExtendedOffsetTableLength,EncapsulatedPixelDataValueTotalLength)
-- si FFFAFFFA existe, procesaFFFAFFFA() (DigitalSignature)
-- si FFFCFFFC existe, procesaFFFCFFFC() (DatasetTrailingPadding)
-
-
-
-
-### unsigned int newoffset parse(&data, offset, itemlength, lastdatasettag, keyprefix, &hashmap)
-
-- DICOM binario (DICM) fue diseñado para microprocesador con registros de 16 bit (2 bytes). Parseamos entonces el bytechain como un dúobytechain, de por 2 bytes a la vez. 
 - el metodo lee los atributos sucesivamente hasta encontrar un tag > lastdatasettag o hasta superar itemlength - 8. Menos 8 porque otro atributo más requiere por lo menos 8 bytes (tag + vr + length). Es necesaria esta sustracción para que le lectura del tag siguiente, necesaria para el while, no se haga por fuera del espacio de data cuando se llega al fin del parseo.
 - el metodo contiene un llamado a si mismo (caso attributo vr SQ) de naturaleza recursiva para explorar los datasets encapsulados.
 - itemlength, lastdatasettag con valor 0xFFFFFFFF tiene por consecuencia natural que sean ignorados. Cuando ambos tienen valor inferior a max unsigned int, la validación de cualquiera de las dos condiciones finaliza el parseo del dataset.
@@ -281,6 +245,66 @@ while (( currentoffset < itemmaxattroffset ) && ( tag <= lastdatasettag ))
 		    hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,FFFEE0DD00000000SZ)];
 }
 ```
+
+
+En OUTPUT, se entrega : 
+- un int de offset. si offset es igual a length se parseó correctamente
+
+Los otros resultados están dentro de variables propiedades de la clase que llamó al parser
+
+
+### series queuing router
+
+INPUT:
+- dúobytechain DICM recortado del preámbulo
+- referencia al hashmap del dúobytechain ya parseado
+- referencia a un registro de error 
+- referencia a variable con el offset de la parte del stream no parseada
+- referencia a url del archivo (en caso de file DICOM por referencia)
+
+En base a rootdir,studyIUID, seriesIUID:
+- verifica si rocksdb está abierto
+- si no, crea y abre rocksdb
+- llama por closure a series rocksdb writer
+
+
+#### series rocksdb writer
+
+- analiza los ultimos atributos y los escribe a rocksdb
+- si no hay falla, iteración de los key value del hashmap, ajuste de los keys y put del resultado al rocksdb
+
+
+## Métodos
+
+
+### DICMstreamProcessor(&stream, rootDir)
+
+
+El método DICMstreamProcessor(&stream, rootDir): 
+- lee 144 bytes de un stream DICOM binario (DICM)
+- ajusta el baseoffset de 0 a 144 si se confirma que (stream:128:4) == 0x4D434944, es decir en caso de lectura de un archivo parte 10 del estándar DICOM
+
+- llama parse(&data,baseoffset,dúobytechainlength=(datalength-baseoffset)/2,lastdatasettag=7FE00003,keyprefix='',&hashmap), que devuelve un newoffset para escrutinar data y guarda el resultado del parseo dentro del hashmap rust referenciado en parámetro &hashmap. Permite obtener:
+-- la información para crear el keyprefix definitivo de nivel raíz (instanceNumber, aquisition Time ...)
+-- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre de archivo de dump de rocksdb dentro de rootDir.
+-- eventualmente, información para recuperar los fragmentos de pixel data (extended offset table de fragment-frame)
+
+
+- busca si existe un dump de la serie dentro de rootDir y lo abre, sino crea un nuevo rocksdb
+- itera el hashmap rust y crea los records correspondientes en la rocksdb, clasificandolos por categoria, y luego de prefijar los keys con el numero computado desde los atributos que fueron parseados.
+- lee uno de los tags de pixel y si existe mediante método específico:
+-- procesa7FE00008() e intenta leer tagsiguiente (OF pixels)
+-- procesa7FE00009() e intenta leer tagsiguiente (OD pixels)
+-- procesa7FE00010(extendedOffsetTable, ExtendedOffsetTableLength,EncapsulatedPixelDataValueTotalLength)
+- si FFFAFFFA existe, procesaFFFAFFFA() (DigitalSignature)
+- si FFFCFFFC existe, procesaFFFCFFFC() (DatasetTrailingPadding)
+
+
+
+
+### unsigned int newoffset parse(&data, offset, dúobytechainlength, lastdatasettag, keyprefix, &hashmap)
+
+- DICOM binario (DICM) fue diseñado para microprocesador con registros de 16 bit (2 bytes). Parseamos entonces el bytechain como un dúobytechain, de por 2 bytes a la vez. 
 ### procesa7FE00008() OF pixels
 
 ### procesa7FE00009() OD pixels
