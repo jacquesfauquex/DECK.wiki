@@ -76,17 +76,22 @@ largo ushort | | GGgg | UUuu | V_R_ | xxxx | (value)
 largo uint   | | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx (value)
 
 
-## Arquitectura general
+# Arquitectura general
 
-DCKV usa streams para pasar los objetos de un componente a otro.
-Especificamos 4 tipos de componentes:
-- input stream demultiplexer
--- hashmap parser worker
+Mediante INPUT stream, DCKV recibe los objetos DICM en memoria y libera la misma apenas el resultado del parseo este escrito a rocksdb.
+
+La aplicación está diseñada para recibir más de un objeto en cada request. Este diseño requiere una gestión fina de los procesos para preservar dos aspectos:
+- un tiempo de respueta al request acotado a lo mínimo y que confirme si los objetos pudieron recibirse correctamente o no.
+- un uso optimizado de la memoria y de los núcleos a disposición.
+
+En función del tipo de input subdividimos la aplicación en 4 categorias de componentes:
+- stream demultiplexer
+- hashmap parser
 - series queuing router
--- series rocksdb writer
+- series rocksdb writer
 
 
-### input stream demultiplexer
+## stream demultiplexer
 
 Se trata de la entrada dentro del workflow. Definimos varios componentes alternativos según el modo de entrada:
 - servicio DICOMweb store HTTP/1.1 (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario (uno por chunk)
@@ -97,12 +102,10 @@ Se trata de la entrada dentro del workflow. Definimos varios componentes alterna
 - folders and DICMfiles reader por referencia
 - DIMSE storescp
 
-En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama por closure al parseador y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando que se pudo parsear, o no. El llamado a parseador, siendo closure, se puede paralelizar.
+En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama por closure al hashmap parser y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. El llamado a parseador, siendo una closure, permite paralelización.
 
 
-#### hashmap parser worker
-
-Se reparte la tarea de parseo entre los varios workers predefinidos. 
+## hashmap parser
 
 INPUT : 
 - dúobytechain DICM recortado del preámbulo
@@ -111,226 +114,47 @@ INPUT :
 - referencia a variable (para recibir el offset de la parte del stream no parseada)
 - referencia a url del archivo (en caso de file DICOM por referencia)
 
-El proceso realiza el parseo, evalua si la parte de pixeles es de tamaño correspondiente a la metadata
+PROCESO :
+- parseo, 
+- evaluación de si la parte de pixeles es de tamaño correspondiente a la información disponible en la metadata
 
-```unsigned int newoffset parse(&data, offset, dúobytechainlength, lastdatasettag, keyprefix, &hashmap)```
-
-- el metodo lee los atributos sucesivamente hasta encontrar un tag > lastdatasettag o hasta superar itemlength - 8. Menos 8 porque otro atributo más requiere por lo menos 8 bytes (tag + vr + length). Es necesaria esta sustracción para que le lectura del tag siguiente, necesaria para el while, no se haga por fuera del espacio de data cuando se llega al fin del parseo.
-- el metodo contiene un llamado a si mismo (caso attributo vr SQ) de naturaleza recursiva para explorar los datasets encapsulados.
-- itemlength, lastdatasettag con valor 0xFFFFFFFF tiene por consecuencia natural que sean ignorados. Cuando ambos tienen valor inferior a max unsigned int, la validación de cualquiera de las dos condiciones finaliza el parseo del dataset.
-- data tiene imperativamente que ser más largo que 12 bytes para que el parseo pueda empezar la primera iteración.
-
-```
-dataset
-|
-+------------+------------+-------+-----------+
-|            |            |       |           |
-attr vl      attr vll     SQ      item end    end tag
-                          |
-+--------------+----------+-------+
-|              |                  |
-0 length       SQ end tag         item
-                                  |
-                                  +--------------+-----------------+
-                                  |              |                 |
-                                  0 length       item end tag      dataset
-```
+OUTPUT : 
+- un unsigned int precisando el offset del primer byte siguiendo la parte ya parseada. si offset es inferior o igual a length, se parseó correctamente.
 
 
+## series queuing router
 
-```
-unsigned int newoffset parse(&data, baseoffset, itemlength, lastdatasettag, keyprefix, &hashmap){
-currentoffset = baseoffset
-itemmaxattroffset = baseoffset + itemlength - 8
-tag = data[currentoffset] + (data[currentoffset+1] << 16)
-while (( currentoffset < itemmaxattroffset ) && ( tag <= lastdatasettag ))
-    vr = data[currentoffset + 2]
-    vl = data[currentoffset + 3]
+INPUT :
 
-    switch (vr)
-	case 0x5341: //AS 4 chars (one value only)
-	case 0x4144: //DA 8 chars (one value only)
-    	case 0x4541: //AE variable length (eventually ended with 0x20)
-	case 0x5444: //DT variable length (eventually ended with 0x20)
-	case 0x4d54: //TM variable length (eventually ended with 0x20)
-	case 0x5343: //CS variable length (eventually ended with 0x20)
-	case 0x4853: //SH variable length (eventually ended with 0x20) charset - CR (0D) LF (0A) TAB (09) FF (0B)
-	case 0x4f4c: //LO variable length (eventually ended with 0x20) charset + CR (0D) LF (0A) TAB (09) FF (0B)
-	case 0x544c: //LT variable length (eventually ended with 0x20) charset + CR (0D) LF (0A) TAB (09) FF (0B)
-	case 0x5453: //ST variable length (eventually ended with 0x20) charset + CR (0D) LF (0A) TAB (09) FF (0B)
-	case 0x4e50: //PN variable length (eventually ended with 0x20) charset
-	case 0x5349: //IS variable length (eventually ended with 0x20)
-	case 0x5344: //DS variable length (eventually ended with 0x20)
-	case 0x4C53: //SL Signed Long
-	case 0x4C55: //UL Unsigned Long
-	case 0x5353: //SS Signed Short
-	case 0x5355: //US Unsigned Short
-	case 0x4C46: //FL Float
-	case 0x4446: //DL Double
-	case 0x5441: //AT hexBinary 4 bytes
-	    hashmap.set (data:currentoffset + 4:vl) forkey concat(keyprefix,tag,vr)];
-	    currentoffset+=4+vl
-            tag = data[currentoffset] + (data[currentoffset+1] << 16)
-	    break;
-
-	case 0x4955: //UI eventual padding 0x00 cuidado con end C string ! (opción to optimize rep....)
-	    hashmap.set (data:currentoffset + 4:vl) forkey concat(keyprefix,tag,vr)];
-	    currentoffset+=4+vl
-	    tag = data[currentoffset] + (data[currentoffset+1] << 16)
-            break;
-
-	case 0x4355: //UC
-	case 0x5455: //UT contains one or more paragraphs and Control Characters, CR, LF, FF, and ESC.
-	    //may be padded with trailing spaces, which may be ignored, but leading spaces are considered to be significant.
-	    //Data Elements with this VR shall not be multi-valued 
-	    //and therefore character code 5CH (the BACKSLASH "\" in ISO-IR 6) may be used.
-	case 0x5255: //UR (URI/URL) always UTF-8
-	case 0x5653: //Signed 64-bit Very Long
-	case 0x5655: //Unsigned 64-bit Very Long
-	case 0x424F: //OB
-            // An octet-stream where the encoding of the contents is specified by the negotiated Transfer Syntax. 
-            // OB is a VR that is insensitive to byte ordering 
-            // see Section 7.3
-            // The octet-stream shall be padded with a single trailing NULL byte value (00H) when necessary
-	case 0x444F: //OD
-            // A stream of 64-bit IEEE 754:1985 floating point words. 
-            // OD is a VR that requires byte swapping within each 64-bit word when changing byte ordering 
-            // see Section 7.3
-	case 0x464F: //OF
-	    // A stream of 32-bit IEEE 754:1985 floating point words. 
-            // OF is a VR that requires byte swapping within each 32-bit word when changing byte ordering
-            // see Section 7.3
-	case 0x4C4F: //OL
-	    // A stream of 32-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax.
-            // OL is a VR that requires byte swapping within each word when changing byte ordering
-            // see Section 7.3
-	case 0x564F: //OV
-	    // A stream of 64-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax.   
-            // OV is a VR that requires byte swapping within each word when changing byte ordering
-            // see Section 7.3
-	case 0x574F: //OW
-            // A stream of 16-bit words where the encoding of the contents is specified by the negotiated Transfer Syntax. 
-            // OW is a VR that requires byte swapping within each word when changing byte ordering 
-            // see Section 7.3
-	case 0x4E55: //UN
-            // undefined
-	    unsigned int vll = data[currentoffset+4] + ( data[currentoffset+5] << 16 )
-	    hashmap.set (data:currentoffset + 6:vll) forkey concat(keyprefix,tag,vr)];
-            currentoffset+=6+(vll/2);
-            tag = data[currentoffset] + (data[currentoffset+1] << 16)
-            break;
-            
-	case 0x5153: //SQ
-	    unsigned int itemcounter=1;
-	    keypSQprefix=concat(keyprefix,tag)
-	    uint32 vll = data[currentoffset+4] + ( data[currentoffset+5] << 16 )
-	    hashmap.set concat(tag,'SQ',00FFFFFFFF) forkey concat(keyprefix,tag,vr)];
-	    currentoffset+=6
-            tag = data[currentoffset] + (data[currentoffset+1] << 16)
-            if (vll==0x0) //empty defined SQ length sequence
-	    	hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,FFFEE0DD00000000SZ)];
-	    else 
-		if ( tag==0xe0ddfffe )//SQ undefined length without contents
-		    hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,FFFEE0DD00000000SZ)];
-		    currentoffset+=4
-                    if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
-                    break;
-		else
-		    //sequence with one or more item(s)
-		    while (tag==0xe000fffe) //itemstart (si no, será end tag o atributo siguiente del nivel superior)
-			rocksdb set FFFEE000FFFFFFFF forkey concat(keySQprefix,itemnumber,00000000IQ)
-                	unsigned int itemlength=data[currentoffset+2]+(data[currentoffset+3]<<16)
-			currentoffset+=4
-			if (itemlength==0)
-			    rocksdb set FFFEE00D00000000 forkey concat(keySQprefix,itemnumber,FFFEE00DIZ)]
-		        else
-		            if ( tag==0xe00dfffe )//SQ undefined length without contents
-//call to recursion
-                            else
-                                 currentOffset+=4
-		            hashmap.set FFFEE00D00000000 forkey concat(keySQprefix,itemnumber,FFFEE00DIZ)];
-	                    itemcount++
-                            if (currentoffset < itemmaxattroffset) tag = data[currentoffset] + (data[currentoffset+1] << 16)
-		    hashmap.set FFFEE0DD00000000 forkey concat(keySQprefix,FFFEE0DD00000000SZ)];
-}
-```
-
-
-En OUTPUT, se entrega : 
-- un int de offset. si offset es igual a length se parseó correctamente
-
-Los otros resultados están dentro de variables propiedades de la clase que llamó al parser
-
-
-### series queuing router
-
-INPUT:
 - dúobytechain DICM recortado del preámbulo
 - referencia al hashmap del dúobytechain ya parseado
 - referencia a un registro de error 
 - referencia a variable con el offset de la parte del stream no parseada
 - referencia a url del archivo (en caso de file DICOM por referencia)
 
-En base a rootdir,studyIUID, seriesIUID:
+PROCESO :
+
+En base a rootdir,studyIUID, seriesIUID
 - verifica si rocksdb está abierto
 - si no, crea y abre rocksdb
 - llama por closure a series rocksdb writer
 
 
-#### series rocksdb writer
+### series rocksdb writer
+
+INPUT :
+
+- dúobytechain DICM recortado del preámbulo
+- referencia al hashmap del dúobytechain ya parseado
+- referencia a un registro de error 
+- referencia a variable con el offset de la parte del stream no parseada
+- referencia a url del archivo (en caso de file DICOM por referencia)
+
+PROCESO :
 
 - analiza los ultimos atributos y los escribe a rocksdb
-- si no hay falla, iteración de los key value del hashmap, ajuste de los keys y put del resultado al rocksdb
+- si no hay falla, itera los key value del hashmap, ajusta los keys y escribe del resultado al rocksdb
 
+OUTPUT :
 
-## Métodos
-
-
-### DICMstreamProcessor(&stream, rootDir)
-
-
-El método DICMstreamProcessor(&stream, rootDir): 
-- lee 144 bytes de un stream DICOM binario (DICM)
-- ajusta el baseoffset de 0 a 144 si se confirma que (stream:128:4) == 0x4D434944, es decir en caso de lectura de un archivo parte 10 del estándar DICOM
-
-- llama parse(&data,baseoffset,dúobytechainlength=(datalength-baseoffset)/2,lastdatasettag=7FE00003,keyprefix='',&hashmap), que devuelve un newoffset para escrutinar data y guarda el resultado del parseo dentro del hashmap rust referenciado en parámetro &hashmap. Permite obtener:
--- la información para crear el keyprefix definitivo de nivel raíz (instanceNumber, aquisition Time ...)
--- la información StudyInstanceUID y SeriesInstanceUID para definir el nombre de archivo de dump de rocksdb dentro de rootDir.
--- eventualmente, información para recuperar los fragmentos de pixel data (extended offset table de fragment-frame)
-
-
-- busca si existe un dump de la serie dentro de rootDir y lo abre, sino crea un nuevo rocksdb
-- itera el hashmap rust y crea los records correspondientes en la rocksdb, clasificandolos por categoria, y luego de prefijar los keys con el numero computado desde los atributos que fueron parseados.
-- lee uno de los tags de pixel y si existe mediante método específico:
--- procesa7FE00008() e intenta leer tagsiguiente (OF pixels)
--- procesa7FE00009() e intenta leer tagsiguiente (OD pixels)
--- procesa7FE00010(extendedOffsetTable, ExtendedOffsetTableLength,EncapsulatedPixelDataValueTotalLength)
-- si FFFAFFFA existe, procesaFFFAFFFA() (DigitalSignature)
-- si FFFCFFFC existe, procesaFFFCFFFC() (DatasetTrailingPadding)
-
-
-
-
-### unsigned int newoffset parse(&data, offset, dúobytechainlength, lastdatasettag, keyprefix, &hashmap)
-
-- DICOM binario (DICM) fue diseñado para microprocesador con registros de 16 bit (2 bytes). Parseamos entonces el bytechain como un dúobytechain, de por 2 bytes a la vez. 
-### procesa7FE00008() OF pixels
-
-### procesa7FE00009() OD pixels
-
-### procesa7FE00010(extendedOffsetTable, ExtendedOffsetTableLength,EncapsulatedPixelDataValueTotalLength)
-Contiene los pixeles en uno de dos formatos:
-- bitmap
-- comprimido encapsulado dentro de fragmentos. Eventualmente precedidos por un fragmento tabla de offset.
-
-++++
-TODO
-++++
-
-#pragma mark · fragments
- 
-
-
-Slice
-
-The return value of the it->key() and it->value() calls above are instances of the rocksdb::Slice type. Slice is a simple structure that contains a length and a pointer to an external byte array. Returning a Slice is a cheaper alternative to returning a std::string since we do not need to copy potentially large keys and values. In addition, rocksdb methods do not return null-terminated C-style strings since rocksdb keys and values are allowed to contain '\0' bytes.
+- ninguno
