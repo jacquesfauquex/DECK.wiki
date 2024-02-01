@@ -88,11 +88,29 @@ Se trata de la entrada dentro del workflow. Definimos varios componentes alterna
 - folders and DICMfiles reader
 - DIMSE storescp
 
-En todos casos, se crea un stream para cada objeto DICM recortado del preámbulo
+En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama el parseador y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando que se pudo parsear, o no. El llamado a parseador se puede paralelizar.
 
 ### hashmap parser worker
 
-Se reparte la tarea de parseo entre los varios workers predefinidos. En INPUT se recibe un stream. En OUTPUT, se entrega el hashmap y la parte del stream que corresponde a pixeles, signature y trailing atributes.
+Se reparte la tarea de parseo entre los varios workers predefinidos. 
+
+INPUT : 
+- dúobytechain DICM recortado del preámbulo
+- referencia a un hashmap vacio
+- referencia a un registro de error 
+- referencia a variable (para recibir el offset de la parte del stream no parseado)
+
+El proceso realiza el parseo, evalua si la parte de pixeles es de tamaño correspondiente a la metadata
+
+En OUTPUT, se entrega : 
+- un int de status (OK, err, ...).
+
+Los ootros resultados están dentro de variables propiedades de la clase que llamó al parser
+
+### series queuing router
+
+
+### series rocksdb writer
 
 
 
