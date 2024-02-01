@@ -14,7 +14,7 @@ Queremos corregir el PatientID. Parseamos, sobreescribimos el value de key 00100
 Queremos obtener una representación json del dataset. Parseamos, y luego iteramos rocksdb. los dos últimos bytes del key indican una eventual encapsulación o el vr del atributo. En base al vr, se transforma el contenido binario del value en string, number, base64 o lo que corresponda en la representación json.
 
 
-## lexico
+## Lexico
 
 **buffer** : espacio mutable FIFO de recepción de bytes. Recibe sucesivamente nuevos bytes hasta una entrega final. Entrega una cantidad de los bytes recibidos los más viejos. Una vez entregados, los bytes ya no son disponibles par el consumidor.
 
@@ -46,6 +46,9 @@ O sea: cero o más repeticiones de la dupla número de item + tag del atributo, 
 
 En resumen, un key esta formado de la concatenación keyprefix + tag + vr
 
+
+## Encapsulación
+
 Rgistramos toda secuencia e item como siendo de tamaños indefinidos, delimitados por attributos estructurales que complementan el attributo SQ. Tenemos principio y fin de secuencia y de item, respectivamente SQ, SZ, IQ, IZ.
 
 | key_item_idx | key_tag  | key_vr | value                | comentario
@@ -56,6 +59,9 @@ Rgistramos toda secuencia e item como siendo de tamaños indefinidos, delimitado
 | FFFEE0DD     | 00000000 | SZ     | FFFEE0DD00000000     | FFFEE0DD más grande que cualquier key_item_number
 
 nota: los valores de SQ, IQ, IZ y SZ contienen bytechains permitiendo serialización por copia.
+
+
+## Gramática binaria de un atributo
 
 La gramática binaria de un atributo tiene una de dos formas, una para atributo limitado a valor de tamaño inferior a 65355 bytes y otra para atributos de valor más grande:
  
@@ -69,7 +75,8 @@ dúobyte idx  | | 0    | 1    | 2    | 3    | 4 ...
 largo ushort | | GGgg | UUuu | V_R_ | xxxx | (value) 
 largo uint   | | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx (value)
 
-## Arquitectura
+
+## Arquitectura general
 
 DCKV usa streams para pasar los objetos de un componente a otro.
 Especificamos 4 tipos de componentes:
@@ -77,6 +84,7 @@ Especificamos 4 tipos de componentes:
 -- hashmap parser worker
 - series queuing router
 -- series rocksdb writer
+
 
 ### input stream demultiplexer
 
@@ -90,6 +98,7 @@ Se trata de la entrada dentro del workflow. Definimos varios componentes alterna
 - DIMSE storescp
 
 En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama por closure al parseador y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando que se pudo parsear, o no. El llamado a parseador, siendo closure, se puede paralelizar.
+
 
 #### hashmap parser worker
 
