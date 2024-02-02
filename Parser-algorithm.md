@@ -77,15 +77,15 @@ largo uint   | | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx (value)
 
 
 ---
----
 
 # Arquitectura general
 
 Mediante INPUT stream, DCKV recibe los objetos DICM en memoria y libera la misma apenas el resultado del parseo este escrito a rocksdb.
 
 La aplicación está diseñada para recibir más de un objeto en cada request. Este diseño requiere una gestión fina de los procesos para preservar dos aspectos:
-- un tiempo de respueta al request acotado a lo mínimo y que confirme si los objetos pudieron recibirse correctamente o no.
-- un uso optimizado de la memoria y de los núcleos a disposición.
+- un tiempo de respueta al request acotado a lo mínimo
+- respuesta que confirme que cada uno de los objetos fue recibido correctamente, o no.
+- uso optimizado de la memoria y de los núcleos a disposición.
 
 En función del tipo de input subdividimos la aplicación en 4 categorias de componentes:
 - stream demultiplexer
@@ -98,15 +98,13 @@ En función del tipo de input subdividimos la aplicación en 4 categorias de com
 ## stream demultiplexer
 
 Se trata de la entrada dentro del workflow. Definimos varios componentes alternativos según el modo de entrada:
-- servicio DICOMweb store HTTP/1.1 (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario (uno por chunk)
-- servicio DICOMweb store HTTP/2 (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario
-- servicio DICOMweb store HTTP/3 (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario
+- servicio DICOMweb store HTTP (antes llamado stow) que contiene un mime-multipart (chunked o no) serializando una o más instancias DICM binario (uno por chunk)
 - servicio propietario zipstore chunked que contiene un zip multipart (chunked o no) serializando una o más instancias DICM binario (uno por chunk)
 - folders and DICMfiles reader
 - folders and DICMfiles reader por referencia
 - DIMSE storescp
 
-En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama por closure al hashmap parser y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. El llamado a parseador, siendo un closure, permite paralelización.
+En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama por closure a series rocksdb writer, que empieza llamando a hashmap parser por closure igualmente, y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. Los llamados a writer y a parser, siendo closures, permiten paralelización.
 
 ---
 
