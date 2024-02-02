@@ -157,3 +157,17 @@ PROCESO :
 
 OUTPUT : 
 - un unsigned int igual a dúobytechain si se escribió correctamente. Sino FFFFFFFF
+
+---
+
+# Integración de las 4 categorias de componentes
+
+stream demultiplexer (main)
+- inicia singleton rocksdb series proxy manager 
+- loop DICMs
+   - closure series rocksdb writer
+      - hashmap parser (recursive)
+      - pide handler rocksbd series
+      - trata pixel,firma,trailing attributes
+      - replica hashmap a rocksdb
+      - drop handler
