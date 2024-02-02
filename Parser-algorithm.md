@@ -132,7 +132,7 @@ Se trata de una clase de tipo singleton https://docs.rust-embedded.org/book/peri
 - dropHander(handler) decrementa la cantidad de usuarios, y si llega a cero, cierra rocksdb
 
 
-### series rocksdb writer
+## series rocksdb writer
 
 INPUT :
 
@@ -147,9 +147,6 @@ PROCESO :
 
 - analiza los ultimos atributos y los escribe a rocksdb
 - si no hay falla, itera los key value del hashmap, ajusta los keys y escribe el resultado al rocksdb
-
-OUTPUT :
-
 
 OUTPUT : 
 - un unsigned int igual a dúobytechain si se escribió correctamente. Sino FFFFFFFF
