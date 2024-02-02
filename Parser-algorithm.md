@@ -76,6 +76,9 @@ largo ushort | | GGgg | UUuu | V_R_ | xxxx | (value)
 largo uint   | | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx (value)
 
 
+---
+---
+
 # Arquitectura general
 
 Mediante INPUT stream, DCKV recibe los objetos DICM en memoria y libera la misma apenas el resultado del parseo este escrito a rocksdb.
@@ -90,6 +93,7 @@ En función del tipo de input subdividimos la aplicación en 4 categorias de com
 - rocksdb series proxy manager
 - series rocksdb writer
 
+---
 
 ## stream demultiplexer
 
@@ -104,6 +108,7 @@ Se trata de la entrada dentro del workflow. Definimos varios componentes alterna
 
 En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama por closure al hashmap parser y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. El llamado a parseador, siendo un closure, permite paralelización.
 
+---
 
 ## hashmap parser
 
@@ -123,6 +128,7 @@ PROCESO :
 OUTPUT : 
 - un unsigned int precisando el offset del primer byte siguiendo la parte ya parseada. si offset es inferior o igual a length, se parseó correctamente.
 
+---
 
 ## rocksdb series proxy manager
 
@@ -131,6 +137,7 @@ Se trata de una clase de tipo singleton https://docs.rust-embedded.org/book/peri
 - put(handler, key, value)
 - dropHander(handler) decrementa la cantidad de usuarios, y si llega a cero, cierra rocksdb
 
+---
 
 ## series rocksdb writer
 
