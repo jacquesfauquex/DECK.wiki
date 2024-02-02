@@ -1,15 +1,5 @@
 # parse()
 
-
-
-    dúobytechain DICM recortado del preámbulo
-    baseoffset en el dúobytechain desde adonde parsear
-    itemlength
-    lastdatasettag
-    keyprefix
-    referencia a un hashmap al cual se puede escribir nuevos key-value
-    referencia a error offset y mensaje
-
 ```unsigned int newoffset parse(&dúobytechain, baseoffset, dúobytechainlength, lastdatasettag, keyprefix, &hashmap, &error)```
 
 - el metodo lee los atributos sucesivamente hasta encontrar un tag > lastdatasettag o hasta superar dúobytechainlength - 4. Menos 4 porque otro atributo más requiere por lo menos 4 duóbytes (tag + vr + length). Es necesaria esta sustracción para que le lectura del tag siguiente, necesaria para el while, no se haga por fuera del espacio de data cuando se llega al fin del parseo.
