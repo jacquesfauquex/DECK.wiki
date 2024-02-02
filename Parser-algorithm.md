@@ -87,7 +87,7 @@ La aplicación está diseñada para recibir más de un objeto en cada request. E
 En función del tipo de input subdividimos la aplicación en 4 categorias de componentes:
 - stream demultiplexer
 - hashmap parser
-- series queuing router
+- rocksdb series proxy manager
 - series rocksdb writer
 
 
@@ -102,59 +102,54 @@ Se trata de la entrada dentro del workflow. Definimos varios componentes alterna
 - folders and DICMfiles reader por referencia
 - DIMSE storescp
 
-En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama por closure al hashmap parser y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. El llamado a parseador, siendo una closure, permite paralelización.
+En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama por closure al hashmap parser y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. El llamado a parseador, siendo un closure, permite paralelización.
 
 
 ## hashmap parser
 
 INPUT : 
 - dúobytechain DICM recortado del preámbulo
-- referencia a un hashmap vacio
-- referencia a un registro de error 
-- referencia a variable (para recibir el offset de la parte del stream no parseada)
-- referencia a url del archivo (en caso de file DICOM por referencia)
+- baseoffset en el dúobytechain desde adonde parsear
+- itemlength
+- lastdatasettag
+- keyprefix
+- referencia a un hashmap al cual se puede escribir nuevos key-value
+- referencia a error offset y mensaje
 
 PROCESO :
-- parseo, 
-- evaluación de si la parte de pixeles es de tamaño correspondiente a la información disponible en la metadata
+- parseo del dataset
+- recursion en caso de atributo SQ con item no vacio
 
 OUTPUT : 
 - un unsigned int precisando el offset del primer byte siguiendo la parte ya parseada. si offset es inferior o igual a length, se parseó correctamente.
 
 
-## series queuing router
+## rocksdb series proxy manager
 
-INPUT :
-
-- dúobytechain DICM recortado del preámbulo
-- referencia al hashmap del dúobytechain ya parseado
-- referencia a un registro de error 
-- referencia a variable con el offset de la parte del stream no parseada
-- referencia a url del archivo (en caso de file DICOM por referencia)
-
-PROCESO :
-
-En base a rootdir,studyIUID, seriesIUID
-- verifica si rocksdb está abierto
-- si no, crea y abre rocksdb
-- llama por closure a series rocksdb writer
+Se trata de una clase de tipo singleton https://docs.rust-embedded.org/book/peripherals/singletons.html con 3 metodos:
+- getHandler(rootdir, studyIUID, seriesIUID)  verifica si rocksdb para esta serie está abierto y si no, crea y abre rocksdb. Incrementa el contador de usuarios para este rocksdb.
+- put(handler, key, value)
+- dropHander(handler) decrementa la cantidad de usuarios, y si llega a cero, cierra rocksdb
 
 
 ### series rocksdb writer
 
 INPUT :
 
+- referencia al handler series rocksbd para comunicación con el proxy
+- rootdir (o empty string)
 - dúobytechain DICM recortado del preámbulo
+- baseoffset en el dúobytechain desde adonde parsear
 - referencia al hashmap del dúobytechain ya parseado
-- referencia a un registro de error 
-- referencia a variable con el offset de la parte del stream no parseada
-- referencia a url del archivo (en caso de file DICOM por referencia)
+- referencia a error offset y mensaje 
 
 PROCESO :
 
 - analiza los ultimos atributos y los escribe a rocksdb
-- si no hay falla, itera los key value del hashmap, ajusta los keys y escribe del resultado al rocksdb
+- si no hay falla, itera los key value del hashmap, ajusta los keys y escribe el resultado al rocksdb
 
 OUTPUT :
 
-- ninguno
+
+OUTPUT : 
+- un unsigned int igual a dúobytechain si se escribió correctamente. Sino FFFFFFFF
