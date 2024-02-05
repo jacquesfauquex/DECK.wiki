@@ -27,13 +27,13 @@ dataset
 |            |            |       |
 attr vl      attr vll     SQ      berforetag
                           |
-+--------------+----------+
-|              |          |
-0 length       SZ         item loop
+              +-----------+------------+
+              |           |            |
+              0 length    item loop    SZ
                           |
-+--------------+----------+
-|              |          |
-0 length       IZ         dataset
+                          +----------+
+                          |          |
+                          dataset    IZ
 ```
 
 ## pseudo código
