@@ -2,7 +2,16 @@
 
 ## signature
 
-```unsigned int newoffset parse(&dúobytechain, baseoffset, dúobytechainlength, lastdatasettag, keyprefix, &hashmap, &error)```
+```parse(
+         NSData *data,
+         uint16 *duobytes,
+         uint32 *offset,
+         uint64 length,
+         uint32 beforetag,
+         NSString *keyprefix,
+         NSMutableDictionary *hashmap,
+         NSError *error
+        )```
 
 ## detalles de computo de fin de dataset
 
@@ -47,3 +56,7 @@ Para la lectura de dúobytechain, accedemos al buffer leido como si fuese una ta
 En total son menos de 200 lineas de código.
 
 https://raw.githubusercontent.com/jacquesfauquex/DICOM_contextualizedKey-values/master/main.m
+
+Faltan:
+- procesamiento especifico de los attributos de pixel, digital signature y trailing padding.
+- gestión de errores
