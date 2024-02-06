@@ -3,6 +3,7 @@
 ## signature
 
 ```
+
 parse(
       NSData *data,
       uint16 *duobytes,
