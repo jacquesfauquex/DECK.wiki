@@ -21,19 +21,19 @@ El attributo SQ tiene tratamiento especifico. Una vez evacuados los dos casos qu
 Una vez evacuados los dos casos que encuentren el item vacío, arranca la recursion de parseo de dataset
 
 ```
-dataset
+dataset loop ( <length or <tag )
 |
-+------------+------------+-------+
-|            |            |       |
-attr vl      attr vll     SQ      berforetag
++------------+------------+
+|            |            |
+attr vl      attr vll     SQ
                           |
               +-----------+------------+
               |           |            |
               0 length    item loop    SZ
                           |
-                          +----------+
-                          |          |
-                          dataset    IZ
+              +-----------+----------+
+              |           |          |
+              IQ          dataset    IZ
 ```
 
 ## pseudo código
