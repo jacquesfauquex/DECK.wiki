@@ -55,8 +55,9 @@ Para la lectura de dúobytechain, accedemos al buffer leido como si fuese una ta
 
 En total son menos de 200 lineas de código.
 
-https://raw.githubusercontent.com/jacquesfauquex/DICOM_contextualizedKey-values/master/main.m
-
 Faltan:
 - procesamiento especifico de los attributos de pixel, digital signature y trailing padding.
 - gestión de errores
+
+https://raw.githubusercontent.com/jacquesfauquex/DICOM_contextualizedKey-values/master/main.m
+
