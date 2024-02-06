@@ -2,33 +2,26 @@
 
 ## signature
 
-```parse(
-         NSData *data,
-         uint16 *duobytes,
-         uint32 *offset,
-         uint64 length,
-         uint32 beforetag,
-         NSString *keyprefix,
-         NSMutableDictionary *hashmap,
-         NSError *error
-        )
+```
+parse(
+      NSData *data,
+      uint16 *duobytes,
+      uint32 *offset,
+      uint64 length,
+      uint32 beforetag,
+      NSString *keyprefix,
+      NSMutableDictionary *hashmap,
+      NSError *error
+      )
 ```
 
-## detalles de computo de fin de dataset
 
-- dúobytechainlength, lastdatasettag con valor 0xFFFFFFFF tiene por consecuencia natural que sean ignorados. 
-
-- Cuando ambos tienen valor inferior a max unsigned int, la validación de cualquiera de las dos condiciones finaliza el parseo del dataset.
-
-- el metodo lee los atributos sucesivamente hasta encontrar un tag > lastdatasettag o hasta superar dúobytechainlength - 4. Menos 4 porque otro atributo más requiere por lo menos 4 duóbytes (tag + vr + length). Es necesaria esta sustracción para que le lectura del tag siguiente, necesaria para el while, no se haga por fuera del espacio de data cuando se llega al fin del parseo.
 
 ## lógica de parseo
 
-El parseo de primer nivel se interumpe cuando se encuentra item length, lastdatasettag, IZ o SZ
+El metodo lee los atributos sucesivamente hasta encontrar un tag >= lastdatasettag o hasta superar dúobytechainlength - 4. Menos 4 porque otro atributo más requiere por lo menos 4 duóbytes (tag + vr + length). Es necesaria esta sustracción para que le lectura del tag siguiente, necesaria para el while, no se haga por fuera del espacio de data cuando se llega al fin del parseo.
 
-El attributo SQ tiene tratamiento especifico. Una vez evacuados los dos casos que encuentren SQ vacía, arranca el loop de items
-
-Una vez evacuados los dos casos que encuentren el item vacío, arranca la recursion de parseo de dataset
+El attributo SQ tiene tratamiento especifico. Una vez evacuado el caso de SQ vacío, arranca el loop de items y recursion de parseo de dataset
 
 ```
 dataset loop ( <length or <tag )
@@ -39,11 +32,11 @@ attr vl      attr vll     SQ
                           |
               +-----------+------------+
               |           |            |
-              0 length    item loop    SZ
+              lengthCero  item loop    SZ
                           |
-              +-----------+----------+
-              |           |          |
-              IQ          dataset    IZ
+                   +------+----------+
+                   |      |          |
+                   IQ     dataset    IZ
 ```
 
 ## prototipo
