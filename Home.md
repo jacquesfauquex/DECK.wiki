@@ -77,19 +77,20 @@ In the textual representation of the key, a "-" (hyphen) joins the item-tag chai
 ### Sequences and items delimitations
 
 With the purpose of simplifying the serialization into binary DICOM, we also materialize each item start, item end and sequence end of the dataset as if they were attributes. To make it possible, we created 3 private vr.
-- item start tag: [item  ]_00000000-IQ
-- item end tag  : [item  ]_FFFEE00D-IZ
-- SQ end        : FFFEE0DD_00000000-SZ
+- SQ start      : -SA
+- item start tag: [itemnro]_00000000-IA
+- item end tag  : [itemnro]_FFFEE00D-IZ
+- SQ end        : -SZ
 
 
 Example: Sequence with an empty item (represented with a 00000000 tag) and an item with contents :
-   * 00000001_aaaaaaaa-SQ
-   * 00000001_aaaaaaaa.00000001_00000000-IQ
+   * 00000001_aaaaaaaa-SA
+   * 00000001_aaaaaaaa.00000001_00000000-IA
    * 00000001_aaaaaaaa.00000001_FFFEE00D-IZ
-   * 00000001_aaaaaaaa.00000002_00000000-IQ
+   * 00000001_aaaaaaaa.00000002_00000000-IA
    * 00000001_aaaaaaaa.00000002_bbbbbbbb-LO
    * 00000001_aaaaaaaa.00000002_FFFEE00D-IZ
-   * 00000001_aaaaaaaa.FFFEE0DD_00000000-SZ
+   * 00000001_aaaaaaaa-SZ
 
 
 ### Range selection
@@ -105,7 +106,11 @@ Within the key ordered list, range selection is apropriate to select DICOM objec
 
 Rocksdb stores the value as a byte chain. This is ideal for binary contents
 
-The last two ascii bytes of the key inform about the DICOM format of the value. We keep the values exactly as in DICOM binary, including paddings. This allows for fast parsing and serialization, since for each attribute value seize only needs to be computed before copying it as is.
+The last four bytes of the key inform about the DICOM format of the value:
+- 2 ascii bytes copian el vr
+- 2 bytes indican el (los) charset(s) que aplican
+
+We keep the values exactly as in DICOM binary, including paddings. This allows for fast parsing and serialization, since for each attribute value seize only needs to be computed before copying it as is.
 
 
 
