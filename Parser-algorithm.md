@@ -49,16 +49,17 @@ En resumen, un key esta formado de la concatenación keyprefix + tag + vr
 
 ## Encapsulación
 
-Rgistramos toda secuencia e item como siendo de tamaños indefinidos, delimitados por attributos estructurales que complementan el attributo SQ. Tenemos principio y fin de secuencia y de item, respectivamente SQ, SZ, IQ, IZ.
+Rgistramos toda secuencia e item como siendo de tamaños indefinidos, delimitados por attributos estructurales que complementan el attributo SQ. Tenemos principio y fin de secuencia y de item.
 
-| key_item_idx | key_tag  | key_vr | value                | comentario
-|--------------|----------|--------|----------------------|-----------
-|              |          | SQ     | GGggUUuuSQ00FFFFFFFF | 
-| 00000001++   | 00000000 | IQ     | FFFEE000FFFFFFFF     | El key_tag 00000000 es siempre el primero del item
-| 00000001++   | FFFEE00D | IZ     | FFFEE00D00000000     | el key_item_number incrementa desde 1 y nunca llega a FFFEE00D
-| FFFEE0DD     | 00000000 | SZ     | FFFEE0DD00000000     | FFFEE0DD más grande que cualquier key_item_number
+| key_item_idx | key_tag  | key_vr+cs | value                | comentario
+|--------------|----------|-----------|----------------------|-----------
+|              |          | 0000 CS   | GGggUUuuSQ00FFFFFFFF | 
+| 00000001++   | 00000000 | 2b2b CS   | FFFEE000FFFFFFFF     | El key_tag 00000000 es siempre el primero del item
+| 00000001++   | ........ | VR   CS   | ...                  | attrs del item
+| 00000001++   | FFFFFFFF | 5f5f CS   | FFFEE00D00000000     | el key_item_number incrementa desde 1 y nunca llega a FFFEE00D
+|              |          | FFFF CS   | FFFEE0DD00000000     | FFFEE0DD más grande que cualquier key_item_number
 
-nota: los valores de SQ, IQ, IZ y SZ contienen bytechains permitiendo serialización por copia.
+nota: el valor de los atributos estructurales son bytechains permitiendo serialización por copia.
 
 
 ## Gramática binaria de un atributo
@@ -104,14 +105,14 @@ Se trata de la entrada dentro del workflow. Definimos varios componentes alterna
 - folders and DICMfiles reader por referencia
 - DIMSE storescp
 
-En todos casos, se crea un dúobytechain para cada objeto DICM recortado del preámbulo. Luego se llama por closure a series rocksdb writer, que empieza llamando a hashmap parser por closure igualmente, y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. Los llamados a writer y a parser, siendo closures, permiten paralelización.
+En todos casos, se crea un stream para cada objeto DICM recortado del preámbulo. Luego se llama por closure a series rocksdb writer, que empieza llamando a hashmap parser por closure igualmente, y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. Los llamados a writer y a parser, siendo closures, permiten paralelización.
 
 ---
 
 ## hashmap parser
 
 INPUT : 
-- dúobytechain DICM recortado del preámbulo
+- stream DICM recortado del preámbulo
 - baseoffset en el dúobytechain desde adonde parsear
 - itemlength
 - lastdatasettag
@@ -141,11 +142,9 @@ Se trata de una clase de tipo singleton https://docs.rust-embedded.org/book/peri
 
 INPUT :
 
-- referencia al handler series rocksbd para comunicación con el proxy
+- referencia al handler series rocksbd para comunicación con el hashmap
 - rootdir (o empty string)
-- dúobytechain DICM recortado del preámbulo
-- baseoffset en el dúobytechain desde adonde parsear
-- referencia al hashmap del dúobytechain ya parseado
+- stream a partir del atributo pixel
 - referencia a error offset y mensaje 
 
 PROCESO :
