@@ -5,14 +5,17 @@
 ```
 
 parse(
-      NSData *data,
-      uint16 *duobytes,
-      uint32 *offset,
-      uint64 length,
+      uint8_t *keybytes,
+      uint8 keydepth,
+      uint16 keycss,
+      uint8_t *valbytes,
+      uint8_t *llbytes,
+      uint32 *ll,
+      NSMutableData *lldata,
+      NSInputStream *stream,
+      uint64 *idx,
+      uint32 beforebyte,
       uint32 beforetag,
-      NSString *keyprefix,
-      NSMutableDictionary *hashmap,
-      NSError *error
       )
 ```
 
@@ -20,7 +23,7 @@ parse(
 
 ## lógica de parseo
 
-El metodo lee los atributos sucesivamente hasta encontrar un tag >= lastdatasettag o hasta superar dúobytechainlength - 4. Menos 4 porque otro atributo más requiere por lo menos 4 duóbytes (tag + vr + length). Es necesaria esta sustracción para que le lectura del tag siguiente, necesaria para el while, no se haga por fuera del espacio de data cuando se llega al fin del parseo.
+El metodo lee los atributos sucesivamente hasta encontrar un tag >= lastdatasettag o hasta superar lo largo predefinido de una secuencia o de un item.
 
 El attributo SQ tiene tratamiento especifico. Una vez evacuado el caso de SQ vacío, arranca el loop de items y recursion de parseo de dataset
 
@@ -40,17 +43,10 @@ attr vl      attr vll     SQ
                    IQ     dataset    IZ
 ```
 
-## prototipo
-
-parsea dos objetos y guarda el resultado dentro de un hashmap.
-
-Siendo un prototipo objective-c dónde los keys y values no pueden ser de tipo bytechain, escribimos los keys como strings y en value indicamos offset y length del atributo dentro del archivo de input.
-
-Para la lectura de dúobytechain, accedemos al buffer leido como si fuese una tabla de unsigned shorts (uint16). Los índices y largos corresponden así a dúobytes. Pero dado la serialización little endian, ajustamos las funciones para realizar el swapping necesario.
-
-En total son menos de 200 lineas de código.
 
 Faltan:
+- consolidación de los datos más largos que el buffer de recepción
+- registro del cs del item
 - procesamiento especifico de los attributos de pixel, digital signature y trailing padding.
 - gestión de errores
 
