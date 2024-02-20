@@ -140,10 +140,30 @@ SQ
 - registrar SQ con vr 0000 in rocksdb
 - leer ll
 - si ll==0 
-TODO  - registrar SQ con vr ffff in rocksdb
-  - idx+=12
+   - registrar SQ con vr ffff in rocksdb            TODO
+   - idx+=12
 - si ll!=0
-  - leer atributo siguiente desde stream
+   - calcular beforebyteSQ
+   - inicializar itemnumber
+   - ajustar idx e incrementar depth de 8
+   - leer item siguiente desde stream
+   - calcular item tag little endian
+   - mientras index < limite e item tag es itemstart
+      - registrar item start
+      - calcular beforebyteIT
+      - ejecutar llamado recursivo a parse()
+      - si current item attr es fin de item
+         - registrar item end
+         - mover idx
+      - si current item attr es diferente de fin de item
+         - crear y registrar un item end
+      - incrementar itemnumber
+      - calcular item tag little endian
+   - decrementar depth de 8
+   - registrar fin de secuencia
+   - si current item attr es fin de secuencia
+      passar a atributo siguiente
+   - sino copiar itemstruct a attrstruct
 
 
 ## Faltan:
