@@ -24,8 +24,6 @@ parse(
       )
 ```
 
-
-
 ## lógica de parseo
 
 El metodo lee los atributos sucesivamente hasta encontrar un tag >= lastdatasettag o hasta superar lo largo predefinido de una secuencia o de un item.
@@ -74,6 +72,15 @@ itemstruct                               gGuUrrll
 ...
 ```
 
+- attrstruct es un espacio de buffer acotado que puede servir de buffer. Leimos del stream directamente a attrstruct, rellenando así de a poquito keybytes directamente desde el stream, sin copia secundaría. Es sumamente eficiente en cuanto a memoria. Más aún porque se usa el mismo attrstruct para todos los attrs de un dataset.
+- la existencia de attrstruct e itemstruct permite hacer la transición entre un nivel de recursión y el siguiente dentro de una secuencia. Lo que era itemstruct en un nivel de la recursion pasa a ser attrstruct en el siguiente nivel.
+
+En resumen, el buffer keybytes se modifica permanente a la ocasión del parseo de cada uno de los attributos de todas las profundidades. Se toman fotos fijas de mismo al momento de registrar cada attributo dentro de rocksdb. El key para rocksdb tiene largo de un multiple de 8 bytes (8 para el primer nivel, 16 para el segundo y así sucesivamente).
+
+## Categorias de atributos
+
+
+## Procesamiento de attributo SQ
 
 
 
