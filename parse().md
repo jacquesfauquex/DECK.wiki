@@ -37,13 +37,13 @@ dataset loop ( <length or <tag )
 |            |            |
 attr vl      attr vll     SQ
                           |
-              +-----------+------------+
-              |           |            |
-              lengthCero  item loop    SZ
+   +----------+-----------+------------+
+   |          |           |            |
+   0000       lengthCero  item loop    ffff
                           |
-                   +------+----------+
-                   |      |          |
-                   IQ     dataset    IZ
+               +----------+----------+
+               |          |          |
+               00000000++ dataset    ffffffff--
 ```
 
 
@@ -55,7 +55,7 @@ attr vl      attr vll     SQ
 Por ejemplo el buffer keybytes está referido también por attrstruct y por itemstruct instanciados dentro de una recursión.
 
 ```
-keybytes      -------- -------- -------- -------- -------- ... 
+keybytes    0 -------- -------- -------- -------- -------- ... 148
 
 primer nivel
 attrstruct    gGuUrrll
@@ -72,7 +72,7 @@ itemstruct                               gGuUrrll
 ...
 ```
 
-- attrstruct es un espacio de buffer acotado que puede servir de buffer. Leimos del stream directamente a attrstruct, rellenando así de a poquito keybytes directamente desde el stream, sin copia secundaría. Es sumamente eficiente en cuanto a memoria. Más aún porque se usa el mismo attrstruct para todos los attrs de un dataset.
+- attrstruct es un slice de 8 bytes del buffer keybytes, que puede servir para lectura de stream. Leimos del stream directamente a attrstruct, rellenando así de a 8 bytes el buffer principal keybytes directamente desde el stream, sin copia secundaría. Es sumamente eficiente en cuanto a memoria. Más aún porque se usa el mismo attrstruct para todos los attrs de un dataset.
 - la existencia de attrstruct e itemstruct permite hacer la transición entre un nivel de recursión y el siguiente dentro de una secuencia. Lo que era itemstruct en un nivel de la recursion pasa a ser attrstruct en el siguiente nivel.
 
 En resumen, el buffer keybytes se modifica permanente a la ocasión del parseo de cada uno de los attributos de todas las profundidades. Se toman fotos fijas de mismo al momento de registrar cada attributo dentro de rocksdb. El key para rocksdb tiene largo de un multiple de 8 bytes (8 para el primer nivel, 16 para el segundo y así sucesivamente).
@@ -137,7 +137,14 @@ SQ
 
 ## procesamiento de SQ
 
-blablabla
+- registrar SQ con vr 0000 in rocksdb
+- leer ll
+- si ll==0 
+TODO  - registrar SQ con vr ffff in rocksdb
+  - idx+=12
+- si ll!=0
+  - leer atributo siguiente desde stream
+
 
 ## Faltan:
 - registro del cs del item
