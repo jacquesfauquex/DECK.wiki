@@ -77,20 +77,20 @@ In the textual representation of the key, a "-" (hyphen) joins the item-tag chai
 ### Sequences and items delimitations
 
 With the purpose of simplifying the serialization into binary DICOM, we also materialize each item start, item end and sequence end of the dataset as if they were attributes. To make it possible, we created 3 private vr.
-- SQ start      : -SA
-- item start tag: [itemnro]_00000000-IA
-- item end tag  : [itemnro]_FFFEE00D-IZ
-- SQ end        : -SZ
+- SQ start      : 0000
+- item start tag: [itemnro]_00000000-++
+- item end tag  : [itemnro]_ffffffff---
+- SQ end        : ffff
 
 
 Example: Sequence with an empty item (represented with a 00000000 tag) and an item with contents :
-   * 00000001_aaaaaaaa-SA
-   * 00000001_aaaaaaaa.00000001_00000000-IA
-   * 00000001_aaaaaaaa.00000001_FFFEE00D-IZ
-   * 00000001_aaaaaaaa.00000002_00000000-IA
+   * 00000001_aaaaaaaa-0000
+   * 00000001_aaaaaaaa.00000001_00000000-++
+   * 00000001_aaaaaaaa.00000001_ffffffff---
+   * 00000001_aaaaaaaa.00000002_00000000-++
    * 00000001_aaaaaaaa.00000002_bbbbbbbb-LO
-   * 00000001_aaaaaaaa.00000002_FFFEE00D-IZ
-   * 00000001_aaaaaaaa-SZ
+   * 00000001_aaaaaaaa.00000002_ffffffff---
+   * 00000001_aaaaaaaa-ffff
 
 
 ### Range selection
