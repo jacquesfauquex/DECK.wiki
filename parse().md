@@ -140,7 +140,7 @@ SQ
 - registrar SQ con vr 0000 in rocksdb
 - leer ll
 - si ll==0 
-   - registrar SQ con vr ffff in rocksdb            TODO
+   - registrar SQ con vr ffff in rocksdb
    - idx+=12
 - si ll!=0
    - calcular beforebyteSQ
