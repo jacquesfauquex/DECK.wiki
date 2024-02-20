@@ -45,10 +45,9 @@ attr vl      attr vll     SQ
 
 
 Faltan:
-- consolidación de los datos más largos que el buffer de recepción
 - registro del cs del item
 - procesamiento especifico de los attributos de pixel, digital signature y trailing padding.
-- gestión de errores
+- repartición por family
 
 https://raw.githubusercontent.com/jacquesfauquex/DICOM_contextualizedKey-values/master/main.m
 
