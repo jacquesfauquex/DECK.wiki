@@ -79,12 +79,67 @@ En resumen, el buffer keybytes se modifica permanente a la ocasión del parseo d
 
 ## Categorias de atributos
 
+vl bin
+- FD://floating point double
+- FL://floating point single
+- SL://signed long
+- SS://signed short
+- UL://unsigned long
+- US://unsigned short
 
-## Procesamiento de attributo SQ
+vl tag code
+- AT://attribute tag
 
+vl ascii code
+- CS://coded string
 
+vl oid code
+- UI://unique ID
 
-Faltan:
+vl ascii
+- AE://application entity
+- AS://age string
+- DA://date
+- DS://decimal string
+- DT://date time
+- IS://integer string
+- TM://time
+
+vl charset
+- LO://long string
+- LT://long text
+- SH://short string
+- ST://short text
+
+vl person
+- PN://person name
+
+vll bin
+- OB://other byte
+- OD://other double
+- OF://other float
+- OL://other long
+- OV://other 64-bit very long
+- OW://other word
+- SV://signed 64-bit very long
+- UV://unsigned 64-bit very long
+
+vll charset
+- UC://unlimited characters
+- UR://universal resource identifier/locator
+- UT://unlimited text
+
+UN
+- UN://unknownocesamiento de attributo SQ
+
+SQ
+- SQ://sequence
+
+## procesamiento de SQ
+
+blablabla
+
+## Faltan:
 - registro del cs del item
 - procesamiento especifico de los attributos de pixel, digital signature y trailing padding.
 - repartición por family
