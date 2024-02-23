@@ -45,9 +45,9 @@ charsets aplican exclusivamente a atributos de vr vl LO,LT,SH,ST y vr vll UC y U
 | idx  | código          | descripción |
 |------|-----------------|-------------| 
 | 0x08 | ISO_IR 192      | Unicode in UTF-8 |
- 
- 0x0D GB18030       GB18030
- 0x0E GBK           GBK
+|      |                 |             |
+| 0x0D | GB18030         | GB18030     |
+| 0x0E | GBK             | GBK         |
 
 ### atributos vr UR (not listed in DICOM repertoires)
 
@@ -55,32 +55,39 @@ charsets aplican exclusivamente a atributos de vr vl LO,LT,SH,ST y vr vll UC y U
 |------|-----------------|-------------|
 | 0x0F | RFC3986         | url-encoded utf-8 |
 
- The URI/URL (UR) VR uses a subset of the Default Character Repertoire as defined in [RFC3986], and shall not use any code extension or replacement techniques. URI/URL domain name components that in their original form use characters outside the permitted character set shall use the Internationalized Domain Names for Applications encoding in accordance with IETF RFC5890 and RFC5891. Other URI/URL content that uses characters outside the permitted character set shall use the Internationalized Resource Identifiers encoding mechanism of IETF RFC 3987, representing the content string in UTF-8 and percent encoding characters as required.
- --------------------------------------------------------------------------------
+The URI/URL (UR) VR uses a subset of the Default Character Repertoire as defined in [RFC3986], and shall not use any code extension or replacement techniques. URI/URL domain name components that in their original form use characters outside the permitted character set shall use the Internationalized Domain Names for Applications encoding in accordance with IETF RFC5890 and RFC5891. Other URI/URL content that uses characters outside the permitted character set shall use the Internationalized Resource Identifiers encoding mechanism of IETF RFC 3987, representing the content string in UTF-8 and percent encoding characters as required.
  
 ### Single-Byte Character Sets with Code Extensions
 
  http://dicom.nema.org/medical/dicom/current/output/html/part03.html#table_C.12-3
 
- 0x10 ISO 2022 IR 6      default
- 0x11 ISO 2022 IR 100    latin 1
- 0x12 ISO 2022 IR 101    latin 2
- 0x13 ISO 2022 IR 109    latin 3
- 0x14 ISO 2022 IR 110    latin 4
- 0x15 ISO 2022 IR 144    cyrilic
- 0x16 ISO 2022 IR 127    arabic
- 0x17 ISO 2022 IR 126    greek
- 0x18 ISO 2022 IR 138    hebrew
- 0x19 ISO 2022 IR 148    latin 5
- 0x1A ISO 2022 IR 13     japanese
- 0x1B ISO 2022 IR 166    thai
+| idx  | código          | descripción |
+|------|-----------------|-------------|
+| 0x10 | ISO 2022 IR 6   | ascii       |
+| 0x11 | ISO 2022 IR 100 | latin 1     |
+| 0x12 | ISO 2022 IR 101 | latin 2     |
+| 0x13 | ISO 2022 IR 109 | latin 3     |
+| 0x14 | ISO 2022 IR 110 | latin 4     |
+| 0x15 | ISO 2022 IR 144 | cyrilic     |
+| 0x16 | ISO 2022 IR 127 | arabic      |
+| 0x17 | ISO 2022 IR 126 | greek       |
+| 0x18 | ISO 2022 IR 138 | hebrew      |
+| 0x19 | ISO 2022 IR 148 | latin 5     |
+| 0x1A | ISO 2022 IR 13  | japanese    |
+| 0x1B | ISO 2022 IR 166 | thai        |
 
 ### Multi-Byte Character Sets with Code Extensions
  
  http://dicom.nema.org/medical/dicom/current/output/html/part03.html#table_C.12-4
  
- 0x1C ISO 2022 IR 87     japanese
- 0x1D ISO 2022 IR 159    japanese
- 0x1E ISO 2022 IR 149    korean
- 0x1F ISO 2022 IR 58     simplified chinese
+| idx  | código          | descripción |
+|------|-----------------|-------------|
+| 0x1C | ISO 2022 IR 87  | japanese    |
+| 0x1D | ISO 2022 IR 159 | japanese    |
+| 0x1E | ISO 2022 IR 149 | korean      |
+| 0x1F | ISO 2022 IR 58  | simplified chinese |
+
+## bit 16
+
+Lo reservamos para indicar si el valor en su charset original ha sido transformado en utf-8 durante el parseo. La indicación del charset original permite volver a él en caso de ser necesario (por ejemplo latin1).
  
