@@ -167,7 +167,7 @@ SQ
 
 
 ## Faltan:
-- registro del cs del item
+
 - procesamiento especifico de los attributos de pixel, digital signature y trailing padding.
 - repartición por family
 
