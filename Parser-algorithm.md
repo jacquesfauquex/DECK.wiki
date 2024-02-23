@@ -53,11 +53,11 @@ Rgistramos toda secuencia e item como siendo de tamaños indefinidos, delimitado
 
 | key_item_idx | key_tag  | key_vr+cs | value                | comentario
 |--------------|----------|-----------|----------------------|-----------
-|              |          | 0000 CS   | GGggUUuuSQ00FFFFFFFF | 
-| 00000001++   | 00000000 | 2b2b CS   | FFFEE000FFFFFFFF     | El key_tag 00000000 es siempre el primero del item
-| 00000001++   | ........ | VR   CS   | ...                  | attrs del item
-| 00000001++   | FFFFFFFF | 5f5f CS   | FFFEE00D00000000     | el key_item_number incrementa desde 1 y nunca llega a FFFEE00D
-|              |          | FFFF CS   | FFFEE0DD00000000     | FFFEE0DD más grande que cualquier key_item_number
+|              |          | 0000      | GGggUUuuSQ00FFFFFFFF | 
+| 00000001++   | 00000000 | 2b2b      | FFFEE000FFFFFFFF     | El key_tag 00000000 es siempre el primero del item
+| 00000001++   | ........ | VRCS      | ...                  | attrs del item, con CS cuando corrspoonde
+| 00000001++   | FFFFFFFF | 5f5f      | FFFEE00D00000000     | el key_item_number incrementa desde 1 y nunca llega a FFFEE00D
+|              |          | FFFF      | FFFEE0DD00000000     | FFFEE0DD más grande que cualquier key_item_number
 
 nota: el valor de los atributos estructurales son bytechains permitiendo serialización por copia.
 
