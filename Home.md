@@ -108,7 +108,7 @@ Rocksdb stores the value as a byte chain. This is ideal for binary contents
 
 The last four bytes of the key inform about the DICOM format of the value:
 - 2 ascii bytes copian el vr
-- 2 bytes indican el (los) charset(s) que aplican
+- 2 bytes indican el repertoire or los repertoires (charset) que aplican.
 
 We keep the values exactly as in DICOM binary, including paddings. This allows for fast parsing and serialization, since for each attribute value seize only needs to be computed before copying it as is.
 
