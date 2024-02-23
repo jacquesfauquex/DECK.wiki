@@ -11,27 +11,32 @@ En suma, contamos 32 repertoires, número que cabe en 5 bits. En caso de uso de 
 
 charsets aplican exclusivamente a atributos de vr vl LO,LT,SH,ST y vr vll UC y UT
 
-## lista de charsets
+## lista de repertorios
+
+### no repertorio definido
 
 | idx  | código          | descripción |
 |------|-----------------|-------------|
 | 0x00 |                 | empty       |
  
+# Single-Byte Character Sets Without Code Extensions
+
  http://dicom.nema.org/medical/dicom/current/output/html/part03.html#table_C.12-2
- Single-Byte Character Sets Without Code Extensions
  
- 0x01 ISO_IR 100    latin 1
- 0x02 ISO_IR 101    latin 2
- 0x03 ISO_IR 109    latin 3
- 0x04 ISO_IR 110    latin 4
- 0x05 ISO_IR 148    latin 5
- 0x06 ISO_IR 126    greek
- 0x07 ISO_IR 127    arabic
- 
- 0x09 ISO_IR 144    cyrilic
- 0x0A ISO_IR 138    hebrew
- 0x0B ISO_IR 13     japanese
- 0x0C ISO_IR 166    thai
+| idx  | código          | descripción |
+|------|-----------------|-------------|
+| 0x01 | ISO_IR 100      | latin 1     |
+| 0x02 | ISO_IR 101      | latin 2     |
+| 0x03 | ISO_IR 109      | latin 3     |
+| 0x04 | ISO_IR 110      | latin 4     |
+| 0x05 | ISO_IR 148      | latin 5     |
+| 0x06 | ISO_IR 126      | greek       |
+| 0x07 | ISO_IR 127      | arabic      |
+|      |                 |             |
+| 0x09 | ISO_IR 144      | cyrilic     |
+| 0x0A | ISO_IR 138      | hebrew      |
+| 0x0B | ISO_IR 13       | japanese    |
+| 0x0C | ISO_IR 166      | thai        |
  
  http://dicom.nema.org/medical/dicom/current/output/html/part03.html#table_C.12-5
  Multi-Byte Character Sets Without Code Extensions
