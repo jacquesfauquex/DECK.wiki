@@ -168,3 +168,9 @@ stream demultiplexer (main)
       - trata pixel,firma,trailing attributes
       - replica hashmap a rocksdb
       - drop handler
+
+---
+
+# mejora
+
+agregarmos un metodo ignore() paralelo a parse(), con los mismos parametros por referencia, que permite ignorar atributos entre el atributo actual y otro. ignorar puede ser usado para búsqueda. Pueden encadenarse varios ignore() y parse() para obtener una subselección de atributos.
