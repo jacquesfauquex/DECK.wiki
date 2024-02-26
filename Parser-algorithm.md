@@ -171,6 +171,21 @@ stream demultiplexer (main)
 
 ---
 
-# mejora
+# método ignore()
 
-agregarmos un metodo ignore() paralelo a parse(), con los mismos parametros por referencia, que permite ignorar atributos entre el atributo actual y otro. ignorar puede ser usado para búsqueda. Pueden encadenarse varios ignore() y parse() para obtener una subselección de atributos.
+agregarmos un metodo ignorebeforetag() paralelo a parse(), con los mismos parametros por referencia, que permite ignorar atributos entre el atributo actual y otro. ignorar puede ser usado para búsqueda. Pueden encadenarse varios ignorebeforetag() y parse() para obtener una subselección de atributos.
+
+```
+BOOL ignorebeforetag(
+           uint8_t *keybytes,
+           uint8 keydepth,
+           BOOL readfirstattr,
+           uint8_t *valbytes,
+           NSInputStream *stream,
+           uint64 *idx,
+           uint32 beforebyte,
+           uint32 beforetag,
+           NSError *error
+           )
+```
+
