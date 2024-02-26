@@ -171,7 +171,7 @@ stream demultiplexer (main)
 
 ---
 
-# método ignore()
+# método ignorebeforetag()
 
 agregarmos un metodo ignorebeforetag() paralelo a parse(), con los mismos parametros por referencia, que permite ignorar atributos entre el atributo actual y otro. ignorar puede ser usado para búsqueda. Pueden encadenarse varios ignorebeforetag() y parse() para obtener una subselección de atributos.
 
