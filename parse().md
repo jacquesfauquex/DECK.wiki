@@ -7,11 +7,10 @@
 parse(
       uint8_t *keybytes,        //por ref buffer key attritemchain
       uint8 keydepth,           //        nivel en el buffer key attritemchain de esta recurrencia (múltiples de 8)
+      BOOL readfirstattr        //        indica si los 8 primeros bytes del primer atributo ya están en keybytes, 
+                                //        o si es necesario leerlos desde el stream
       uint16 keycs,             //        charset de entorno
-
       uint8_t *valbytes,        //por ref buffer para valores de tamaño vl
-      uint8_t *llbytes,         //por ref buffer para leer vll
-      uint32 *ll,               //por ref integer que corresponde al buffer
 
       NSInputStream *stream,    //por ref
       uint64 *idx,              //por ref (computación artificial de la posición en el stream, desde el cero del inicio)
