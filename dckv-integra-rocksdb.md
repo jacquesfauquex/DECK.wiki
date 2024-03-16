@@ -44,6 +44,8 @@ Las ventajas de este modelo son:
 
 ### BlobDB
 
+https://rocksdb.org/blog/2021/05/26/integrated-blob-db.html
+
 https://github.com/facebook/rocksdb/wiki/BlobDB
 
 BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation: by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction. This reduces write amplification, which has several potential benefits like improved SSD lifetime, and better write and read performance. On the other hand, this comes with the cost of some space amplification due to the presence of blobs that are no longer referenced by the LSM tree, which have to be garbage collected.
