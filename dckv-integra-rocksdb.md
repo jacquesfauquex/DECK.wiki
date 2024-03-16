@@ -40,6 +40,27 @@ Las ventajas de este modelo son:
 - keys están sorteados y permiten delimitar rangos, que se visitan por iterator (en base a los keyPaths que definimos, se hace posible seleccionar los rangos de una secuencia o de un item
 - particionado lógico https://github.com/facebook/rocksdb/wiki/Column-Families (lo usamos para clasificar categorias de atributos)
 - escrito en C++. Existe el wrapping rust https://docs.rs/rocksdb/latest/rocksdb/ (más de 100 contibutores desde 2014 y por lo menos 2 activos en 2023)
+- BlobDB, separa values grandes de la tabla y accede a ellas por referencia
+
+### BlobDB
+
+https://github.com/facebook/rocksdb/wiki/BlobDB
+
+BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation: by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction. This reduces write amplification, which has several potential benefits like improved SSD lifetime, and better write and read performance. On the other hand, this comes with the cost of some space amplification due to the presence of blobs that are no longer referenced by the LSM tree, which have to be garbage collected.
+
+RocksDB 6.18 version re-implemented BlobDB (RocksDB's Key-Value separation scheme), integrated it into the main logic of RocksDB
+
+Configuración correspondiente:
+```
+ColumnFamilyOptions.enable_blob_files = config_->RocksDB.enable_blob_files;
+min_blob_size = 4096
+blob_file_size = 128M
+blob_compression_type = lz4
+enable_blob_garbage_collection = true
+blob_garbage_collection_age_cutoff = 0.25
+blob_garbage_collection_force_threshold = 0.8
+```
+
 
 ## Integración de RockDb dentro del pipeline de parseo
 
