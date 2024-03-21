@@ -36,6 +36,7 @@ Las ventajas de este modelo son:
 - particionado lógico "column family" https://github.com/facebook/rocksdb/wiki/Column-Families (lo usamos para clasificar categorias de atributos)
 - escrito en C++ con api C. Existe el wrapping rust https://docs.rs/rocksdb/latest/rocksdb/ (más de 100 contibutores desde 2014 y por lo menos 2 activos en 2023)
 - RocksDB integró la funcionalidad de BlobDB y puede separar values muy grandes de la tabla y acceder a ellas por referencia
+- cuando se abre la base en lectura, se puede seleccionar cuales column family abrir. No es obligatorio abrir todas.
 
 ### RocksDB 6.18+ incluye BlobDB
 
@@ -69,7 +70,7 @@ Por ejemplo:
 - los atributos privados no necesitan pasar a un visualizador html5. 
 - Un pacs no necesita guardar los datos del paciente, del estudio o de la serie repetidos en cada una de las instancias de un estudio. 
 
-Definimos las categorias siguientes:
+### Definimos las categorias siguientes:
      
   - privado: atributos de grupo impar, privados
     
