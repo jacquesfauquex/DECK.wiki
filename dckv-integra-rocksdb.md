@@ -36,6 +36,7 @@ Las ventajas de este modelo son:
 - particionado lógico "column family" https://github.com/facebook/rocksdb/wiki/Column-Families (lo usamos para clasificar categorias de atributos)
 - escrito en C++ con api C. Existe el wrapping rust https://docs.rs/rocksdb/latest/rocksdb/ (más de 100 contibutores desde 2014 y por lo menos 2 activos en 2023)
 - RocksDB integró la funcionalidad de BlobDB y puede separar values muy grandes de la tabla y acceder a ellas por referencia
+- merge
 - cuando se abre la base en lectura, se puede seleccionar cuales column family abrir. No es obligatorio abrir todas.
 
 ### RocksDB 6.18+ incluye BlobDB
@@ -92,3 +93,30 @@ Una serie puede:
 - contener nativo
 - contener encapsulado
 - contener ambos nativo y encapsulado (pero cuando se serializa se usará o nativo o encapsulado)
+
+
+# Arquitectura de RocksDB API
+
+Esta descripción no es exaustiva. Es selectiva y describe exclusivamente las caracteristicas útiles para DCKV.
+
+## ubicación
+
+Una base de datos está materializada por un directorio dentro de un sistema de archivos. El parametro para abrir una base de datos es su ubicación dentro del sistema de archivos. Es posible mover un directorio de base de datos a otra ubicación y luego abrirla desde esta nueva ubicación. Ejemplo de uso de esta caracteristica: 
+- crear una db en una úbicación temporaria, 
+- parsear archivo dicom, 
+- copiar StudyDate, StudyInstanceUID y SeriesInstanceUID, 
+- cerrar db
+- mover db a ubicación definitiva, que incluye como ultimos elementos del path StudyDate, StudyInstanceUID y SeriesInstanceUID.
+
+
+## columnar
+
+Una columna es una lista de key-values. Cuando existen más de una columna, las mismas no están sincronizadas, son realmente independientes, cada una con su propia lista de key-values. Cada columna es una instancia de db. RocksDB permite abrir juntas una agrupación de db (llamadas columnas).
+
+Por defecto, una base de datos contiene una sola columna, titulada "default". Existe una versión simplificada de los métodos que ignora el potencial columnar de RocksDB, que realiza las operación sobre la columna "default".
+
+Nuestro diseño usa multiples columnas, por lo cual ignoraremos los métodos limitados a la columna "default". Cada columna está referida por su nombre y el puntero a la instancia de la clase db correspondiente. Es el puntero a la instancia que se usa para invocar la ejecución de métodos.
+
+
+## apertura de base de datos
+
