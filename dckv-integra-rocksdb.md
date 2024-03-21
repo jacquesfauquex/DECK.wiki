@@ -37,7 +37,7 @@ Las ventajas de este modelo son:
 - escrito en C++ con api C. Existe el wrapping rust https://docs.rs/rocksdb/latest/rocksdb/ (más de 100 contibutores desde 2014 y por lo menos 2 activos en 2023)
 - RocksDB integró la funcionalidad de BlobDB y puede separar values muy grandes de la tabla y acceder a ellas por referencia
 
-### BlobDB
+### RocksDB 6.18+ incluye BlobDB
 
 https://rocksdb.org/blog/2021/05/26/integrated-blob-db.html
 
@@ -47,7 +47,7 @@ BlobDB is essentially RocksDB for large-value use cases. The basic idea, which w
 
 RocksDB 6.18 version re-implemented BlobDB (RocksDB's Key-Value separation scheme), integrated it into the main logic of RocksDB
 
-Configuración correspondiente:
+Configuración correspondiente a nivel column family:
 ```
 ColumnFamilyOptions.enable_blob_files = config_->RocksDB.enable_blob_files;
 min_blob_size = 4096
@@ -63,44 +63,31 @@ blob_garbage_collection_force_threshold = 0.8
 
 - El parseo pasa por una o más etapas segun el producto que se quiere generar
 - El origen es un archivo DICOM binario explicit little endian o comprimido (variante de explicit little endian
-- Se escribe el resultado dentro un LSM Tree con "column familes", para separar los atributos en categorias. Agrega un poco de complejidad al procesamiento, pero con potencial importante para optimizaciones futuras. 
+- Se escribe el resultado dentro de una base de datos RocksDB correspondiente a una serie DICOM con "column familes", para separar los atributos en categorias. Agrega un poco de complejidad al procesamiento, pero con potencial importante para optimizaciones futuras. 
 
 Por ejemplo: 
 - los atributos privados no necesitan pasar a un visualizador html5. 
 - Un pacs no necesita guardar los datos del paciente, del estudio o de la serie repetidos en cada una de las instancias de un estudio. 
 
 Definimos las categorias siguientes:
- 
-  - fmi: file meta information (group 0002)
+     
+  - privado: atributos de grupo impar, privados
     
-  - pri: atributos de grupo impar, privados
+  - serie: atributos de nivel paciente estudio y serie y sop (grupo2), comunes a todas las instancias
     
-  - stu: (study) atributos de nivel paciente y estudio, comunes a todas las instancias
+  - canvas: atributos de presentación de la imagen en un canvas (columnas, profundidad, ventana, etc...).
     
-  - ser: (series) atributos de nivel serie, incluyendo los de modalidad también
+  - nativo: atributos específicos de la representación nativa (bitmap) de la imagen, incluyendo el atributo 7FE0,0010 de pixeles cuando el contenido es copiado
     
-  - can: (canvas) atributos de presenentación de la imagen en un canvas (columnas, profundidad, ventana, etc...).
-    
-  - nat: (native) atributos específicos de la representación nativa (bitmap) de la imagen, incluyendo el atributo 7FE0,0010 de pixeles cuando el contenido es copiado
-
-  - natref: (native by referencia) referencia al bitmap de la imagen atributo 7FE0,0010
-    
-  - cod: alternativa a nat para las imágenes en sintaxis de transferencia comprimida. Los fragmentos van en otra categoria específica
-    
-  - fra: (fragment) complemento de cod, que contiene exclusivamente los fragmentos comprimidos. En el caso de un archivo multiframe, hacemos corresponder un frame con un fragmento exactamente.
-
-  - fraref: (fragmentos by referencia) alternativa a fra.
-    
-  - res: (resource) atributos que en JSON o XML se registran como referencia a un archivo de bulkdata separado (quedan excluidos los nat y fra ya categorizados)
-    
-  - resref: (resource by reference) lo mismo que res, pero haciendo referencia a la data presentada en el archivo dicom de input (sin copia de la misma)
-    
-  - dat: (dataset) todo los otros atributos. En caso que la clasificación dentro de una categoría no sea exhaustiva, no tendría consecuencias graves, porque el atributo no categorizado se encontraría en la categoría de todo lo no categorizado.
+  - encapsulado: alternativa a nativo para las imágenes en sintaxis de transferencia comprimida. Los fragmentos van en otra categoria específica. 
+                
+  - default: todo los otros atributos. En caso que la clasificación dentro de una categoría no sea exhaustiva, no tendría consecuencias graves, porque el atributo no categorizado se encontraría en la categoría de todo lo no categorizado.
     
   
-  ### Notas:
+### Nota:
   
-  (1) En cuanto a imagen nativa, can+nat permite mostrar la en pantalla cuando los bytes de 7FE0,0010 están en el value. Si se obtienen por referencia, se necesita can+nat+natref más el resource externo. No se agregan las categorias cod, fra, fraref
-
-  (2) Alternativamente una imagen comprimida puede presentarse dentro de un canvas con las categorias can+cod+fra cuando los bytes de los fragmentos están copiados. Si se obtienen por referencia, son necesarios can+cod+fra+ref más el recourso externo. No se agregan las categorias nat, natref
-
+Una serie puede:
+- contener ni nativo ni encapsulado. Por ejemplo serie de CDA encapsulado
+- contener nativo
+- contener encapsulado
+- contener ambos nativo y encapsulado (pero cuando se serializa se usará o nativo o encapsulado)
