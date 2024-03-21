@@ -38,6 +38,7 @@ Las ventajas de este modelo son:
 - RocksDB integró la funcionalidad de BlobDB y puede separar values muy grandes de la tabla y acceder a ellas por referencia
 - merge
 - cuando se abre la base en lectura, se puede seleccionar cuales column family abrir. No es obligatorio abrir todas.
+- optimización gracias a escritura por lotes de key-values "rocksDBIndexedWriteBatch"
 
 ### RocksDB 6.18+ incluye BlobDB
 
@@ -52,12 +53,6 @@ RocksDB 6.18 version re-implemented BlobDB (RocksDB's Key-Value separation schem
 Configuración correspondiente a nivel column family:
 ```
 ColumnFamilyOptions.enable_blob_files = config_->RocksDB.enable_blob_files;
-min_blob_size = 4096
-blob_file_size = 128M
-blob_compression_type = lz4
-enable_blob_garbage_collection = true
-blob_garbage_collection_age_cutoff = 0.25
-blob_garbage_collection_force_threshold = 0.8
 ```
 
 
@@ -98,6 +93,7 @@ Una serie puede:
 # Arquitectura de RocksDB API
 
 Esta descripción no es exaustiva. Es selectiva y describe exclusivamente las caracteristicas útiles para DCKV.
+La ilustración en base a código usa el wrapping objective-c (https://github.com/iabudiab/ObjectiveRocks). Pero es de traducción fácil a rust o puro C. 
 
 ## ubicación
 
@@ -119,4 +115,53 @@ Nuestro diseño usa multiples columnas, por lo cual ignoraremos los métodos lim
 
 
 ## apertura de base de datos
+
+Se distinguen 2 casos:
+
+### apertura creación de db
+
+```
+RocksDB *db = [RocksDB databaseAtPath:@"/filesistem/rocksdb" andDBOptions:^(RocksDBOptions *options) {
+   options.createIfMissing = YES;
+   //other db options
+}];
+
+RocksDBColumnFamily *cf1 = [db createColumnFamilyWithName:@"cf1name" andOptions:^(RocksDBColumnFamilyOptions *options) {
+   // db Options for the column family
+}];
+```
+El primer comando, gracias a la opción createIfMissing, crea la base de datos. Luego se le adjunta una o más column family con el segundo comando. La instancia de la primera db es responsable de ejecutar el comando, lo que crea el vínculo entre ambos. Por opción se define el nombre de la column family, y como resultado de la operación se obtiene el puntero a la db adjunta (column family).
+
+Se puede pedir a db o a cf1 de ejecutar método definido en el api db.
+
+
+### apertura db preexistente
+
+```
+RocksDBColumnFamilyDescriptor *descriptor = [RocksDBColumnFamilyDescriptor new];
+[descriptor addColumnFamilyWithName:@"default" andOptions:^(RocksDBColumnFamilyOptions *options) { // Options }];
+[descriptor addColumnFamilyWithName:@"cf1"     andOptions:^(RocksDBColumnFamilyOptions *options) { // Options }];
+
+RocksDB *db = [RocksDB databaseAtPath:@"/Users/jacquesfauquex/rocksdb2" 
+                       columnFamilies:descriptor 
+                   andDatabaseOptions:^(RocksDBDatabaseOptions *options) { // Options }];
+      
+NSArray *columnFamilies = [db columnFamilies];
+RocksDBColumnFamily *default = columnFamilies[0];
+RocksDBColumnFamily *cf1    = columnFamilies[1];
+```
+
+Antes de abrir la base de datos preexistente, es necesario crear un descriptor correspondiente a la db por defect y agregando cada column family.
+
+El descriptor pasa como parametro de apertura de la base de datos. El proceso crea instancias de db para la db por defecto y para cada column family.
+
+Se obtiene la lista de punteros correspondiente a cada column family mediante el método columnFamilies ejecutado por la instancia principal "default" de db (puntero devuelto como resultado de la apertura). El método columnFamilies devuelve un array de punteros, de los cuales el columnFamilies[0] repite el puntero a "default".
+
+### De estas descripciones de apertura se debe destacar lo siguiente
+- columna family es una subclasse de db, que puede ejecutar todos los métodos de db, excepto la derivación de column family
+- tratándose de instancias distintas, se deberan cerrar cada una por separado, empezando por las column families
+- el método de apertura de db existente permite especificar todas o más o todas las column families, además de db, que es fundamental y obligatorio.
+
+
+
 
