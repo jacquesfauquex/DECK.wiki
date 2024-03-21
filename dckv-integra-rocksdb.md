@@ -163,5 +163,28 @@ Se obtiene la lista de punteros correspondiente a cada column family mediante el
 - el método de apertura de db existente permite especificar todas o más o todas las column families, además de db, que es fundamental y obligatorio.
 
 
+## RocksDBIndexedWriteBatch
 
+RocksDBIndexedWriteBatch es una lista extensible en memoria de modificaciones a aplicar luego a la base de datos o a cualquiera de sus column family. Es el mismo batch, creado en base a la db que sirve también para las column families
 
+```
+RocksDBIndexedWriteBatch *writebatch=[db indexedWriteBatch];
+```
+
+Una vez creada, registra secuencialmente las modificaciones a aplicar. Por ejemplo:
+
+```
+[writebatch setData:data1 forKey:key1 inColumnFamily:columnFamilies[1]];
+
+[writebatch setData:data2 forKey:key2 inColumnFamily:columnFamilies[0]];
+//equivalente a [writebatch setData:data2 forKey:key2];
+//referiendose a db "default"
+```
+
+En el ejemplo, una vez completa la lista de cambios a realizar, se usa dos veces writebatch:
+
+```
+[db applyWriteBatch:writebatch writeOptions:^(RocksDBWriteOptions *writeOptions) { //options } error:&error]
+[cf1 applyWriteBatch:writebatch writeOptions:^(RocksDBWriteOptions *writeOptions) { //options } error:&error]
+```
+La primera operación escribe exclusivamente las modificaciones relativas a db. La segunda exclusivamente relativas a cf1.
