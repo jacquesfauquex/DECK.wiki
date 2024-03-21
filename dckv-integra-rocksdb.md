@@ -24,18 +24,18 @@ Las ventajas de este modelo son:
 
 ### Tutoriales RocksDB:
 
-- https://artem.krylysov.com/blog/2023/04/19/how-rocksdb-works/
-- https://blog.petitviolet.net/post/2021-03-25/use-rocksdb-from-rust
-- https://blog.petitviolet.net/post/2021-05-25/building-database-on-top-of-rocksdb-in-rust
-- https://github.com/petitviolet/rrrdb
+- optimizado para SSD: https://artem.krylysov.com/blog/2023/04/19/how-rocksdb-works/
+- rust: https://blog.petitviolet.net/post/2021-03-25/use-rocksdb-from-rust
+- rust (integración RocksDB dentro de un programa de sql): https://blog.petitviolet.net/post/2021-05-25/building-database-on-top-of-rocksdb-in-rust https://github.com/petitviolet/rrrdb
 
 ## Caracteristicas de RocksDB útiles para DCKV
 
 - keys y values son byte streams (los tags DICOM también se pueden escribir en forma optima en bytes)
 - keys están sorteados y permiten delimitar rangos, que se visitan por iterator (en base a los keyPaths que definimos, se hace posible seleccionar los rangos de una secuencia o de un item
-- particionado lógico https://github.com/facebook/rocksdb/wiki/Column-Families (lo usamos para clasificar categorias de atributos)
-- escrito en C++. Existe el wrapping rust https://docs.rs/rocksdb/latest/rocksdb/ (más de 100 contibutores desde 2014 y por lo menos 2 activos en 2023)
-- BlobDB, separa values grandes de la tabla y accede a ellas por referencia
+- selección de key por prefijo
+- particionado lógico "column family" https://github.com/facebook/rocksdb/wiki/Column-Families (lo usamos para clasificar categorias de atributos)
+- escrito en C++ con api C. Existe el wrapping rust https://docs.rs/rocksdb/latest/rocksdb/ (más de 100 contibutores desde 2014 y por lo menos 2 activos en 2023)
+- RocksDB integró la funcionalidad de BlobDB y puede separar values muy grandes de la tabla y acceder a ellas por referencia
 
 ### BlobDB
 
