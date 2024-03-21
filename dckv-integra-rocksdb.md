@@ -4,30 +4,25 @@
 
 Un parseador lee un formato complejo de datos y metadatos y lo transforma en otro más fácil de usar en memoria. Lo deserializa haciendo acesible cada átomo de data o metadata desde un índice en memoria. La forma genérica de tal índice es el formato key-value. Pero en razón de la profundidad de la metadata DICOM (atributos que contienen dataset), otras opciones fueron elegidas.
 
-Hasta ahora, conocemos dos tipos de parseadores DICOM
+Hasta ahora, conocemos dos tipos de parseadores DICOM:
 
-El primero (por ejemplo dcm4che) transforma la codificación binaria en estructuración textual xml y luego crea en memoria el Document Object Model (DOM) correspondiente de tal forma a poder usar herramientas genéricas de xml (en particular XPath y XSLT) para acceder individualmente a cada átomo de metadata.
+- El primero (por ejemplo dcm4che) transforma la codificación binaria en estructuración textual xml y luego crea en memoria el Document Object Model (DOM) correspondiente de tal forma a poder usar herramientas genéricas de xml (en particular XPath y XSLT) para acceder individualmente a cada átomo de metadata.
 
-El segundo (por ejemplo dcmtk) usa programación orientada a objetos y define las clases de objetos, múltiples instancias de las mismas y relaciones entre ellas (sequence, item, attribute, etc) en memoria para deserializar el dicom binario original.
+- El segundo (por ejemplo dcmtk) usa programación orientada a objetos y define las clases de objetos, múltiples instancias de las mismas y relaciones entre ellas (sequence, item, attribute, etc) en memoria para deserializar el dicom binario original.
 
-Ambos estos tipos de parseadores implican el uso de mucha memoria y llegan a su limite operativa cuando por ejemplo se trata de parsear un estudio pesando 10 GB. Para lograrlo, se normalizó la dissección metadata / data (que contiene muchos bytes, por ejemplo pixeles de una imagen, etc) y dentro de la metadata referencia a la data por referencia de tipo url. DICOM XML y DICOM JSON adoptaron esta técnica y llaman bulkdata a los datos no copiados dentro del xml o json.
+Ambos estos tipos de parseadores implican el uso de mucha memoria y llegan a su límite operativa cuando por ejemplo se trata de parsear un estudio pesando 10 GB. Para lograrlo, se normalizó la disección metadata / data (que contiene muchos bytes, por ejemplo pixeles de una imagen, etc) y dentro de la metadata referencia a la data por referencia de tipo url. DICOM XML y DICOM JSON adoptaron esta técnica y llaman bulkdata a los datos no copiados dentro del xml o json.
 
-Proponemos otra opción para la escritura de un parser DICOM: el uso del tradicional modelo key-value para registrar el resultado del parseo. Para tal opción, el key no es estrictamente equivalente a un tag, sino que compone los tags secuencias del contexto y del tag del atributo. La presencia del contexto dentro del key es lo que caracteriza este parseador. Por eso lo llamamos DCKV: "DICOM CONTEXTUAL KEY VALUE".
+Proponemos otra opción para la escritura de un parser DICOM: el uso del tradicional modelo key-value para registrar el resultado del parseo. Para tal opción, el key no puede ser estrictamente equivalente al tag de un atributo, sino que compone los tags secuencias del contexto y el tag del atributo. La presencia del contexto dentro del key es lo que caracteriza este parseador. Por eso, le llamamos DCKV: "DICOM CONTEXTUAL KEY VALUE".
 
-## LSM-Tree
+## Gestor RocksDB LSM-Tree de Key-Value
 
-Facebook usa LSM-Tree como motor de su base de datos mysql para registrar el social graph. Hicieron un branch de levelDB y crearon la libraría RocksDB, que usan desde MyRocks Engine como reemplazo de innoDB como motor de Mysql server. 
-
-innoDB no aprovecha la velocidad de los SSD. RocksDB hace mejor porque trabaja con bloques (generalmente de 64 MB), el primero de los cuales esta en memoria dinámica, el siguiente en memoria pero siendo immutable, listo para copiar a SSD, los 3 siguientes en una primera capa en forma de archivo SST (Sorted String Table) sobre SSD, y luego más archivos SST conteniendo keys de rango más acotado, lo que permite ignorar bloques enteros cuando se busca un key dentro de todos los archivos del árbol almacenado en el SSD.
-
-Una explicación más precisa del LSM-Tree se encuentra aquí: https://dev.to/creativcoder/what-is-a-lsm-tree-3d75
+Facebook usa LSM-Tree como motor de su base de datos mysql para registrar el "social graph". Hicieron un branch de levelDB y crearon la libraría RocksDB, que usan desde MyRocks Engine como reemplazo de innoDB como motor de Mysql server. La razón de esta ingenieria es que innoDB no aprovecha la velocidad de los SSD. RocksDB hace mejor porque trabaja con bloques (generalmente de 64 MB), el primero de los cuales está en memoria dinámica, el siguiente en memoria pero siendo immutable, listo para copiar a SSD, los 3 siguientes en una primera capa en forma de archivo SST (Sorted String Table) sobre SSD, y luego más archivos SST conteniendo keys de rango más acotado, lo que permite ignorar bloques enteros cuando se busca un key dentro de todos los archivos del árbol almacenado en el SSD. Una explicación más precisa del LSM-Tree se encuentra aquí: https://dev.to/creativcoder/what-is-a-lsm-tree-3d75
 
 Las ventajas de este modelo son:
 - para listas de key-value chicas, todo se computa en memoria
-- cuando la lista desborda, se complementa con archivos escritos a SSD, pero eso de forma totalmente transparente. La libraría RocksDB se encarga de toda la logistica
-- La lógica de empresa, en nuestro caso el parseo DICOM no tiene que preocuparse de los detalles operativos que se realizan en la capa fundacional RocksDB. Solo se trata de usar los comandos de inserción, deleción y busqueda provistos por el API de RocksDB
+- cuando la lista desborda, se complementa con archivos escritos a SSD de forma totalmente transparente para el programa usando la libraría.
 
-## Tutoriales RocksDB:
+### Tutoriales RocksDB:
 
 - https://artem.krylysov.com/blog/2023/04/19/how-rocksdb-works/
 - https://blog.petitviolet.net/post/2021-03-25/use-rocksdb-from-rust
