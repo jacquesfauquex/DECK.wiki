@@ -2,17 +2,17 @@
 
 ## parser
 
-Un parseador lee un formato complejo de datos y metadatos y lo transforma en otro más fácil de usar en memoria. Lo deserializa haciendo acesible cada atomo de data o metadata desde un índice en memoria. La forma genérica de tal índice es el formato key-value.
+Un parseador lee un formato complejo de datos y metadatos y lo transforma en otro más fácil de usar en memoria. Lo deserializa haciendo acesible cada átomo de data o metadata desde un índice en memoria. La forma genérica de tal índice es el formato key-value. Pero en razón de la profundidad de la metadata DICOM (atributos que contienen dataset), otras opciones fueron elegidas.
 
-Conocemos dos tipos de parser DICOM
+Hasta ahora, conocemos dos tipos de parseadores DICOM
 
-El primero (por ejemplo dcm4che) transforma la codificación binaria en estructuración textual xml y luego crea en memoria el Document Object Model (DOM) correspondiente de tal forma a poder usar herramientas genéricas de xml (en particular XPath y XSLT) para acceder individualmente a cada atomo de data o metadata.
+El primero (por ejemplo dcm4che) transforma la codificación binaria en estructuración textual xml y luego crea en memoria el Document Object Model (DOM) correspondiente de tal forma a poder usar herramientas genéricas de xml (en particular XPath y XSLT) para acceder individualmente a cada átomo de metadata.
 
-El segundo (por ejemplo dcmtk) usa programación orientada a objetos y define las clases de objetos necesarios (sequence, item, attribute, etc) en memoria para deserializar el dicom binario original. Se desarrolla para cada clase los metodos y herramientas genéricos para acceder a la información y se instancian las clases tantas veces como necesario para plasmar toda la estructura del objeto.
+El segundo (por ejemplo dcmtk) usa programación orientada a objetos y define las clases de objetos, múltiples instancias de las mismas y relaciones entre ellas (sequence, item, attribute, etc) en memoria para deserializar el dicom binario original.
 
-Ambos estos tipos de parser implican el uso de mucha memoria y llegan a su limite operativa cuando por ejemplo se trata de parsear un estudio de 10 GB. Se resuelve con todos tipos de complejidades adicionales, como por ejemplo manejar referencias a la data que contienen muchos bytes (pixeles de una imagen, etc) y cargarla a memoria exclusivamente cuando sea necesario. DICOM XML y DICOM JSON adoptaron esta técnica y llaman bulkdata a los datos no copiados dentro del xml o del json.
+Ambos estos tipos de parseadores implican el uso de mucha memoria y llegan a su limite operativa cuando por ejemplo se trata de parsear un estudio pesando 10 GB. Para lograrlo, se normalizó la dissección metadata / data (que contiene muchos bytes, por ejemplo pixeles de una imagen, etc) y dentro de la metadata referencia a la data por referencia de tipo url. DICOM XML y DICOM JSON adoptaron esta técnica y llaman bulkdata a los datos no copiados dentro del xml o json.
 
-Pero existe otra novedosa opción para la escritura de un parser DICOM: la creación de una base de datos Log-structured merge-tree* (LSM-Tree) como resultado del parseo. Tal es nuestro objetivo de DCKV
+Proponemos otra opción para la escritura de un parser DICOM: el uso del tradicional modelo key-value para registrar el resultado del parseo. Para tal opción, el key no es estrictamente equivalente a un tag, sino que compone los tags secuencias del contexto y del tag del atributo. La presencia del contexto dentro del key es lo que caracteriza este parseador. Por eso lo llamamos DCKV: "DICOM CONTEXTUAL KEY VALUE".
 
 ## LSM-Tree
 
