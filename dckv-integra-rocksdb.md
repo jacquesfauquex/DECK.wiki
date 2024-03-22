@@ -193,6 +193,18 @@ La primera operación escribe exclusivamente las modificaciones relativas a db. 
 
 https://github.com/iabudiab/ObjectiveRocks?tab=readme-ov-file#configuration
 
+### Nota
+
+El "indexed" en RocksDBIndexedWriteBatch significa que se puede consultar el writebatch y eventualmente modificarlo antes de escribirlo.
+
+```
+//cantidad de operaciones en el lote
+NSLog(@"%d",rocksDBIndexedWriteBatch.count);
+
+//lectura de un valor
+NSData *valueData=[rocksDBIndexedWriteBatch dataForKey:keyData inColumnFamily:cf1 error:&error];
+```
+
 
 # Workflow parseo escritura RocksDB
 
