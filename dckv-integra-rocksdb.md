@@ -114,7 +114,7 @@ Por defecto, una base de datos contiene una sola columna, titulada "default". Ex
 Nuestro diseño usa multiples columnas, por lo cual ignoraremos los métodos limitados a la columna "default". Cada columna está referida por su nombre y el puntero a la instancia de la clase db correspondiente. Es el puntero a la instancia que se usa para invocar la ejecución de métodos.
 
 
-## apertura de base de datos
+## apertura
 
 Se distinguen 2 casos:
 
@@ -163,7 +163,7 @@ Se obtiene la lista de punteros correspondiente a cada column family mediante el
 - el método de apertura de db existente permite especificar todas o más o todas las column families, además de db, que es fundamental y obligatorio.
 
 
-## RocksDBIndexedWriteBatch
+## escritura por lote
 
 RocksDBIndexedWriteBatch es una lista extensible en memoria de modificaciones a aplicar luego a la base de datos o a cualquiera de sus column family. Es el mismo batch, creado en base a la db que sirve también para las column families
 
@@ -188,3 +188,16 @@ En el ejemplo, una vez completa la lista de cambios a realizar, se usa dos veces
 [cf1 applyWriteBatch:writebatch writeOptions:^(RocksDBWriteOptions *writeOptions) { //options } error:&error]
 ```
 La primera operación escribe exclusivamente las modificaciones relativas a db. La segunda exclusivamente relativas a cf1.
+
+
+# Workflow parseo escritura RocksDB
+
+1. Apertura RocksDB en ubicación temporaria
+2. Creación column families default, privado, serie
+3. Creación writebatch
+4. Parseo metadata repartido dentro de las column families
+5. Según los casos creación o no de column families canvas, nativo, encapsulado
+6. Parseo data
+7. Escritura writebatch
+8. Cierre writebatch, column families y db
+9. Reubicación definitiva del directorio base de datos
