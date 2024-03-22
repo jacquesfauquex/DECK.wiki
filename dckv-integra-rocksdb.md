@@ -189,6 +189,10 @@ En el ejemplo, una vez completa la lista de cambios a realizar, se usa dos veces
 ```
 La primera operación escribe exclusivamente las modificaciones relativas a db. La segunda exclusivamente relativas a cf1.
 
+## configuraciones principales
+
+https://github.com/iabudiab/ObjectiveRocks?tab=readme-ov-file#configuration
+
 
 # Workflow parseo escritura RocksDB
 
