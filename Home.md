@@ -106,7 +106,7 @@ Example: Sequence with an empty item and an item with contents :
 ### Range selection
 
 The key ordered list allows for range selection. A specific range selection type, the sharedPrefix one is usefull for the sellection of:
-- groups  (group 0002, group 0010, private groups (odds with the exception of 0001,0003,0005,0007,FFFF
+- groups. For instance, group 0002, private groups (odds with the exception of 0001,0003,0005,0007,FFFF)
 - sequence contents (all the items). Also works for encapsulated sequences
 - item contents 
 
