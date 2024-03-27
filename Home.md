@@ -12,14 +12,14 @@ A translation of the binary model of DICOM metadata into XML facilitates the dis
 
 Another translation of the binary model into JSON simplifies the parsing of subsets of metadata in QIDO responses using ecmascript (javascript) and the many other languages which support maps (also called associative array, or dictionary).
 
-Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, paddings, item and sequence beginning and end tags, etc) by textual markup, which allows to replicate : 
+Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, padding, item and sequence beginning and end tags, etc) by textual markup, which allows to replicate : 
 - the association of multiple values to one key,
 - the encapsulation of various items into one sequence,
 - the nesting of the various attributes of a dataset into one items
 
-These features imply that an attribute can not be correctly parsed without parsing the complete context preceeding it in order to discover its chain of encapsulation. This is really burdensome when the focus is merely to get or set one attribute in accordance to the object model defined in part 3 of the standard.
+These features imply that part of correctly parsing an attribute implies parsing the complete context preceding it, in order to discover its chain of encapsulation. This is really burdensome when the focus is merely for instance for instance to get one attribute in accordance to the object model defined in part 3 of the standard. Even when the attribute should be found at the ground level, previous sequences alter the classification into the serialized file and force the parser to dig into them before reaching the ground level attribute of interest.
 
-Our new representation aims at incorporating the context into a key part for the attribute, so that each attribute is fully defined individually by the key. 
+Our new representation aims at incorporating the context into the key part for the attribute, so that each attribute is fully defined individually by the key. 
 
 We call this new representation **"DICOM Contextualized Key-Values"**.
 
@@ -31,86 +31,94 @@ The contextualizedKey-values representation can still be translated back and for
 In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset (and also within any encapsulated dataset). 
 
 A tag in its binary form is a sequence of two two-bytes words (group and unit). The order of the bytes within the two-bytes words depends on the endianness of the computer. But as for now, big endian has been deprecated, and the canonical little endian binary representation of the tag in DICOM binary is a sequence of four bytes as follows:
-- 0 group less significative byte (g)
-- 1 group most significative byte (G)
-- 2 unit less significative byte (u)
-- 3 unit most significative byte (U)
+- 0 group less significant byte (g)
+- 1 group most significant byte (G)
+- 2 unit less significant byte (u)
+- 3 unit most significant byte (U)
 
-Such serialization makes ordering tags difficult, because it implies permuting the byte order in each of the tags before ordering them. This is in fact what is performed in the text representation of a tag by means of a chain of 8 hexadecimal chars (two consecutive ones represent one byte) which respect the order GgUu, ready for ordering.
+Such serialization makes ordering tags difficult, because it implies permuting the byte order in each of the tags before ordering them. This is in fact what is performed in the text representation of a tag by means of a chain of 8 hexadecimal chars (two consecutive ones represent one byte) which represents the order GgUu, ready for ordering.
 
 So our internal model of a tag is a chain of 4 bytes ordered GgUu.
 
 
-## item-tag chain 
+## key formation 
 
-﻿### item-tag
+﻿### SQ IT
 
-A list of attributes is called an item.
-A special attribute type sequence (SQ) contains a positional list of items (item 1 comes before item 2, which comes before item 3 and so on.
-Recursion of sequence containment is authorized.
-This implies that at each level of depth, an attribute is characterized by its item number followed by its tag.
+A list of attributes (AT) is called an item (IT).
+A special attribute type sequence (SQ) contains a positional list of items (IT 1 comes before IT 2, which comes before IT 3 and so on).
 
-### item-tag chain
+### (SQ IT)*
 
-When the attribute is buried into one or more levels of encapsulation of sequence, a chain of item-tags is required to locate it fully.
+Sequence containment recursion is authorized.
 
-Although root tags in the dataset of a DICOM instance wouldn't need to be prefixed by an item number (there is none in the DICOM file), we we nonetheless create one. The idea is that the basic input for parsing isn't the instance but the series. So our itm number for root tags convey the instance number. 
+When the attribute is buried into one or more levels of encapsulation of sequence, a chain of sequence-item is required to locate it fully.
 
-All the instances of a series are registered within a unique LSM-Tree and diferenciated by the initial item number of the item-tag chain.
+### PF
+Root tags in the dataset of a DICOM instance are not prefixed by an item number. This is so because the standard builds up on instances. 
+
+With the creation enhanced modalities, there was an intent to gather the objects of a series into an instance. But the use of enhanced modalities is not widespread.
+
+The objective was to optimize the number of files in the serialization of a study. Let's say 20 is fine, but 2000 is too much. The latter is frequent in CT, MR, PT, XA. Another option than enhanced modalities would be the concatenation of instances inside a series object, which would be the basis of a novel distribution of DICOM information. 
+
+Such concatenation of instances within an instance object requires attributes to be prefixed in order to keep instances distinction with the series. With the prefix, our key formulation becomes: ```PF (SQ IT)* AT```
+
+### RC
+
+In order to interpret correctly an attribute, its value representation (R) and charset (C) need to be known. This information is available in:
+- R: the explicit and derived representations, and in part 6 of the standard (tag dictionary)
+- C: attribute (0008,0005) of the dataset
+
+In order to free our key-value from any external parsing conditions, we complete the key with representation and charset informtion.
+
+The final formulation of our key formation is therefore: 
+
+```
+PF (SQ IT)* AT R C
+```
+```SQ IT``` and ```AT R C``` in their binary form are represented by 8 bytes each.
+
+Thanks to this kind of keys, all the instances of a series can be registered within a unique key-value database.
  
-#### textual representation
-
-Numbering is written in a byte chain of hexadecimals prefixed by padding zeros so that it is always represented with eight characters. For readability, a "_" (underscore) joins the rank prefix to the tag. 
-
-For example, the item_tag chain 00000001_aaaaaaaa.00000002_bbbbbbbb refers to the attribute tagged bbbbbbbb of the second item of the root sequence attribute tagged aaaaaaaa of the dataset of the first instance within the LSM-Tree database.
-
-#### binary representation
-
-A four byte chain is used for that. In relation to the textual representation, two adjacent hexadecimals are perfectly represented by one byte.
-
-## vr suffix
-
-We add a two byte suffix to the item-tag chain, in order to precise de datatype of the value.
-
-In the textual representation of the key, a "-" (hyphen) joins the item-tag chain with the the two capitalized letters of the VR. In the binary one, there is just two ascii bytes at the end of the byte chain.
 
 ### Sequences and items delimitations
 
-With the purpose of simplifying the serialization into binary DICOM, we also materialize each item start, item end and sequence end of the dataset as if they were attributes. To make it possible, we created 3 private vr.
-- SQ start      : 0000
-- item start tag: [itemnro]_00000000-++
-- item end tag  : [itemnro]_ffffffff---
-- SQ end        : ffff
+With the purpose of simplifying the serialization into binary DICOM, we also materialize each item start, item end and sequence end of the dataset as if they were attributes. To make it possible, we created 4 private representations vr.
+```
+- SQ start      :               R=0x0000 C=0x0000
+- item start tag: AT=0x00000000 R=0x2B2B C=0x0000
+- item end tag  : AT=0xFFFFFFFF R=0x5F5F C=0x0000
+- SQ end        :               R=0xFFFF C=0x0000
+```
+0x2B2B in ASCII is ++
+0x5F5F in ASCII is --
 
-
-Example: Sequence with an empty item (represented with a 00000000 tag) and an item with contents :
-   * 00000001_aaaaaaaa-0000
-   * 00000001_aaaaaaaa.00000001_00000000-++
-   * 00000001_aaaaaaaa.00000001_ffffffff---
-   * 00000001_aaaaaaaa.00000002_00000000-++
-   * 00000001_aaaaaaaa.00000002_bbbbbbbb-LO
-   * 00000001_aaaaaaaa.00000002_ffffffff---
-   * 00000001_aaaaaaaa-ffff
+Example: Sequence with an empty item and an item with contents :
+   * aaaaaaaa-00000000
+   * aaaaaaaa.00000001_00000000-2B2B0000
+   * aaaaaaaa.00000001_FFFFFFFF-5F5F0000
+   * aaaaaaaa.00000002_00000000-2B2B0000
+   * aaaaaaaa.00000002_bbbbbbbb-44410000
+   * aaaaaaaa.00000002_FFFFFFFF-5F5F0000
+   * aaaaaaaa-FFFF0000
 
 
 ### Range selection
 
-Within the key ordered list, range selection is apropriate to select DICOM objects. A specific range selection, the sharedPrefix one is very usefull for:
-- groups (group 0002, group 0010, private groups (odds with the exception of 0001,0003,0005,0007,FFFF
+The key ordered list allows for range selection. A specific range selection type, the sharedPrefix one is usefull for the sellection of:
+- groups  (group 0002, group 0010, private groups (odds with the exception of 0001,0003,0005,0007,FFFF
 - sequence contents (all the items). Also works for encapsulated sequences
 - item contents 
-- attributes, when the VR is unknown
 
 
-## Value formats
+## lazy parsing and value format
 
-Rocksdb stores the value as a byte chain. This is ideal for binary contents
+We register values as are in the binary DICM representation (including padding), that is as a byte chain. 
 
-The last four bytes of the key inform about the DICOM format of the value:
-- 2 ascii bytes copian el vr
-- 2 bytes indican el repertoire or los repertoires (charset) que aplican.
+Our parsing is lazy. value parsing is differed until representation needs. This optimizes the parsing process, since many attributes will never be represented, which implies that their value doesn´t need to be parsed.
 
-We keep the values exactly as in DICOM binary, including paddings. This allows for fast parsing and serialization, since for each attribute value seize only needs to be computed before copying it as is.
+Another benefit of lazy parsing is that serialization of the values is merely a copy operation.
+
 
 
 
