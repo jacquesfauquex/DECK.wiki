@@ -26,7 +26,7 @@ We call this new representation **"DICOM Contextualized Key-Values"**.
 The contextualizedKey-values representation can still be translated back and forth from and to the already existing binary, XML and JSON representations of DICOM datasets. It has been designed to easily serialize to anyone of the three others.
 
 
-## implementation of the "ascending order" rule
+## Implementation of the "ascending order" rule
 
 In DICOM representations, the attributes shall be ordered in tag ascending order within the base dataset (and also within any encapsulated dataset). 
 
@@ -41,7 +41,7 @@ Such serialization makes ordering tags difficult, because it implies permuting t
 So our internal model of a tag is a chain of 4 bytes ordered GgUu.
 
 
-## key formation 
+## Key formation 
 
 ﻿### SQ IT
 
@@ -111,7 +111,7 @@ The key ordered list allows for range selection. A specific range selection type
 - item contents 
 
 
-## lazy parsing and value format
+## Lazy parsing and value format
 
 We register values as are in the binary DICM representation (including padding), that is as a byte chain. 
 
