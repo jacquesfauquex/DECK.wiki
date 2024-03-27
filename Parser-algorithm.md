@@ -1,17 +1,17 @@
-# DCKV-rocksdb: algoritmo de un parseo perezoso (lazy parsing)
+# DCKV: algoritmo de un parseo perezoso (lazy parsing)
 
-DCKV-rocksdb parsea exclusivamente la succesión de atributos, items y datasets desde un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todos los transfer syntax comprimidos) y crea los key-value con key y value de tipo bytechain dentro de un hashmap rust, una base de datos rocksdb o similares.
+DCKV parsea exclusivamente la succesión de atributos, items y datasets desde un stream DICOM explicit little endian (o transfer syntaxis derivados como lo son todos los transfer syntax comprimidos) y crea los key-value con key y value de tipo bytechain dentro de un hashmap o DB KV.
 
-El tipo bytechain de los valores permite copiarlos directamente de DICM binario a base de datos, sin análisis de dichos valores. Tal análisis (segundo nivel de parseo no contemplado dentro de DCKV-rocksdb parser) queda reservado para la serialización, cuando fuese necesario.
+El tipo bytechain de los valores permite copiarlos directamente de DICM binario a base de datos, sin análisis de dichos valores. Tal análisis (segundo nivel de parseo no contemplado dentro del parser) queda reservado para la serialización, cuando fuese necesario.
 
 
 ## Casos de uso ejemplos
 
 ### segundo nivel de parseo innecesario
-Queremos corregir el PatientID. Parseamos, sobreescribimos el value de key 00100010PN dentro de rocksdb y serializamos, copiando de vuelta los bytechain de valores tales cuales como habían sido guardados.
+Queremos corregir el PatientID. Parseamos, sobreescribimos el value de key 00100010PN y serializamos, copiando de vuelta los bytechain de valores tales cuales como habían sido guardados.
 
 ### segundo nivel de parseo necesario
-Queremos obtener una representación json del dataset. Parseamos, y luego iteramos rocksdb. los dos últimos bytes del key indican una eventual encapsulación o el vr del atributo. En base al vr, se transforma el contenido binario del value en string, number, base64 o lo que corresponda en la representación json.
+Queremos obtener una representación json del dataset. Parseamos, y luego iteramos. los dos últimos bytes del key indican una eventual encapsulación o el vr del atributo. En base al vr, se transforma el contenido binario del value en string, number, base64 o lo que corresponda en la representación json.
 
 
 ## Lexico
@@ -81,7 +81,7 @@ largo uint   | | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx (value)
 
 # Arquitectura general
 
-Mediante INPUT stream, DCKV recibe los objetos DICM en memoria y libera la misma apenas el resultado del parseo este escrito a rocksdb.
+Mediante INPUT stream, DCKV recibe los objetos DICM en memoria y libera la misma cuando el resultado del parseo este escrito a SSD.
 
 La aplicación está diseñada para recibir más de un objeto en cada request. Este diseño requiere una gestión fina de los procesos para preservar dos aspectos:
 - un tiempo de respueta al request acotado a lo mínimo
@@ -91,8 +91,8 @@ La aplicación está diseñada para recibir más de un objeto en cada request. E
 En función del tipo de input subdividimos la aplicación en 4 categorias de componentes:
 - stream demultiplexer
 - hashmap parser
-- rocksdb series proxy manager
-- series rocksdb writer
+- series proxy manager
+- series writer
 
 ---
 
@@ -105,7 +105,7 @@ Se trata de la entrada dentro del workflow. Definimos varios componentes alterna
 - folders and DICMfiles reader por referencia
 - DIMSE storescp
 
-En todos casos, se crea un stream para cada objeto DICM recortado del preámbulo. Luego se llama por closure a series rocksdb writer, que empieza llamando a hashmap parser por closure igualmente, y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. Los llamados a writer y a parser, siendo closures, permiten paralelización.
+En todos casos, se crea un stream para cada objeto DICM recortado del preámbulo. Luego se llama a series writer, que empieza llamando a hashmap parser igualmente, y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. 
 
 ---
 
@@ -129,16 +129,16 @@ OUTPUT :
 
 ---
 
-## rocksdb series proxy manager
+## series proxy manager
 
 Se trata de una clase de tipo singleton https://docs.rust-embedded.org/book/peripherals/singletons.html con 3 metodos:
-- getHandler(rootdir, studyIUID, seriesIUID)  verifica si rocksdb para esta serie está abierto y si no, crea y abre rocksdb. Incrementa el contador de usuarios para este rocksdb.
+- getHandler(rootdir, studyIUID, seriesIUID)  verifica si esta serie está abierto y si no, la crea y abre. Incrementa el contador de usuarios para esta serie.
 - put(handler, key, value)
-- dropHander(handler) decrementa la cantidad de usuarios, y si llega a cero, cierra rocksdb
+- dropHander(handler) decrementa la cantidad de usuarios, y si llega a cero, cierra la db de serie
 
 ---
 
-## series rocksdb writer
+## series writer
 
 INPUT :
 
@@ -149,8 +149,8 @@ INPUT :
 
 PROCESO :
 
-- analiza los ultimos atributos y los escribe a rocksdb
-- si no hay falla, itera los key value del hashmap, ajusta los keys y escribe el resultado al rocksdb
+- analiza los ultimos atributos y los escribe a serie
+- si no hay falla, itera los key value del hashmap, ajusta los keys y escribe el resultado
 
 OUTPUT : 
 - un unsigned int igual a dúobytechain si se escribió correctamente. Sino FFFFFFFF
@@ -160,13 +160,13 @@ OUTPUT :
 # Integración de las 4 categorias de componentes
 
 stream demultiplexer (main)
-- inicia singleton rocksdb series proxy manager 
+- inicia singleton series proxy manager 
 - loop DICMs
-   - closure series rocksdb writer
+   - series writer
       - hashmap parser (recursive)
       - pide handler rocksbd series
       - trata pixel,firma,trailing attributes
-      - replica hashmap a rocksdb
+      - replica hashmap a ssd
       - drop handler
 
 ---
