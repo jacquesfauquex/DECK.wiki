@@ -30,8 +30,8 @@ Las ventajas de este modelo son:
 
 ## Caracteristicas de KVDB útiles para DCKV
 
-- keys y values son byte streams
-- keys están sorteados y permiten delimitar rangos, que se visitan por iterator
+- keys y values son byte chains
+- keys sorteados Permite delimitar rangos, que se visitan por iterador.
 - particionado lógico en varias DBs (por ejemplo "column family" https://github.com/facebook/rocksdb/wiki/Column-Families). Cuando se abre la base en lectura, se puede seleccionar cuales column family abrir. No es obligatorio abrir todas.
 - optimización gracias a escritura por lotes de key-values creados en memoria (transacciónes). La capacidad de introspección y edición de transacciones antes del COMMIT es útil.
 
@@ -61,7 +61,7 @@ Por ejemplo:
   - default: todo los otros atributos. En caso que la clasificación dentro de una categoría no sea exhaustiva, no tendría consecuencias graves, porque el atributo no categorizado se encontraría en la categoría de todo lo no categorizado.
     
   
-#### Nota:
+Nota:
   
 Una serie puede:
 - contener ni nativo ni encapsulado. Por ejemplo serie de CDA encapsulado
