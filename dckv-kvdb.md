@@ -33,7 +33,9 @@ Las ventajas de este modelo son:
 - keys y values son byte chains
 - keys sorteados Permite delimitar rangos, que se visitan por iterador.
 - particionado lógico en varias DBs (por ejemplo "column family" https://github.com/facebook/rocksdb/wiki/Column-Families). Cuando se abre la base en lectura, se puede seleccionar cuales column family abrir. No es obligatorio abrir todas.
-- optimización gracias a escritura por lotes de key-values creados en memoria (transacciónes). La capacidad de introspección y edición de transacciones antes del COMMIT es útil.
+- posibilidad de editar las DB integralmente en memoria (memcache) antes de su escritura a SSD.
+- optimización gracias a escritura por lotes de key-values creados en memoria (transacciones).
+
 
 
 ## KVDB y pipeline de parseo
