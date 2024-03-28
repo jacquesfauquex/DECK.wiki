@@ -1,6 +1,6 @@
-# dckv kvdb
+# dicm > dckv kvdb
 
-## parser
+## parser in and out
 
 Un parseador lee un formato complejo de datos y metadatos y lo transforma en otro más fácil de usar en memoria. Lo deserializa haciendo acesible cada átomo de data o metadata desde un índice en memoria. La forma genérica de tal índice es el formato key-value (KV). Pero en razón de la profundidad de la metadata DICOM (atributos que contienen dataset), otras opciones fueron elegidas.
 
@@ -59,3 +59,38 @@ Una serie puede:
 - contener nativo
 - contener encapsulado
 - contener ambos nativo y encapsulado (pero cuando se serializa se usará o nativo o encapsulado)
+
+
+
+## workflow
+
+- parseo hasta (0002,0010) : 3 atributos en variables
+  
+  - verificar (0002,0010) "Transfert Syntax" implicit o big -> abortar
+    
+  - verificar (0002,0003) "SOP Instance" pre-existente en file system: ¿qué hacer?
+    
+  - en función de (0002,0002) "SOP Class":
+    
+    - CDA,SR,KOS:
+       - creación db serie
+       - copia atributos (0002,0002), (0002,0003), (0002,0010) a serie
+       - parseo con handlers de db (series, series, series, series, series, series)
+       - coerción
+       - commit
+       - move a DONE/date/studyUID/mod/seriesUID/
+
+
+
+    - otro:
+       - creación db series, canvas, native, encap, default, private      
+       - copia atributos (0002,0002), (0002,0003) a default
+       - copia de (0002,0010) a canvas
+       - parseo con handlers de db (series, canvas, native, encap, default, private)
+       - coerción
+       - compresión
+       - elimination bases vacias
+       - commit
+       - move a DONE/date/studyUID/mod/seriesUID/
+
+
