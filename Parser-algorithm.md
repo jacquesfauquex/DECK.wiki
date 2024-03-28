@@ -83,16 +83,21 @@ largo uint   | | GGgg | UUuu | V_R_ | 0000 | xxxxxxxx (value)
 
 Mediante INPUT stream, DCKV recibe los objetos DICM en memoria y libera la misma cuando el resultado del parseo este escrito a SSD.
 
-La aplicación está diseñada para recibir más de un objeto en cada request. Este diseño requiere una gestión fina de los procesos para preservar dos aspectos:
+El diseño debe soportar recibir:
+- varias requests simultaneas
+- más de un objeto en cada request
+- varios paquetes para completar el objeto 
+
+Este diseño requiere una gestión fina de los procesos para preservar dos aspectos:
 - un tiempo de respueta al request acotado a lo mínimo
 - respuesta que confirme que cada uno de los objetos fue recibido correctamente, o no.
 - uso optimizado de la memoria y de los núcleos a disposición.
 
-En función del tipo de input subdividimos la aplicación en 4 categorias de componentes:
-- stream demultiplexer
-- hashmap parser
-- series proxy manager
-- series writer
+Identificamos varios componentes que tienen que colaborar para implementar la solución completa:
+- stream demultiplexer, que permite varias conexiones simultaneas, derivadas a sockets distintos, cada uno gestionado un socket privado desde fork propio.
+- stream slicer, que separa el stream en sop instances
+- socket reader acoplado al parser de sop instances
+- series multiplexer, que crea los objetos series finales para su integración en el pacs.
 
 ---
 
@@ -105,87 +110,4 @@ Se trata de la entrada dentro del workflow. Definimos varios componentes alterna
 - folders and DICMfiles reader por referencia
 - DIMSE storescp
 
-En todos casos, se crea un stream para cada objeto DICM recortado del preámbulo. Luego se llama a series writer, que empieza llamando a hashmap parser igualmente, y en función de la respuesta del mismo, se consolida una respuesta al usuario precisando si se pudo parsear, o no. 
-
----
-
-## hashmap parser
-
-INPUT : 
-- stream DICM recortado del preámbulo
-- baseoffset en el dúobytechain desde adonde parsear
-- itemlength
-- lastdatasettag
-- keyprefix
-- referencia a un hashmap al cual se puede escribir nuevos key-value
-- referencia a error offset y mensaje
-
-PROCESO :
-- parseo del dataset
-- recursion en caso de atributo SQ con item no vacio
-
-OUTPUT : 
-- un unsigned int precisando el offset del primer byte siguiendo la parte ya parseada. si offset es inferior o igual a length, se parseó correctamente.
-
----
-
-## series proxy manager
-
-Se trata de una clase de tipo singleton https://docs.rust-embedded.org/book/peripherals/singletons.html con 3 metodos:
-- getHandler(rootdir, studyIUID, seriesIUID)  verifica si esta serie está abierto y si no, la crea y abre. Incrementa el contador de usuarios para esta serie.
-- put(handler, key, value)
-- dropHander(handler) decrementa la cantidad de usuarios, y si llega a cero, cierra la db de serie
-
----
-
-## series writer
-
-INPUT :
-
-- referencia al handler series rocksbd para comunicación con el hashmap
-- rootdir (o empty string)
-- stream a partir del atributo pixel
-- referencia a error offset y mensaje 
-
-PROCESO :
-
-- analiza los ultimos atributos y los escribe a serie
-- si no hay falla, itera los key value del hashmap, ajusta los keys y escribe el resultado
-
-OUTPUT : 
-- un unsigned int igual a dúobytechain si se escribió correctamente. Sino FFFFFFFF
-
----
-
-# Integración de las 4 categorias de componentes
-
-stream demultiplexer (main)
-- inicia singleton series proxy manager 
-- loop DICMs
-   - series writer
-      - hashmap parser (recursive)
-      - pide handler rocksbd series
-      - trata pixel,firma,trailing attributes
-      - replica hashmap a ssd
-      - drop handler
-
----
-
-# método ignorebeforetag()
-
-agregarmos un metodo ignorebeforetag() paralelo a parse(), con los mismos parametros por referencia, que permite ignorar atributos entre el atributo actual y otro. ignorar puede ser usado para búsqueda. Pueden encadenarse varios ignorebeforetag() y parse() para obtener una subselección de atributos.
-
-```
-BOOL ignorebeforetag(
-           uint8_t *keybytes,
-           uint8 keydepth,
-           BOOL readfirstattr,
-           uint8_t *valbytes,
-           NSInputStream *stream,
-           uint64 *idx,
-           uint32 beforebyte,
-           uint32 beforetag,
-           NSError *error
-           )
-```
-
+En todos casos, se crea un stream para cada objeto DICM recortado del preámbulo. Luego se llama a un parser correspondiente
