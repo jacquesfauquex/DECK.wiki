@@ -32,21 +32,10 @@ Las ventajas de este modelo son:
 
 - keys y values son byte chains
 - keys sorteados Permite delimitar rangos, que se visitan por iterador.
-- particionado lógico en varias DBs (por ejemplo "column family" https://github.com/facebook/rocksdb/wiki/Column-Families). Cuando se abre la base en lectura, se puede seleccionar cuales column family abrir. No es obligatorio abrir todas.
+- particionado lógico en varias DBs (DBs, o categories o "column family" https://github.com/facebook/rocksdb/wiki/Column-Families). Cuando se abre la base en lectura, se puede seleccionar cuales column family abrir. No es obligatorio abrir todas.
 - posibilidad de editar las DB integralmente en memoria (memcache) antes de su escritura a SSD.
-- optimización gracias a escritura por lotes de key-values creados en memoria (transacciones).
+- Una base de datos está materializada por un directorio dentro de un sistema de archivos. El parametro para abrir una base de datos es su ubicación dentro del sistema de archivos. Es posible abrir la db desde una reubicación.
 
-
-
-## KVDB y pipeline de parseo
-
-- El parseo pasa por una o más etapas segun el producto que se quiere generar (mono o multi categorias)
-- El origen es un archivo DICOM binario explicit little endian o comprimido (similar a explicit little endian)
-- En caso de multi categorias, se escribe el resultado dentro de un KVDB serie DICOM con varias DB, para separar los atributos en categorias. Agrega un poco de complejidad al procesamiento, pero con potencial importante para optimizaciones futuras. 
-
-Por ejemplo: 
-- los atributos privados no necesitan pasar a un visualizador html5. 
-- Un pacs no necesita guardar los datos del paciente, del estudio o de la serie repetidos en cada una de las instancias de un estudio. 
 
 ### Definimos las categorias siguientes:
      
@@ -70,22 +59,3 @@ Una serie puede:
 - contener nativo
 - contener encapsulado
 - contener ambos nativo y encapsulado (pero cuando se serializa se usará o nativo o encapsulado)
-
-
-## ubicación
-
-Una base de datos está materializada por un directorio dentro de un sistema de archivos. El parametro para abrir una base de datos es su ubicación dentro del sistema de archivos. Es posible mover un directorio de base de datos a otra ubicación y luego abrirla desde esta nueva ubicación. Usamos esta posible movilidad de la DB en nuestro workflow.
-
-
-# Workflow parseo escritura KVDB
-
-1. Apertura KVDB en ubicación temporaria
-2. Creación en memoria de DBs KVDB default, privado, serie
-3. Parseo hasta (0042,0015) repartido dentro de las column families
-4. Chequeo si KVDB ya existe para la serie
-5. En caso que sí, verificación e integración de lo ya parseado
-6. Según los casos creación o no de DBs canvas, nativo, encapsulado
-7. Parseo resto de la instancia
-8. Escritura memoria
-9. Cierre DBs
-10. En caso de serie nueva, Reubicación definitiva del directorio base de datos
