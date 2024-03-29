@@ -16,7 +16,7 @@ Identificamos varios componentes que tienen que colaborar para implementar la so
 - stream demultiplexer, que permite varias conexiones simultaneas, derivadas a sockets distintos, cada uno gestionado un socket privado desde fork propio.
 - stream slicer, que separa el stream en sop instances
 - socket reader acoplado al parser de sop instances
-- series multiplexer, que crea los objetos series finales para su integración en el pacs.
+- series multiplexer, que crea los objetos series finales, con eventuales coerciones y compresiones para su integración en el pacs.
 
 ---
 
@@ -28,5 +28,3 @@ Se trata de la entrada dentro del workflow. Definimos varios componentes alterna
 - folders and DICMfiles reader
 - folders and DICMfiles reader por referencia
 - DIMSE storescp
-
-En todos casos, se crea un stream para cada objeto DICM recortado del preámbulo. Luego se llama a un parser correspondiente
