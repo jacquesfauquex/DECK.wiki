@@ -62,7 +62,7 @@ Una serie puede:
 
 
 
-## workflow
+## workflow de recepción inicial, sin coerción ni compresión
 
 - parseo hasta (0002,0010) : 3 atributos en variables
   
@@ -76,9 +76,8 @@ Una serie puede:
        - creación db serie
        - copia atributos (0002,0002), (0002,0003), (0002,0010) a serie
        - parseo con handlers de db (series, series, series, series, series, series)
-       - coerción
        - commit
-       - move a DONE/date/studyUID/mod/seriesUID/
+       - move a DONE/date/mod/aetSource/studyUID/seriesUID/
 
 
 
@@ -87,10 +86,8 @@ Una serie puede:
        - copia atributos (0002,0002), (0002,0003) a default
        - copia de (0002,0010) a canvas
        - parseo con handlers de db (series, canvas, native, encap, default, private)
-       - coerción
-       - compresión
        - elimination bases vacias
        - commit
-       - move a DONE/date/studyUID/mod/seriesUID/
+       - move a DONE/date/mod/aetSource/studyUID/seriesUID/
 
 
