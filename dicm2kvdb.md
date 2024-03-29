@@ -88,4 +88,4 @@ Una serie puede:
        - commit
        - move a IN/aetDest/aetSource/date/studyUID/mod_seriesUID/sopinstanceUID.mdbx
 
-- en output, se entrega la ruta del archivo creado, un mensaje de error. Si el llamado a dicm2kvdb espera una respuesta, por ejemplo confirmación de recepción, la obtiene lo más rápidamente posible, dado que el parseo está incorporado al proceso de escritura a SSD y que no se procede en esta etapa ni a coerción ni a compresión.
+- en output, se entrega la ruta del archivo creado, o un mensaje de error, empezando por "ERROR". Si el llamado a dicm2kvdb espera una respuesta, por ejemplo confirmación de recepción, la obtiene lo más rápidamente posible, dado que el parseo está incorporado al proceso de escritura a SSD y que no se procede en esta etapa ni a coerción ni a compresión.
