@@ -1,4 +1,4 @@
-# Arquitectura general
+# PACS DCKV series: modulos de recepción
 
 Mediante INPUT stream, DCKV recibe los objetos DICM en memoria y libera la misma cuando el resultado del parseo este escrito a SSD.
 
