@@ -1,4 +1,4 @@
-# dicm > dckv kvdb
+# dicm2kvdb
 
 ## parser in and out
 
@@ -79,8 +79,6 @@ Una serie puede:
        - commit
        - move a DONE/date/aetDest/aetSource/studyUID/mod_seriesUID/sopinstanceUID.mdbx
 
-
-
     - otro:
        - creación db series, canvas, native, encap, default, private      
        - copia atributos (0002,0002), (0002,0003) a default
@@ -90,4 +88,4 @@ Una serie puede:
        - commit
        - move a DONE/date/aetDest/aetSource/studyUID/mod_seriesUID/sopinstanceUID.mdbx
 
-
+- en output, se entrega la ruta del archivo creado, un mensaje de error. Si el llamado a dicm2kvdb espera una respuesta, por ejemplo confirmación de recepción, la obtiene lo más rápidamente posible, dado que el parseo está incorporado al proceso de escritura a SSD y que no se procede en esta etapa ni a coerción ni a compresión.
