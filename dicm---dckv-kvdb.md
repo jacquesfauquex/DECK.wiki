@@ -77,7 +77,7 @@ Una serie puede:
        - copia atributos (0002,0002), (0002,0003), (0002,0010) a serie
        - parseo con handlers de db (series, series, series, series, series, series)
        - commit
-       - move a DONE/date/mod/aetSource/studyUID/seriesUID/
+       - move a DONE/date/aetDest/aetSource/studyUID/mod_seriesUID/sopinstanceUID.mdbx
 
 
 
@@ -88,6 +88,6 @@ Una serie puede:
        - parseo con handlers de db (series, canvas, native, encap, default, private)
        - elimination bases vacias
        - commit
-       - move a DONE/date/mod/aetSource/studyUID/seriesUID/
+       - move a DONE/date/aetDest/aetSource/studyUID/mod_seriesUID/sopinstanceUID.mdbx
 
 
