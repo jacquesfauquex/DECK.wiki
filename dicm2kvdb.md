@@ -39,17 +39,15 @@ Las ventajas de este modelo son:
 
 ### Definimos las categorias siguientes:
      
-  - privado: atributos de grupo impar, privados
+  - PRIVATE: atributos de grupo impar, privados
     
-  - serie: atributos de nivel paciente estudio y serie y sop (grupo2), comunes a todas las instancias. Agregamos en esta categoria los atributos de nivel instancia de objectos SR y encapsulatedCDA, de tal forma que dichos objetos esten completamente accesibles desde una sola column family.
+  - SERIES: atributos de nivel paciente estudio y serie, comunes a todas las instancias. Agregamos en esta categoria los atributos de nivel instancia de objectos SR y encapsulatedCDA, de tal forma que dichos objetos esten completamente accesibles desde una sola column family.
     
-  - canvas: atributos de presentación de la imagen en un canvas (columnas, profundidad, ventana, etc...).
+  - NATIVE: atributos específicos de la representación nativa (bitmap) de la imagen, incluyendo el atributo 7FE0,0010 de pixeles cuando el contenido es copiado
     
-  - nativo: atributos específicos de la representación nativa (bitmap) de la imagen, incluyendo el atributo 7FE0,0010 de pixeles cuando el contenido es copiado
-    
-  - encapsulado: alternativa a nativo para las imágenes en sintaxis de transferencia comprimida. Los fragmentos van en otra categoria específica. 
+  - FRAGMENTS: alternativa a NATIVE para las imágenes en sintaxis de transferencia comprimida.
                 
-  - default: todo los otros atributos. En caso que la clasificación dentro de una categoría no sea exhaustiva, no tendría consecuencias graves, porque el atributo no categorizado se encontraría en la categoría de todo lo no categorizado.
+  - DEFAULT: todo los otros atributos. En caso que la clasificación dentro de una categoría no sea exhaustiva, no tendría consecuencias graves, porque el atributo no categorizado se encontraría en la categoría de todo lo no categorizado. Cuando se usa una sola categoria, es DEFAULT.
     
   
 Nota:
