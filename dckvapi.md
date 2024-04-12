@@ -1,19 +1,43 @@
 # dckvapi
 
-El modelo de parseo DCKV es una especialización del modelo KV (key value).
+El modelo de parseo DCKV es una especialización del modelo genérico key-value.
 
-Es independiente del modelo KV de una base de datos KVDB o de un transformnador KVT que reciba la información parseada.
+DCKV es independiente de cualquier modelo específico de bases de datos KVDB o de transformnadores KVT que reciban la información parseada.
 
-Con voluntad de modularización y uso múltiple del código, definimos un API (Aplication Programming Interface) genérico que pemita el interfaz con la mayoría posible de KVDB y KVT. Tiene la forma de un header C con prototipos de funciones. Cualquier KVDB o KVT que implemente estas funciones puede acoplarse al parser.
+Con objetivo de modularización y uso múltiple del código, definimos un API (Aplication Programming Interface) genérico que pemita el interfaz con la mayoría de KVDB y KVT. El API tiene la forma de un header C listando prototipos de funciones. Cualquier KVDB o KVT que implemente estas funciones puede acoplarse al parser.
 
 Cada función del API retorna:
-* 1 para decir que la operación no generó errores
-* 0 para decir que hubo error
+* 1 en caso de operación exitosa
+* 0 en caso de operación fallida
 
-Un KVDB o KVT que no usa tal o cual función del API puede implementar con una sola linea devolviendo el valor 1.
+Un KVDB o KVT para el cual no es necesaria tal o cual función del API puede implementarla con una sola linea de código, devolviendo el valor 1.
 
-dckvapi define las operaciones necesarias para la creación de contenido parseado (o sea la C del conjunto de operaciones CRUD).
-Adicionalmente, podrá definir operaciones U (Update) y D (Delete), pero no son de implementación obligatoria. El parser no las invoca.
+dckvapi define:
+- OBLIGATORIO: la creación de contenido parseado (o sea la C del conjunto de operaciones CRUD).
+- OPCIONAL:    operaciones U (Update) y D (Delete). El parser no invoca estas últimas.
+
+## Función principal
+
+```
+bool appendkv(
+              uint8_t            *kbuf,    //keychain buffer de 0xFF bytes
+              int                klen,     //largo de la keychain
+              BOOL               vll,      //vr de largo definido en los bytes 8-11 del atributo, o no
+              enum kvVRcategory  vrcat,    //categoriza los VR en menos grupos en función de los requerimientos de representación
+              NSString           *vurl,    //url de origen de los datos. Junto con vloc y vlen, permite construir referencias a datos sin copia de los mismos
+              unsigned long long vloc,     //índice del principio del valor del atributo en el stream
+              unsigned long      vlen,     //largo predefinido del valor
+              NSInputStream      *vstream, //cuando la referencia está presente, el valor todavía no fue leído desde el stream
+              uint8_t            *buFFFF   //búffer de 0xFFFF bytes que contiene el valor (cuando vstream es nulo) o queda a disposición en caso de vstream referenciado
+              );
+```
+
+- requiere que todas las enmiendas esten clasificadas por key ascendientes
+- vStream permite pipe que el implementador de API puede aprovechar para evitar copias. mdbx parece permitir esta opción.
+- buFFFF es un búfer de 0xFFFF bytes recibido por referencia, útil para la lectura del stream. Su dimensión corresponde al tamaño máximo de atributos de tipo vl. Gracias al uso repetido del mismo búfer, evita repetidas allocaciones de memoria para nuevos búfers. Cuando se pasa nil al argumento vStream, buFFFF contiene el valor de v.
+
+
+## otras funciones del API:
 
 dcmvapi define 3 tipos de operaciones:
 - tx (transaction)
@@ -41,40 +65,4 @@ bool canceltx(void);
 bool createdb(enum kvDBcategory kvdb);//0 -> no se creó, o ya existe, always kvCoerce mode
 bool reopendb(enum kvDBcategory kvdb);//0 -> no estaba abierto o no se pudo reabrir
 bool existsdb(enum kvDBcategory kvdb);
-```
-
-- cw (creation write)
-
-operaciones exclusivas para creación no categorizada
-
-requiere que todas las enmiendas este clasificadas por key ascendientes
-
-```
-bool appendkv(
-              uint8_t            *kbuf,
-              int                klen,
-              BOOL               vll,
-              enum kvVRcategory  vrcat,
-              NSString           *vurl,
-              unsigned long long vloc,
-              unsigned long      vlen,
-              NSInputStream      *vstream,
-              uint8_t            *buFFFF
-              );
-```
-   - appendkv uses vStream y puede cargarlo directamente en el buffer de la db
-
-   - buFFFF es un búfer de 0xFFFF bytes útil para la lectura del stream en otros tipos de implementaciones. Su dimensión corresponde al tamaño máximo de atributos de tipo vl. si vStream is nil, buFFFF contains the data of v
-
-
-```
-bool appendk8v(
-               uint64             k8,
-               BOOL               vll,
-               enum kvVRcategory  vrcat,
-               NSString           *vurl,
-               unsigned long long vloc,
-               unsigned long      vlen,
-               uint8_t            *vbuf
-               );
 ```
