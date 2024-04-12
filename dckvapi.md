@@ -39,8 +39,10 @@ bool appendkv(
 
 ## otras funciones del API:
 
-dcmvapi define 3 tipos de operaciones:
-- tx (transaction)
+dcmvapi define 4 tipos de operaciones. No incluye operaciones de lecturade kv.
+
+
+### tx (transaction)
 
 ```
 bool urltx(char* url);
@@ -59,10 +61,13 @@ bool canceltx(void);
 ```
    - anula y finaliza la transacción. Si la implementación pospone la aplicación de las operaciones hasta la validación, estas no se aplicarán y quedarán perdidas.
 
-- db (tabla)
+### db (tabla)
 
 ```
 bool createdb(enum kvDBcategory kvdb);//0 -> no se creó, o ya existe, always kvCoerce mode
 bool reopendb(enum kvDBcategory kvdb);//0 -> no estaba abierto o no se pudo reabrir
 bool existsdb(enum kvDBcategory kvdb);
 ```
+### cw(create write) obligatorio
+
+### ow ((re)opened write) opcional
