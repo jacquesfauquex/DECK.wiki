@@ -42,6 +42,24 @@ https://nng.nanomsg.org/man/v1.7.3/index.html
 
 ---
 
+websocket
+
+https://www.rfc-editor.org/rfc/rfc6455
+https://http.dev/ws
+https://developer.mozilla.org/en-US/docs/Web/API/WebSocket
+https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/Writing_WebSocket_servers
+https://www.rfc-editor.org/rfc/rfc8441.html
+https://www.rfc-editor.org/rfc/rfc9220.html
+
+para comunicar con navegador por http1,2,3
+https://github.com/najamelan/ws_stream_wasm?tab=readme-ov-file
+
+rust
+https://docs.rs/ws_stream_wasm/latest/ws_stream_wasm/
+https://github.com/snapview/tungstenite-rs
+http://websockets-rs.github.io/rust-websocket/doc/websocket/index.html
+---
+
 ## stream demultiplexer
 
 Se trata de la entrada dentro del workflow. Definimos varios componentes alternativos según el modo de entrada:
