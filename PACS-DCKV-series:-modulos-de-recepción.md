@@ -1,22 +1,44 @@
 # PACS DCKV series: modulos de recepción
 
-Mediante INPUT stream, DCKV recibe los objetos DICM en memoria y libera la misma cuando el resultado del parseo este escrito a SSD.
-
-El diseño debe soportar recibir:
+contexto complejo:
 - varias requests simultaneas
 - más de un objeto en cada request
 - varios paquetes para completar el objeto 
 
-Este diseño requiere una gestión fina de los procesos para preservar dos aspectos:
+Requiere una gestión fina de los procesos para preservar dos aspectos:
 - un tiempo de respueta al request acotado a lo mínimo
 - respuesta que confirme que cada uno de los objetos fue recibido correctamente, o no.
 - uso optimizado de la memoria y de los núcleos a disposición.
 
-Identificamos varios componentes que tienen que colaborar para implementar la solución completa:
-- stream demultiplexer, que permite varias conexiones simultaneas, derivadas a sockets distintos, cada uno gestionado un socket privado desde fork propio.
-- stream slicer, que separa el stream en sop instances
-- socket reader acoplado al parser de sop instances
-- series multiplexer, que crea los objetos series finales, con eventuales coerciones y compresiones para su integración en el pacs.
+Identificamos varios componentes que tienen que colaborar para implementar una solución completa:
+- socket demultiplexer, que permite varias conexiones simultaneas, derivadas a workers distintos, cada uno gestionado un socket privado desde fork propio.
+- stream slicer, que llama un worker distinto para cada sop instances
+- parser stdin mdbx stdout
+- async series multiplexer, que crea los objetos series finales, con eventuales coerciones y compresiones para su integración en el pacs.
+
+---
+REQREP
+
+https://bravenewgeek.com/a-look-at-nanomsg-and-scalability-protocols/
+
+
+https://github.com/blabaere/scaproust
+
+nng
+
+zeromg es el producto inicial, fue base para nanomsg, ahora reeemplazado por nng mejora y abre a nuevos protocolos
+para gestionar esta orquestación, nng implementa cirtuitos de distribución tales como websocket.
+https://github.com/wishdev/nng/tree/fgets/docs
+https://github.com/wishdev/nng/blob/fgets/docs/man/nng.7.adoc
+https://crates.io/crates/nng
+https://nanomsg.org/v1.1.5/nanomsg.html
+https://nanomsg.org/gettingstarted/index.html
+https://nanomsg.org/rfcs/index.html
+https://nanomsg.org/documentation-zeromq.html
+https://staysail.github.io/nng_presentation/nng_presentation.html
+https://leanpub.com/nngref2e
+https://github.com/wishdev/nng/blob/fgets/docs/man/libnng.3.adoc
+https://nng.nanomsg.org/man/v1.7.3/index.html
 
 ---
 
