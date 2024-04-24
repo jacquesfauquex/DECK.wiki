@@ -1,27 +1,4 @@
-# parse()
-
-## signature
-
-```
-
-parse(
-      uint8_t *keybytes,        //por ref buffer key attritemchain
-      uint8 keydepth,           //        nivel en el buffer key attritemchain de esta recurrencia (múltiples de 8)
-      BOOL readfirstattr        //        indica si los 8 primeros bytes del primer atributo ya están en keybytes, 
-                                //        o si es necesario leerlos desde el stream
-      uint16 keycs,             //        charset de entorno
-      uint8_t *valbytes,        //por ref buffer para valores de tamaño vl
-
-      NSInputStream *stream,    //por ref
-      uint64 *idx,              //por ref (computación artificial de la posición en el stream, desde el cero del inicio)
-      uint32 beforebyte,        //        limite de idx para la secuencia o el item
-      uint32 beforetag,         //        limite por valor de tag
-
-      RocksDB *db,              //por ref
-      NSError *error
-
-      )
-```
+# dicm2dckv
 
 ## lógica de parseo
 
@@ -48,13 +25,13 @@ attr vl      attr vll     SQ
 
 ## Técnica de recursión
 
-- las variables pasadas por referencia son unicas y pueden ser leidas y escritas desde cualquier nivel de la recursión
-- hacemos referencia a un mismo espacio en memoria (por buffer uint8_t, variable y estructura). variable y estructura permiten escribir y leer mucho más facilmente que si pasaba por el acceso a cada byte individualmente desde el buffer uint8_t. por ejemplo struct ele permite acceder a g,G,u,U,r,l del atributo
+- las variables pasadas por referencia son únicas, y pueden ser leidas y escritas desde cualquier nivel de la recursión
+- hacemos referencia a mismos espacios en memoria por punteros buffer uint8_t y struct que apuntan al mismo espacio. El primer puntero sirve para lectura desde stdin y el segundo para análisis. https://stackoverflow.com/questions/19165134/correct-portable-way-to-interpret-buffer-as-a-struct
 
-Por ejemplo el buffer keybytes está referido también por attrstruct y por itemstruct instanciados dentro de una recursión.
+Por ejemplo el buffer kbuf está referido también por attrstruct y por itemstruct instanciados dentro de una recursión.
 
 ```
-keybytes    0 -------- -------- -------- -------- -------- ... 148
+kbuf        0 -------- -------- -------- -------- -------- ... 148
 
 primer nivel
 attrstruct    gGuUrrll
@@ -71,10 +48,10 @@ itemstruct                               gGuUrrll
 ...
 ```
 
-- attrstruct es un slice de 8 bytes del buffer keybytes, que puede servir para lectura de stream. Leimos del stream directamente a attrstruct, rellenando así de a 8 bytes el buffer principal keybytes directamente desde el stream, sin copia secundaría. Es sumamente eficiente en cuanto a memoria. Más aún porque se usa el mismo attrstruct para todos los attrs de un dataset.
+- attrstruct es un slice de 8 bytes del buffer kbuf, que puede servir para lectura de stream. Leimos del stream directamente a attrstruct, rellenando así de a 8 bytes el buffer principal kbuf directamente desde el stream, sin copia secundaría. Es sumamente eficiente en cuanto a memoria. Más aún porque se usa el mismo attrstruct para todos los attrs de un dataset.
 - la existencia de attrstruct e itemstruct permite hacer la transición entre un nivel de recursión y el siguiente dentro de una secuencia. Lo que era itemstruct en un nivel de la recursion pasa a ser attrstruct en el siguiente nivel.
 
-En resumen, el buffer keybytes se modifica permanente a la ocasión del parseo de cada uno de los attributos de todas las profundidades. Se toman fotos fijas de mismo al momento de registrar cada attributo dentro de rocksdb. El key para rocksdb tiene largo de un multiple de 8 bytes (8 para el primer nivel, 16 para el segundo y así sucesivamente).
+En resumen, el buffer kbuf se modifica permanente a la ocasión del parseo de cada uno de los attributos de todas las profundidades. Se toman "instantaneas" fijas de mismo al momento de registrar cada attributo. El key tiene largo de un múltiple de 8 bytes (8 para el primer nivel, 16 para el segundo y así sucesivamente).
 
 ## Categorias de atributos
 
