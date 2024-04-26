@@ -14,7 +14,7 @@ Ambos estos tipos de parseadores implican el uso de mucha memoria y llegan a su 
 
 Proponemos otra opción para la escritura de un parser DICOM: el uso del tradicional modelo KV para registrar el resultado del parseo dentro de una base de datas KV (KVDB). Para tal opción, el key no puede ser estrictamente equivalente al tag de un atributo, sino que compone los tags secuencias del contexto y el tag del atributo. Los detalles del formato de key se encuentran [ahí](.) La presencia del contexto dentro del key es lo que caracteriza este parseador. Por eso, le llamamos DCKV: "DICOM CONTEXTUAL KEY VALUE".
 
-## KVDB LSM-Tree
+## out to KVDB LSM-Tree
 
 Facebook usa LSM-Tree como motor de su base de datos mysql para registrar el "social graph". Hicieron un branch de levelDB y crearon la libraría RocksDB, que usan desde MyRocks Engine como reemplazo de innoDB como motor de Mysql server. La razón de esta ingenieria es que innoDB no aprovecha la velocidad de los SSD. RocksDB hace mejor porque trabaja con bloques (generalmente de 64 MB), el primero de los cuales está en memoria dinámica, el siguiente en memoria pero siendo immutable, listo para copiar a SSD, los 3 siguientes en una primera capa en forma de archivo SST (Sorted String Table) sobre SSD, y luego más archivos SST conteniendo keys de rango más acotado, lo que permite ignorar bloques enteros cuando se busca un key dentro de todos los archivos del árbol almacenado en el SSD. Una explicación más precisa del LSM-Tree se encuentra aquí: https://dev.to/creativcoder/what-is-a-lsm-tree-3d75
 
@@ -45,15 +45,21 @@ Las ventajas de este modelo son:
     
   - NATIVE: atributos específicos de la representación nativa (bitmap) de la imagen, incluyendo el atributo 7FE0,0010 de pixeles cuando el contenido es copiado
     
-  - FRAGMENTS: alternativa a NATIVE para las imágenes en sintaxis de transferencia comprimida.
+  - BASE: alternativa a NATIVE para las imágenes en sintaxis de transferencia comprimida jpeg 2000 lossless
+
+  - FAST: complemento a BASE en caso de 4 niveles de calidad
                 
+  - HRES: complemento a FAST en caso de 4 niveles de calidad
+  
+  - IDEM: complemento a HRES en caso de 4 niveles de calidad
+
   - DEFAULT: todo los otros atributos. En caso que la clasificación dentro de una categoría no sea exhaustiva, no tendría consecuencias graves, porque el atributo no categorizado se encontraría en la categoría de todo lo no categorizado. Cuando se usa una sola categoria, es DEFAULT.
     
   
 Nota:
   
 Una serie puede:
-- contener ni nativo ni encapsulado. Por ejemplo serie de CDA encapsulado
+- contener ni nativo ni fragmentos (base(j2krOneLayerQuality) or base-fast-hres-idem). Por ejemplo serie de CDA encapsulado
 - contener nativo
 - contener encapsulado
 - contener ambos nativo y encapsulado (pero cuando se serializa se usará o nativo o encapsulado)
@@ -68,22 +74,14 @@ Una serie puede:
     
   - verificar (0002,0003) "SOP Instance" pre-existente en file system: ¿qué hacer?
     
-  - en función de (0002,0002) "SOP Class":
-    
-    - CDA,SR,KOS:
-       - creación db serie
-       - copia atributos (0002,0002), (0002,0003), (0002,0010) a serie
-       - parseo con handlers de db (series, series, series, series, series, series)
-       - commit
-       - move a IN/aetDest/aetSource/date/studyUID/mod_seriesUID/sopinstanceUID.mdbx
+  - leer en memoria hasta (0020,000E)
 
-    - otro:
-       - creación db series, canvas, native, encap, default, private      
-       - copia atributos (0002,0002), (0002,0003) a default
-       - copia de (0002,0010) a canvas
-       - parseo con handlers de db (series, canvas, native, encap, default, private)
-       - elimination bases vacias
-       - commit
-       - move a IN/aetDest/aetSource/date/studyUID/mod_seriesUID/sopinstanceUID.mdbx
+    - crear db IN/aetDest/aetSource/date/studyUID/mod_seriesUID/sopinstanceUID.mdbx
 
-- en output, se entrega la ruta del archivo creado, o un mensaje de error, empezando por "ERROR". Si el llamado a dicm2kvdb espera una respuesta, por ejemplo confirmación de recepción, la obtiene lo más rápidamente posible, dado que el parseo está incorporado al proceso de escritura a SSD y que no se procede en esta etapa ni a coerción ni a compresión.
+    - agregar los ultimos atributos a la db
+
+    - commit o cancel
+
+    - cierre db y transacción
+
+   - en output, se entrega la ruta del archivo creado, o un mensaje de error, empezando por "ERROR". Si el llamado a dicm2kvdb espera una respuesta, por ejemplo confirmación de recepción, la obtiene lo más rápidamente posible, dado que el parseo está incorporado al proceso de escritura a SSD y que no se procede en esta etapa ni a coerción ni a compresión.
