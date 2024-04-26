@@ -15,5 +15,5 @@ Los nuevos keys sintéticos empiezan con dos bytes (correspondiente al grupo de 
 - 00 05 XX XX YY YY ZZ ZZ : atributos propios de una instancia
 
 XX XX : short litte endian código que corresponde al sop class uid (00 00 = cdaencapsulated)
-YY YY : short litte endian -32768 <> +32767 correspondiente al nro de serie. Si no existe, se crea uno negativo
+YY YY : short litte endian -32768 <> +32767 correspondiente al nro de serie. Si no existe, se crea uno negativo 0x8000 (-32768 está reservado para cdaencapsulated solicitud.0x8001,2,... reservados para CDA de informe
 ZZ ZZ : short litte endian -32768 <> +32767 correspondiente al nro de instancia
