@@ -1,7 +1,7 @@
-# dicm2dckv+
+# studydicm2dckv
 
-dicm2dckv+ es una extension de dicm2dckv. 
-[dicm2dckv](https://github.com/jacquesfauquex/DICOM_contextualizedKey-values/wiki/dicm2dckv) define los key-value para registrar una instancia DICOM. dicm2dckv+ agrega la posibilidad de registrar todas las instancias de un estudio DICOM dentro de un único listado de key-value.
+studydicm2dckv es una extension de dicm2dckv. 
+[dicm2dckv](https://github.com/jacquesfauquex/DICOM_contextualizedKey-values/wiki/dicm2dckv) define los key-value para registrar una instancia DICOM. studydicm2dckv agrega la posibilidad de registrar todas las instancias de un estudio DICOM dentro de un único listado de key-value.
 
 Se logra vía un prefijo de 8 bytes a cada key, prefijo que permite identificar la serie y la instancia a la cual se refiere el resto del key relativo al atributo.
 
