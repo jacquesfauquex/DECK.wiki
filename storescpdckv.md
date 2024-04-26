@@ -1,4 +1,4 @@
-# storescpdicm2dckv
+# storescpdckv
 
 El parser dicm2dckv opera entre stdin y stdout. Logramos modificar dcmtk storescp de tal forma que, en lugar de escribir las instancias recibidas a archivos de sistema, ahora los hace disponibles por stdout, permitiendo piping a otra aplicación vía memoria.
 
