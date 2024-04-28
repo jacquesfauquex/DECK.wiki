@@ -1,0 +1,3 @@
+#1 GrokImageCompression
+
+Un compresor es un complemento de un parseador serializador DICOM. GrokImageCompression es el mejor de ellos opensource. Kakadu siendo frecuentemente la referencia a nivel comercial, por ejemplo dentro de OsiriX. GrokImageCompression nació de un "crowdfounded project" activamente financiado por Horos / Purview. Alex Bettarini solucionó el desafío de eliminar la dependencia de OsiriX 5.9 opensource al compresor jpeg 2000 kakadu y reemplazarla por una integración del compresor jpeg 2000 openjpeg (de la universidad de Louvain). El contexto era de OsiriX privatizandose y Horos intentando mantener un branch indepdendiente 64 bit. El código de OsiriX era abierto con la excepción de kakadu 64 bit y de una libraría papyrus.
