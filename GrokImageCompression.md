@@ -31,18 +31,16 @@ Preferimos macports a homebrew en razón de compatibilidad con macos versiones 1
 
 # instalación webasembly
 
-Binaryen Emscripten
+[Binaryen Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html)
 ```
-The Emscripten SDK can installed by following [these instructions](https://emscripten.org/docs/getting_started/downloads.html) The SDK includes a helper script, emcmake, to configure cmake.
-
-emcmake command:
-
 $ emcmake cmake -DBUILD_SHARED_LIBS=OFF -DGRK_BUILD_CODEC=OFF -DGRK_BUILD_LIBPNG=OFF -DBUILD_TESTING=OFF -DGRK_BUILD_CORE_EXAMPLES=ON  PATH/TO/SOURCE
-
-Now the core example that decompresses from a buffer can be runs as follows:
-
-$ node --experimental-wasm-threads bin/core_decompress_from_buf.js
-
-Note: WebAssembly by default is sand-boxed and not allowed to access the file system, so only the core_decompress_from_buf example will run.
 ```
+
+decompresión desde node:
+```
+$ node --experimental-wasm-threads bin/core_decompress_from_buf.js
+```
+
+Dado que WebAssembly no permite acceso a sistema de archivos se usa la función core_decompress_from_buf.
+
 
