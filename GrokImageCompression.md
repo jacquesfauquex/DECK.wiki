@@ -15,6 +15,8 @@ Existe una alternativa al uso de j2k. La familia de codecs jpeg, jpeg lossless y
 ##htj2k webassembly
 Además, de por sí, sin la mejora por capas de calidad, htj2k es mucho más rápido que jpeg-xl cuando funciona desde webasembly. https://docs.google.com/document/d/1gS3cc7p00M3_Ub-0AC7shm16H_FCC2IyxqE2TCjpzUI .  Proyecto webassembly kakadu: https://github.com/chafey/kakadujs/
 
+Ejemplo de uso de webassembly (mirar código fuente de la página): https://openjph.org/javascript/demo.html
+
 # Instalación de Grok
 
 A principio de abril 2024, Grok, para su versión 12, pasó por una reorganización mayor, incluyendo cambio de dependencias. No es recomendable empezar un proyecto nuevo en base a versión de grok anterior a 12.
