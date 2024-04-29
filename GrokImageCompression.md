@@ -1,12 +1,18 @@
 # GrokImageCompression
 
 El compresor es el complemento natural de un parseador/serializador DICOM. Para jpeg 2000 (j2k), GrokImageCompression es el mejor de fuentes libres y Kakadu la referencia a nivel comercial. Kakadu por ejemplo se encuentra adentro de OsiriX, visualizador DICOM más usado en el mundo. GrokImageCompression nació de un "crowdfounded project" activamente financiado por Horos / Purview. Alex Bettarini solucionó el desafío de eliminar Kakadu de OsiriX 5.9 y reemplazarla por una integración del compresor jpeg 2000 openjpeg (de la universidad de Louvain) 64 bit. El contexto era de OsiriX privatizandose y Horos intentando mantener un branch indepdendiente 64 bit de OsiriX 5.9 opensource para su propio negocio (Purview).
-Por otro lado, Aaron Boxer estaba trabajando un branch mejorado de openjpeg. Finalmente es este branch que quedó incluido en Horos. Aaron Boxer siguió desarrollando muy activamente su branch, mejorando la velocidad del codec e incluyendo nuevas partes del estándar jpeg 2000, en particular "high throughput" (https://ds.jpeg.org/whitepapers/jpeg-htj2k-whitepaper.pdf). Una reorganización mayor de grok tuvo lugar a principio de abril 2024. Encord, empresa para la cual trabaja Chris Hafey, incorporó reciente htj2k a su producto DICOM https://encord.com/blog/htj2k-support-for-dicom-files-encord/ .
+Por otro lado, Aaron Boxer estaba trabajando un branch mejorado de openjpeg. Finalmente es este branch que quedó incluido en Horos. Aaron Boxer siguió desarrollando muy activamente su branch, mejorando la velocidad del codec e incluyendo nuevas partes del estándar jpeg 2000, en particular "high throughput" (https://ds.jpeg.org/whitepapers/jpeg-htj2k-whitepaper.pdf). Una reorganización mayor de grok tuvo lugar a principio de abril 2024. 
 
-Fuese solamente por tema de velocidad, Grok compite de casi de igual a igual contra Kakadu. Además, Grok corre dentro del navegador mediante webassembly. Eso hace de grok un candidato de primer nivel para uso dentro de un visualizador dicom html5.
+##htj2k
+htj2k parece ser definitivamente el camino a seguir para almacenamientos gigantes de imágenes médicas:
+- nvidia desarrolló [nvJPEG2000](https://docs.nvidia.com/cuda/nvjpeg2000/userguide.html) con tecnología CUDA para aceleración desde tarjeta gráfica. Ejemplo de pipeline de decodificación: https://github.com/NVIDIA/CUDALibrarySamples/tree/master/nvJPEG2000/nvJPEG2000-Decoder-Pipelined. Mirar también https://developer.nvidia.com/blog/advancing-medical-image-decoding-with-gpu-accelerated-nvimagecodec/
+- AWS pone htj2k al centro de su almacenamiemto cloud: https://docs.aws.amazon.com/healthimaging/latest/devguide/reference-htj2k.html
+- Encord, empresa para la cual trabaja Chris Hafey, incorporó reciente htj2k a su producto DICOM https://encord.com/blog/htj2k-support-for-dicom-files-encord/ .
 
+##jpegxl
 Existe una alternativa al uso de j2k. La familia de codecs jpeg, jpeg lossless y el nuevo jpegxl están tambien registrados dentro del estándar DICOM. No obstante, j2k tiene una ventaja tecnologica sobre jpegxl: la posibilidad de segmentar una imagen en varios niveles de calidad, y entregar uno o más niveles dependiendo de la calidad deseada, o entregar niveles adicionales a pedido. Requiere un pacs con almacenamiento preconfigurado con los niveles de calidad y un visualizador diseñado especificamente, pero siendo así, se obtiene realmente una ventaja tecnologica en cuanto a velocidad y ancho de banda, sin perjuicio a la posibilidad de acceder a la calidad óptima, fiel pixel a pixel con el original.
 
+##htj2k webassembly
 Además, de por sí, sin la mejora por capas de calidad, htj2k es mucho más rápido que jpeg-xl cuando funciona desde webasembly. https://docs.google.com/document/d/1gS3cc7p00M3_Ub-0AC7shm16H_FCC2IyxqE2TCjpzUI .  Proyecto webassembly kakadu: https://github.com/chafey/kakadujs/
 
 # Instalación de Grok
