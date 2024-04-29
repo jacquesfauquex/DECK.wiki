@@ -31,7 +31,7 @@ Preferimos macports a homebrew en razón de compatibilidad con macos versiones 1
 
 # instalación webasembly
 
-[Binaryen Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html)
+Instalar entorno de desarrollo [Binaryen Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html)
 ```
 $ emcmake cmake -DBUILD_SHARED_LIBS=OFF -DGRK_BUILD_CODEC=OFF -DGRK_BUILD_LIBPNG=OFF -DBUILD_TESTING=OFF -DGRK_BUILD_CORE_EXAMPLES=ON  PATH/TO/SOURCE
 ```
