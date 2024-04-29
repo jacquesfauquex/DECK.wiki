@@ -6,7 +6,7 @@ Por otro lado, Aaron Boxer estaba trabajando un branch mejorado de openjpeg. Fin
 ##htj2k
 htj2k parece ser definitivamente el camino a seguir para almacenamientos gigantes de imágenes médicas:
 - nvidia desarrolló [nvJPEG2000](https://docs.nvidia.com/cuda/nvjpeg2000/userguide.html) con tecnología CUDA para aceleración desde tarjeta gráfica. Ejemplo de pipeline de decodificación: https://github.com/NVIDIA/CUDALibrarySamples/tree/master/nvJPEG2000/nvJPEG2000-Decoder-Pipelined. Mirar también https://developer.nvidia.com/blog/advancing-medical-image-decoding-with-gpu-accelerated-nvimagecodec/
-- AWS pone htj2k al centro de su almacenamiemto cloud: https://docs.aws.amazon.com/healthimaging/latest/devguide/reference-htj2k.html
+- AWS pone htj2k al centro de su almacenamiemto cloud: https://docs.aws.amazon.com/healthimaging/latest/devguide/reference-htj2k.html. Herramientas AWS rust: https://aws.amazon.com/es/developer/tools/
 - Encord, empresa para la cual trabaja Chris Hafey, incorporó reciente htj2k a su producto DICOM https://encord.com/blog/htj2k-support-for-dicom-files-encord/ .
 
 ##jpegxl
@@ -15,7 +15,10 @@ Existe una alternativa al uso de j2k. La familia de codecs jpeg, jpeg lossless y
 ##htj2k webassembly
 Además, de por sí, sin la mejora por capas de calidad, htj2k es mucho más rápido que jpeg-xl cuando funciona desde webasembly. https://docs.google.com/document/d/1gS3cc7p00M3_Ub-0AC7shm16H_FCC2IyxqE2TCjpzUI .  Proyecto webassembly kakadu: https://github.com/chafey/kakadujs/
 
-Ejemplo de uso de webassembly (mirar código fuente de la página): https://openjph.org/javascript/demo.html
+Ejemplo de uso de webassembly (mirar código fuente de las páginas): 
+- https://openjph.org/javascript/demo.html
+- https://chafey.github.io/openjphjs/test/browser/index.html
+- https://github.com/chafey/openjphjs?tab=readme-ov-file
 
 # Instalación de Grok
 
