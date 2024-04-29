@@ -6,7 +6,7 @@ Por otro lado, Aaron Boxer estaba trabajando un branch mejorado de openjpeg. Fin
 ##htj2k
 htj2k parece ser definitivamente el camino a seguir para almacenamientos gigantes de imágenes médicas:
 - nvidia desarrolló [nvJPEG2000](https://docs.nvidia.com/cuda/nvjpeg2000/userguide.html) con tecnología CUDA para aceleración desde tarjeta gráfica. Ejemplo de pipeline de decodificación: https://github.com/NVIDIA/CUDALibrarySamples/tree/master/nvJPEG2000/nvJPEG2000-Decoder-Pipelined. Mirar también https://developer.nvidia.com/blog/advancing-medical-image-decoding-with-gpu-accelerated-nvimagecodec/
-- AWS pone htj2k al centro de su almacenamiemto cloud: https://docs.aws.amazon.com/healthimaging/latest/devguide/reference-htj2k.html. Herramientas AWS rust: https://aws.amazon.com/es/developer/tools/
+- AWS pone htj2k al centro de su almacenamiemto cloud: https://docs.aws.amazon.com/healthimaging/latest/devguide/reference-htj2k.html. Herramientas AWS rust: https://aws.amazon.com/es/developer/tools/ https://github.com/aws-samples/aws-healthimaging-samples/tree/main/imaging-viewer-ui
 - Encord, empresa para la cual trabaja Chris Hafey, incorporó reciente htj2k a su producto DICOM https://encord.com/blog/htj2k-support-for-dicom-files-encord/ .
 
 ##jpegxl
