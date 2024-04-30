@@ -42,7 +42,10 @@ Preferimos macports a homebrew en razón de compatibilidad con macos versiones 1
 - no supimos como configurar el GUI cmake para que compile con Clang instalado desde macports. Lo hicimos entonces desde terminal:
 
 ```
+cd github folder
 cmake -DCMAKE_C_COMPILER=/opt/local/bin/clang-mp-17 -DCMAKE_CXX_COMPILER=/opt/local/bin/clang++-mp-17 /Volumes/GITHUB/grok
+make
+make install
 ```
 
 
