@@ -39,6 +39,13 @@ Preferimos macports a homebrew en razón de compatibilidad con macos versiones 1
 
 - Appleclang soporta C++23, pero solo desde la versión 15 de XCode (https://developer.apple.com/xcode/cpp/), que requiere una de las últimas versiones del sistema operativo. Clang 17 o 18 se instalan para macos desde macports.
 
+- no supimos como configurar el GUI cmake para que compile con Clang instalado desde macports. Lo hicimos entonces desde terminal:
+
+```
+cmake -DCMAKE_C_COMPILER=/opt/local/bin/clang-mp-17 -DCMAKE_CXX_COMPILER=/opt/local/bin/clang++-mp-17 /Volumes/GITHUB/grok
+```
+
+
 
 # instalación webasembly
 
