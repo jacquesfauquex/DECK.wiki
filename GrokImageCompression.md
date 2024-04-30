@@ -48,6 +48,19 @@ make
 make install
 ```
 
+Instalados (release):
+- /usr/local/include/grok-12.0/grk_config.h
+- /usr/local/lib/libgrokj2k.12.0.1.dylib
+- /usr/local/lib/libgrokj2k.1.dylib
+- /usr/local/lib/libgrokj2k.dylib
+- /usr/local/include/grok-12.0/grok.h
+- /usr/local/bin/grk_decompress
+- /usr/local/bin/grk_compress
+- /usr/local/bin/grk_dump
+- /usr/local/lib/libgrokj2kcodec.12.0.1.dylib
+- /usr/local/lib/libgrokj2kcodec.1.dylib
+- /usr/local/lib/libgrokj2kcodec.dylib
+- /usr/local/include/grok-12.0/grok_codec.h
 
 
 # instalación webasembly
