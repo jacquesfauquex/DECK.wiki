@@ -1,18 +1,18 @@
-# DICOM Contextualized Key-Values (DCKV) representation of DICOM datasets
+# DCKV representation of DICOM dataset
 
 ## Background
 
-DICOM binary metadata format improves the key/value paradigm of any basic metadata in three axis:
+DICOM binary (DICM) metadata format improves the key/value paradigm of any basic metadata in three axis:
 
 * the attributes are orderered within lists in function of 4-bytes tags identifying each attribute.
 * an attribute can be multivalued,
 * an attribute can be the root of an array of enclosed ordered lists of attributes
 
-A translation of the binary model of DICOM metadata into XML facilitates the discrete access to any attribute of the root ordered list, or of enclosed ones, thanks to the XML tool XPath.
+A translation of DICM into XML facilitates the discrete access to any attribute of the root ordered list, or of enclosed ones, thanks to the XML tool XPath.
 
 Another translation of the binary model into JSON simplifies the parsing of subsets of metadata in QIDO responses using ecmascript (javascript) and the many other languages which support maps (also called associative array, or dictionary).
 
-Both the XML and JSON traductions are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, padding, item and sequence beginning and end tags, etc) by textual markup, which allows to replicate : 
+Both the XML and JSON translations are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, padding, item and sequence beginning and end tags, etc) by textual markup, which allows to replicate : 
 - the association of multiple values to one key,
 - the encapsulation of various items into one sequence,
 - the nesting of the various attributes of a dataset into one items
@@ -21,9 +21,9 @@ These features imply that part of correctly parsing an attribute implies parsing
 
 Our new representation aims at incorporating the context into the key part for the attribute, so that each attribute is fully defined individually by the key. 
 
-We call this new representation **"DICOM Contextualized Key-Values"**.
+We call this new representation **"Dicom Contextualized Key Value"** (DCKV).
 
-The contextualizedKey-values representation can still be translated back and forth from and to the already existing binary, XML and JSON representations of DICOM datasets. It has been designed to easily serialize to anyone of the three others.
+DCKV can still be translated back and forth from and to the already existing DICM, XML and JSON representations of DICOM datasets. It has been designed to easily serialize to anyone of the three others.
 
 
 ## Implementation of the "ascending order" rule
