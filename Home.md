@@ -41,7 +41,7 @@ Such serialization makes ordering tags difficult, because it implies permuting t
 So our internal model of a tag is a chain of 4 bytes ordered GgUu.
 
 
-## Key formation 
+## Key format 
 
 ﻿### SQ IT
 
@@ -57,28 +57,21 @@ When the attribute is buried into one or more levels of encapsulation of sequenc
 ### PF
 Root tags in the dataset of a DICOM instance are not prefixed by an item number. This is so because the standard builds up on instances. 
 
-With the creation enhanced modalities, there was an intent to gather the objects of a series into an instance. But the use of enhanced modalities is not widespread.
-
-The objective was to optimize the number of files in the serialization of a study. Let's say 20 is fine, but 2000 is too much. The latter is frequent in CT, MR, PT, XA. Another option than enhanced modalities would be the concatenation of instances inside a series object, which would be the basis of a novel distribution of DICOM information. 
-
-Such concatenation of instances within an instance object requires attributes to be prefixed in order to keep instances distinction with the series. With the prefix, our key formulation becomes: ```PF (SQ IT)* AT```
+The study object is fundamental of a pacs. In order to keep together all the attributes of all instances of a study, we add a prefix (PF) which classifies the attributes by series/instances: ```PF (SQ IT)* AT```
 
 ### RC
 
-In order to interpret correctly an attribute, its value representation (R) and charset (C) need to be known. This information is available in:
+In order to interpret correctly an attribute, its value representation (R) and charset (C) need to be known. we make this information available in:
 - R: the explicit and derived representations, and in part 6 of the standard (tag dictionary)
 - C: attribute (0008,0005) of the dataset
 
-In order to free our key-value from any external parsing conditions, we complete the key with representation and charset informtion.
-
-The final formulation of our key formation is therefore: 
+The complete key format is: 
 
 ```
 PF (SQ IT)* AT R C
 ```
-```SQ IT``` and ```AT R C``` in their binary form are represented by 8 bytes each.
+```PF```, ```SQ IT``` and ```AT R C``` are 8 bytes length each, which is a nice size for 64 bit computing.
 
-Thanks to this kind of keys, all the instances of a series can be registered within a unique key-value database.
  
 
 ### Sequences and items delimitations
