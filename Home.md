@@ -57,16 +57,18 @@ When the attribute is buried into one or more levels of encapsulation of sequenc
 ### ATRC
 
 In order to interpret correctly an attribute, its value representation (R) and charset (C) need to be known. we make this information available in:
-- R: the explicit and derived representations, and in part 6 of the standard (tag dictionary)
-- C: attribute (0008,0005) of the dataset
+- R: two ascii letters VR (value representation) datatype
+- C: uint16 index of charset defined in attribute (0008,0005) of the dataset. Index defined [here](https://github.com/jacquesfauquex/DCKV/wiki/parser-repertoires)
 
-We label the attribute with its complementary R and C properties ATRC
+We label the attribute with its complementary R and C properties ATRC (which is 8 bytes long).
 
 
 ### PFIS
-Root tags in the dataset of a DICOM instance are not prefixed by an item number. This is so because the standard builds up on instances. 
+Root tags in the dataset of a DICOM instance are not prefixed by any item number. This is so because the standard builds up on instances. 
 
-The study object is fundamental of a pacs. In order to keep together all the attributes of all instances of a study, we add a prefix series/instance (PFSI) which classifies the attributes by series/instances: ```PFSI (SQIT)* ATRC```
+But of our dckv pacs, that's the study which is fundamental. 
+
+In order to keep together all the attributes of all instances of a study, we add a prefix series/instance [PFSI](https://github.com/jacquesfauquex/DCKV/wiki/studydckv/_edit) which classifies the attributes by series/instances: ```PFSI (SQIT)* ATRC```
 
 ## dckv and studydckv formats
 
