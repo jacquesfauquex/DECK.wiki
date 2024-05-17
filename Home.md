@@ -43,36 +43,49 @@ So our internal model of a tag is a chain of 4 bytes ordered GgUu.
 
 ## Key format 
 
-﻿### SQ IT
+﻿### SQIT
 
 A list of attributes (AT) is called an item (IT).
 A special attribute type sequence (SQ) contains a positional list of items (IT 1 comes before IT 2, which comes before IT 3 and so on).
 
-### (SQ IT)*
+### SQIT*
 
 Sequence containment recursion is authorized.
 
 When the attribute is buried into one or more levels of encapsulation of sequence, a chain of sequence-item is required to locate it fully.
 
-### PF
-Root tags in the dataset of a DICOM instance are not prefixed by an item number. This is so because the standard builds up on instances. 
-
-The study object is fundamental of a pacs. In order to keep together all the attributes of all instances of a study, we add a prefix (PF) which classifies the attributes by series/instances: ```PF (SQ IT)* AT```
-
-### RC
+### ATRC
 
 In order to interpret correctly an attribute, its value representation (R) and charset (C) need to be known. we make this information available in:
 - R: the explicit and derived representations, and in part 6 of the standard (tag dictionary)
 - C: attribute (0008,0005) of the dataset
 
-The complete key format is: 
+We label the attribute with its complementary R and C properties ATRC
+
+
+### PFIS
+Root tags in the dataset of a DICOM instance are not prefixed by an item number. This is so because the standard builds up on instances. 
+
+The study object is fundamental of a pacs. In order to keep together all the attributes of all instances of a study, we add a prefix series/instance (PFSI) which classifies the attributes by series/instances: ```PFSI (SQIT)* ATRC```
+
+## dckv and studydckv formats
+
+The complete studydckv format is: 
 
 ```
-PF (SQ IT)* AT R C
+PFIS (SQIT)* ATRC
 ```
-```PF```, ```SQ IT``` and ```AT R C``` are 8 bytes length each, which is a nice size for 64 bit computing.
 
- 
+```PFIS```, ```SQIT``` and ```ATRC``` are 8 bytes length each, which is a nice size for 64 bit computing.
+
+an instance only version of it is also used while parsing a DICM instance:
+
+ ```
+(SQIT)* ATRC
+```
+
+For sure, the latter needs to be converted into the former before it might be included into a PACS dckv database.
+
 
 ### Sequences and items delimitations
 
