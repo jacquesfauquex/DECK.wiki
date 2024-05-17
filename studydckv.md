@@ -1,13 +1,14 @@
 # studydckv
 
 studydckv es dckv con un prefijo PFIS. 
-[dckv](https://github.com/jacquesfauquex/DCKV/wiki) define los key-value para registrar una instancia DICOM. studydckv agrega la posibilidad de registrar todas las instancias de un estudio DICOM dentro de un único listado de key-value.
 
-Se logra vía un prefijo de 8 bytes a cada key, prefijo que permite identificar la serie y la instancia a la cual se refiere el resto del key relativo al atributo.
+[dckv](https://github.com/jacquesfauquex/DCKV/wiki) defines los key-value para registrar una instancia DICOM and studydckv agrega la posibilidad de registrar todas las instancias de un estudio DICOM dentro de un único listado de key-value.
 
-Se agregan, además, unos key-value sintéticos, de descripción resumida del contenido del estudio y de deduplicación de información de nivel estudio y serie.
+Se logra vía un prefijo de 8 bytes a cada key, que permite identificar la serie y la instancia a la cual se refiere el resto del key.
 
-Los nuevos keys sintéticos empiezan con dos bytes (correspondiente al grupo de un atributo común) que no se encuentran en ningun atributo DICOM y son así perfectamente distinguibles de ellos. Los prefijos usados son:
+Se agregan, además, unos key-value de descripción resumida del contenido del estudio y deduplicación de información de niveles estudio y serie.
+
+Los nuevos keys empiezan con dos bytes que no se encuentran en ningun atributo DICOM. Los prefijos usados son:
 
 - 00 00 00 00 XX XX YY YY : un key por serie, que la describe (series description en value)
 - 00 01 00 00 00 00 00 00 : atributos de nivel patient y study comunes a todas las instancias del estudio
