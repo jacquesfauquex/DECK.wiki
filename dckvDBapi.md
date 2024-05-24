@@ -1,10 +1,10 @@
-# dckvapi
+# dckvDBapi
 
 El modelo de parseo DCKV es una especialización del modelo genérico key-value.
 
 DCKV es independiente de cualquier modelo específico de bases de datos KVDB o de transformnadores KVT que reciban la información parseada.
 
-Con objetivo de modularización y uso múltiple del código, definimos un API (Aplication Programming Interface) genérico que pemita el interfaz con la mayoría de KVDB y KVT. El API tiene la forma de un header C listando prototipos de funciones. Cualquier KVDB o KVT que implemente estas funciones puede acoplarse al parser.
+Con objetivo de modularización y uso múltiple del código, definimos un API (Aplication Programming Interface) genérico que pemita el interfaz con la mayoría de KVDB y KVT. El dckvDBapi tiene la forma de un header C listando prototipos de funciones. Cualquier KVDB o KVT que implemente estas funciones puede acoplarse al parser.
 
 Cada función del API retorna:
 * 1 en caso de operación exitosa
@@ -12,11 +12,16 @@ Cada función del API retorna:
 
 Un KVDB o KVT para el cual no es necesaria tal o cual función del API puede implementarla con una sola linea de código, devolviendo el valor 1.
 
-dckvapi define:
-- OBLIGATORIO: la creación de contenido parseado (o sea la C del conjunto de operaciones CRUD).
-- OPCIONAL:    operaciones U (Update) y D (Delete). El parser no invoca estas últimas.
+dckvDBapi define 4 perfiles:
+- parseo de instancia: la creación de contenido desde parseado de una instancia DICM.
+- consolidación de estudio: lectura de DB de instancias, transformación de las keys de instancias (iKey) en keys de estudio (eKey) y agrupación de las mismas dentro de una única DB de estudio.
+- lectura: operaciones de lectura de eKeys, discretamente, por rango, por suffix, por regex
+- edición:  operaciones Update y Delete
 
-## Función principal para el parseo de una instancia
+dckvDBapi define las funciones de acceso directo a as DB. Definimos otra api, dckvHTTPapi, de segundo nivel, que usa el primer nivel, para la comunicación rest desde un cliente html5. dckvHTTPapi está definida en la wiki del projecto github.com/opendicom/sirius-view.
+
+
+## Función para parseo de instancia
 
 ```
 bool appendkv(
