@@ -12,7 +12,7 @@ Cada función del API retorna:
 
 Un KVDB o KVT para el cual no es necesaria tal o cual función del API puede implementarla con una sola linea de código, devolviendo el valor 1.
 
-dckvDBapi define 4 perfiles:
+dckvDBapi define 5 perfiles:
 - parseo de instancia: la creación de contenido desde parseado de una instancia DICM.
 - consolidación de estudio: lectura de DB de instancias, transformación de las keys de instancias (iKey) en keys de estudio (eKey) y agrupación de las mismas dentro de una única DB de estudio.
 - lectura: operaciones de lectura de eKeys, discretamente, por rango, por suffix, por regex
@@ -21,32 +21,9 @@ dckvDBapi define 4 perfiles:
 dckvDBapi define las funciones de acceso directo a as DB. Definimos otra api, dckvHTTPapi, de segundo nivel, que usa el primer nivel, para la comunicación rest desde un cliente html5. dckvHTTPapi está definida en la wiki del projecto github.com/opendicom/sirius-view.
 
 
-## Función para parseo de instancia
+## general
 
-```
-bool appendkv(
-              uint8_t            *kbuf,     //keychain buffer de 0xFF bytes
-              unsigned long      kloc,      //0,8,... keychain (nivel de key raíz, encapsulado)
-              BOOL               vll,       //vr de largo definido en los bytes 8-11 del atributo, o no
-              enum kvVRcategory  vrcat,     //categoriza los VR en menos grupos en función de los requerimientos de representación
-              unsigned long long vloc,      //índice del principio del valor del atributo en el stream
-              unsigned long      vlen,      //largo predefinido del valor
-              BOOL               fromStdin, //cuando la referencia está presente, el valor todavía no fue leído desde el stream
-              uint8_t            *vbuf      //búffer de 0xFFFF bytes que contiene el valor (cuando from stdin is false)
-              );
-```
-
-- requiere que todas las enmiendas esten clasificadas por key ascendientes
-- stdin permite pipe que el implementador de API puede aprovechar para evitar copias. mdbx parece permitir esta opción.
-- la dimensión de vbuf corresponde al tamaño máximo de atributos de tipo vl. Gracias al uso repetido del mismo búfer, evita repetidas allocaciones de memoria para nuevos búfers.
-
-appendkv es una función de tipo cw(create write). Por su caracter secuencial (append), se puede usar exclusivamente para una creación de instancia. No para complementarla o editarla. En contra parte de estas limitaciones, puede acelerar el proceso de creación de key-value ordenados, porque la instancia dicom ya está ordenada por defecto.
-
-
-## otras funciones del API para output db
-
-Cuando el output es una db, otras operaciones de inicializaciones son necesarias. dckvapi presenta un modelo genérico que luego se especializa en la implementación para cada db particular.
-
+Cuando el output es una db, algunas operaciones de inicialización son necesarias.
 
 ### tx (transaction)
 
@@ -77,4 +54,31 @@ bool existsdb(enum kvDBcategory kvdb);
 ```
 
 
-### ow ((re)opened write) opcional
+## parseo de instancia
+```
+bool appendkv(
+              uint8_t            *kbuf,     //keychain buffer de 0xFF bytes
+              unsigned long      kloc,      //0,8,... keychain (nivel de key raíz, encapsulado)
+              BOOL               vll,       //vr de largo definido en los bytes 8-11 del atributo, o no
+              enum kvVRcategory  vrcat,     //categoriza los VR en menos grupos en función de los requerimientos de representación
+              unsigned long long vloc,      //índice del principio del valor del atributo en el stream
+              unsigned long      vlen,      //largo predefinido del valor
+              BOOL               fromStdin, //cuando la referencia está presente, el valor todavía no fue leído desde el stream
+              uint8_t            *vbuf      //búffer de 0xFFFF bytes que contiene el valor (cuando from stdin is false)
+              );
+```
+
+- requiere que todas las enmiendas esten clasificadas por key en orden ascendiente.
+- la dimensión de vbuf corresponde al tamaño máximo de atributos de tipo vl.
+
+appendkv es una función de tipo cw(create write). Por su caracter secuencial (append), se puede usar exclusivamente para una creación de instancia. No para complementarla o editarla. En contra parte de estas limitaciones, puede acelerar el proceso de creación de key-value ordenados, porque la instancia dicom ya está ordenada por defecto.
+
+
+
+## consolidación de estudio
+
+
+## lectura
+
+
+## edición
