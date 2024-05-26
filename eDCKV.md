@@ -19,5 +19,5 @@ Dentro de la base de datos del estudio se agregan, además, unos key-value de de
 Los nuevos keys empiezan con dos bytes que no se encuentran en ningun atributo DICOM. Los prefijos usados son:
 
 - 00 00 00 00 SS SS CC CC : un key por serie, que la describe (series description en value)
-- 00 00 00 00 00 00 00 00 : atributos de nivel patient y study, comunes a todas las instancias del estudio
-- 00 01 SS SS CC CC 00 00 : atributos de nivel serie comunes a todas las instancias de la serie
+- 00 00 01 00 00 00 00 00 : atributos de nivel patient y study, comunes a todas las instancias del estudio
+- 00 00 03 00 SS SS CC CC : atributos de nivel serie comunes a todas las instancias de la serie
