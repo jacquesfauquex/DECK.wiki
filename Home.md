@@ -63,30 +63,16 @@ In order to interpret correctly an attribute, its value representation (R) and c
 We label the attribute with its complementary R and C properties ATRC (which is 8 bytes long).
 
 
-### PFIS
+### SCFI
 Root tags in the dataset of a DICOM instance are not prefixed by any item number. This is so because the standard builds up on instances. 
 
-But of our dckv pacs, that's the study which is fundamental. 
+But as far as dckv is concerned, that's the study which is fundamental. 
 
-In order to keep together all the attributes of all instances of a study, we add a prefix series/instance [PFSI](https://github.com/jacquesfauquex/DCKV/wiki/studydckv/_edit) which classifies the attributes by series/instances: ```PFSI (SQIT)* ATRC```
+In order to keep together all the attributes of all the instances of a study, we add a prefix series/instance [SCFI](https://github.com/jacquesfauquex/DCKV/wiki/eDCKV) which classifies the attributes by series/sop/frame/instances: ```SCFI (SQIT)* ATRC```
 
-## dckv and studydckv formats
+we call this prefixed DCKV format eDCKV (exam DCKV).
 
-The complete studydckv format is: 
-
-```
-PFIS (SQIT)* ATRC
-```
-
-```PFIS```, ```SQIT``` and ```ATRC``` are 8 bytes length each, which is a nice size for 64 bit computing.
-
-an instance only version of it is also used while parsing a DICM instance:
-
- ```
-(SQIT)* ATRC
-```
-
-For sure, the latter needs to be converted into the former before it might be included into a PACS dckv database.
+```SCFI```, ```SQIT``` and ```ATRC``` are 8 bytes length each, which is a nice size for 64 bit computing.
 
 
 ### Sequences and items delimitations
