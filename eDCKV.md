@@ -1,12 +1,12 @@
 # eDCKV
 
-eDCKV es DCKV con un prefijo 0SFI (grupo 0000, #series, #frame, #instance). 
+eDCKV es DCKV con un prefijo PREF. 
 
 [DCKV](https://github.com/jacquesfauquex/DCKV/wiki) defines los key-value para registrar una instancia DICOM. eDCKV agrega la posibilidad de registrar todas las instancias de un estudio DICOM dentro de un único listado de key-value.
 
 Se logra vía un prefijo de 8 bytes agregado a cada key, que permite identificar la serie y la instancia a la cual se refiere el resto del key.
 
-Definimos 3 tipos de prefijo depdendiendo de si el atributo es de nivel instance, series o study/patient.
+Definimos 3 formas del prefijo PREF, depdendiendo de si el atributo es de nivel instance, series o study/patient.
 
 ## prefijo atributo instancia
 
