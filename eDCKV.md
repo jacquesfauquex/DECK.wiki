@@ -2,7 +2,7 @@
 
 eDCKV es DCKV con un prefijo 0SFI (grupo 0000, #series, #frame, #instance). 
 
-[DCKV](https://github.com/jacquesfauquex/DCKV/wiki) defines los key-value para registrar una instancia DICOM. eDCKV agrega la posibilidad de registrar todas las instancias de un estudio DICOM dentro de un único listado de key-value.
+(DCKV)[https://github.com/jacquesfauquex/DCKV/wiki] defines los key-value para registrar una instancia DICOM. eDCKV agrega la posibilidad de registrar todas las instancias de un estudio DICOM dentro de un único listado de key-value.
 
 Se logra vía un prefijo de 8 bytes agregado a cada key, que permite identificar la serie y la instancia a la cual se refiere el resto del key.
 
@@ -29,11 +29,11 @@ Nota : FF FF es sumamente importante para objetos enhanced (multiframe), o sea i
 
 00 03 SS SS CC CC RR RR : atributos de nivel serie comunes a todas las instancias de la serie
 
-CC CC : índice en la tabla de sop class que precisa el sop class de la serie (https://github.com/jacquesfauquex/DCKV/blob/master/dicm/SopClasses.m
+CC CC : índice en la [tabla de sop class](https://github.com/jacquesfauquex/DCKV/blob/master/dicm/SopClasses.m).
 
-RR RR : contiene 00 00 salvo que sea por ejemplo un grayscale softcopy presentation state (GSPS) o similar que indica como presentar otra serie. En este caso, RR RR contiene el número de serie atribuido a la serie que contiene los pixeles sobre los cuales aplica la representación. (Ver el módulo Presentation State Relationship, attribute Referenced Series Sequence 00081115 (acá)[https://dicom.innolitics.com/ciods/grayscale-softcopy-presentation-state/presentation-state-relationship] y (acá)[https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.11.11.html#sect_C.11.11]
+RR RR : contiene 00 00 salvo que sea por ejemplo un grayscale softcopy presentation state (GSPS) o similar que indica como presentar otra serie. En este caso, RR RR contiene el número de serie atribuido a la serie que contiene los pixeles sobre los cuales aplica la representación. Ver el módulo Presentation State Relationship, attribute Referenced Series Sequence 00081115 [acá](https://dicom.innolitics.com/ciods/grayscale-softcopy-presentation-state/presentation-state-relationship) y [acá](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.11.11.html#sect_C.11.11).
 
 ## prefijo atributo study/patient
 
-00 01 00 00 00 00 00 00 : atributos de nivel patient y study, comunes a todas las instancias del estudio
+00 01 00 00 00 00 00 00 : atributos de nivel patient y study, comunes a todas las instancias del estudio.
 
