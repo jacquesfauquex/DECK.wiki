@@ -22,12 +22,6 @@ Las ventajas de este modelo son:
 - para listas de key-value chicas, todo se computa en memoria
 - cuando la lista desborda, se complementa con archivos escritos a SSD de forma totalmente transparente para el programa usando la libraría.
 
-### Tutoriales RocksDB:
-
-- optimizado para SSD: https://artem.krylysov.com/blog/2023/04/19/how-rocksdb-works/
-- rust: https://blog.petitviolet.net/post/2021-03-25/use-rocksdb-from-rust
-- rust (integración RocksDB dentro de un programa de sql): https://blog.petitviolet.net/post/2021-05-25/building-database-on-top-of-rocksdb-in-rust https://github.com/petitviolet/rrrdb
-
 ## Caracteristicas de KVDB útiles para DCKV
 
 - keys y values son byte chains
@@ -40,8 +34,12 @@ Las ventajas de este modelo son:
 ### Definimos las categorias siguientes:
      
   - PRIVATE: atributos de grupo impar, privados
+
+  - PATIENT: atributos de nivel estudio
+
+  - STUDY: atributos de nivel estudio
     
-  - SERIES: atributos de nivel paciente estudio y serie, comunes a todas las instancias. Agregamos en esta categoria los atributos de nivel instancia de objectos SR y encapsulatedCDA, de tal forma que dichos objetos esten completamente accesibles desde una sola column family.
+  - SERIES: atributos de nivel serie, comunes a todas las instancias. Agregamos en esta categoria los atributos de nivel instancia de objectos SR y encapsulatedCDA, de tal forma que dichos objetos esten completamente accesibles desde una sola column family.
     
   - NATIVE: atributos específicos de la representación nativa (bitmap) de la imagen, incluyendo el atributo 7FE0,0010 de pixeles cuando el contenido es copiado
     
@@ -64,24 +62,3 @@ Una serie puede:
 - contener encapsulado
 - contener ambos nativo y encapsulado (pero cuando se serializa se usará o nativo o encapsulado)
 
-
-
-## workflow de recepción inicial, sin coerción ni compresión
-
-- parseo hasta (0002,0010) : 3 atributos en variables
-  
-  - verificar (0002,0010) "Transfert Syntax" implicit o big -> abortar
-    
-  - verificar (0002,0003) "SOP Instance" pre-existente en file system: ¿qué hacer?
-    
-  - leer en memoria hasta (0020,000E)
-
-    - crear db IN/aetDest/aetSource/date/studyUID/mod_seriesUID/sopinstanceUID.mdbx
-
-    - agregar los ultimos atributos a la db
-
-    - commit o cancel
-
-    - cierre db y transacción
-
-   - en output, se entrega la ruta del archivo creado, o un mensaje de error, empezando por "ERROR". Si el llamado a dicm2kvdb espera una respuesta, por ejemplo confirmación de recepción, la obtiene lo más rápidamente posible, dado que el parseo está incorporado al proceso de escritura a SSD y que no se procede en esta etapa ni a coerción ni a compresión.
