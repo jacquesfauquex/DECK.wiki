@@ -35,9 +35,7 @@ Las ventajas de este modelo son:
      
   - PRIVATE: atributos de grupo impar, privados
 
-  - PATIENT: atributos de nivel estudio
-
-  - STUDY: atributos de nivel estudio
+  - EXAM: atributos de nivel paciente y estudio
     
   - SERIES: atributos de nivel serie, comunes a todas las instancias. Agregamos en esta categoria los atributos de nivel instancia de objectos SR y encapsulatedCDA, de tal forma que dichos objetos esten completamente accesibles desde una sola column family.
     
