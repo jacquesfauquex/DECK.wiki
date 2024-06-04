@@ -21,6 +21,7 @@ Definimos 3 formas del prefijo PREF, depdendiendo de si el atributo es de nivel 
    
 `FF FF` : unsigned short litte endian correspondiente al nro de frame empezando por 1
    - si el objeto no contiene frames (por ejemplo CDA) entonces elegimos el número de frame==0
+
 `II II` : short litte endian -32768 <> +32767 correspondiente al nro de instancia
 
 Nota : FF FF es sumamente importante para objetos enhanced (multiframe), o sea instancias que contienen más de un frame. En este caso, una serie puede contener una o más instancias que contienen cada una frames de un mismo volumen. Para ordenar los frames del volumen importa más el índice del frame que el número de instancia. Por eso, FF FF va antes de II II en el prefijo. Con SS SS FF FF tenemos la información para seleccionar todos los frames de una serie y ordenarlos. ver (Per-Frame Functional Groups Sequence)[https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.html#sect_C.7.6.16].
