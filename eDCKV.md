@@ -10,9 +10,9 @@ Definimos 3 formas del prefijo PREF, depdendiendo de si el atributo es de nivel 
 
 ## prefijo atributo instancia
 
-- `00 00 SS SS FF FF II II` : prefijo de los atributos propios de una instancia
+- `00 03 SS SS FF FF II II` : prefijo de los atributos propios de una instancia
 
-`00 00` : permite distinguir eDCKV keys de DCKV keys (grupo 00 00 no existe en el diccionario DICOM)
+`00 03` : permite distinguir eDCKV keys de DCKV keys (grupo 00 00 no existe en el diccionario DICOM)
 `SS SS` : short litte endian -32768 <> +32767 correspondiente al número de serie. 
    - Si el número de serie no existe, se crea uno negativo 
       - 0x8000 (-32768 está FF FF :reservado para cda encapsulated de solicitud.
@@ -28,7 +28,7 @@ Nota : FF FF es sumamente importante para objetos enhanced (multiframe), o sea i
 
 ## prefijo atributo serie
 
-`00 03 SS SS CC CC RR RR` : atributos de nivel serie comunes a todas las instancias de la serie
+`00 01 SS SS CC CC RR RR` : atributos de nivel serie comunes a todas las instancias de la serie
 
 `CC CC` : índice en la [tabla de sop class](https://github.com/jacquesfauquex/DCKV/blob/master/dicm/SopClasses.m).
 
@@ -36,5 +36,5 @@ Nota : FF FF es sumamente importante para objetos enhanced (multiframe), o sea i
 
 ## prefijo atributo study/patient
 
-`00 01 00 00 00 00 00 00` : atributos de nivel patient y study, comunes a todas las instancias del estudio.
+`00 00 00 00 00 00 00 00` : atributos de nivel patient y study, comunes a todas las instancias del estudio.
 
