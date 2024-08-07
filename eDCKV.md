@@ -21,9 +21,9 @@ Definimos 3 formas del prefijo PREF, depdendiendo de si el atributo es de nivel 
    
 `II II` : short litte endian -32768 <> +32767 correspondiente al nro de instancia
 
-`FF FF` : unsigned short litte endian correspondiente al nro de frame empezando por 1
+`FF FF` : unsigned short litte endian:
    - FF FF queda en cero para cualquier atributo diferente de 0x7FE00010, y también cuando la representación es nativa.
-   - FF FF numera los frames del atributo 0x7FE00010 en caso de pixeles encapsulados. Se crea una copia del atributo para cada frame.
+   - FF FF numera los fragmentos del atributo 0x7FE00010 en caso de pixeles encapsulados. Se crea una copia del atributo para cada frame. Los dos bit de menos peso (bits 0 y 1) indican el nivel de calidad (0=base, 1=fast, 2=hres, 3=idem). bits 16-2 indican el numero de fragmento. En enhanced objects es igual a nro de frame (empezando con 1). Permite el registro de un máximo de 20479 frames dentro de un SOP instance.
 
 Nota : existen tres tipos de encapsulación, de los cuales dos son estándares:
    - La instancia de imagen única con varios niveles de calidad, cada uno en un fragmento
