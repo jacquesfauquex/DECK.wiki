@@ -1,26 +1,30 @@
 # eDCKV
 
-eDCKV es DCKV con un prefijo PREF. 
+[DCKV](https://github.com/jacquesfauquex/DCKV/wiki) defines los key-value para registrar una instancia DICOM. eDCKV agrega la posibilidad de registrar **todas las instancias de un estudio** DICOM dentro de un único listado de key-value para todas las instancias. La "e" de eDCKV recuerda la palabra exam en ingles (o estudio en español).
 
+
+Formalmente, los keys eDCKV son derivadas de las keys DCKV mediante prefijo (PREF) de 8 bytes, que permite identificar la serie e instancia a la cual se refiere el resto del key.
+- **DCKV:**         (SQIT)* ATRC
+- **eDCKV:** PREF (SQIT)* ATRC
+
+
+Además de permitir la coexistencia de atributos de instancias distintas, el prefijo clasifica dichos atributos por familias transversales a las instancias.
+
+```
 DCKV
 |
 +----------+------------+-------------+--------------+------------+
 |          |            |             |              |            |
 examDCKV   seriesDCKV   privateDCKV   instanceDCKV   nativeDCKV   compressedDCKV
-
-[DCKV](https://github.com/jacquesfauquex/DCKV/wiki) defines los key-value para registrar una instancia DICOM. eDCKV agrega la posibilidad de registrar todas las instancias de un estudio DICOM dentro de un único listado de key-value.
-
-Se logra vía un prefijo de 8 bytes agregado a cada key, que permite identificar la serie y la instancia a la cual se refiere el resto del key.
-
-Definimos varias formas del prefijo PREF.
+```
 
 
-## (0) prefijo atributo study/patient
 
+## (0) examDCKV
 `00 00 00 00 00 00 00 00` : atributos de nivel patient y study, comunes a todas las instancias del estudio.
 
 
-## (1) prefijo atributo serie
+## (1) seriesDCKV
 
 `00 01 SS SS CC CC RR RR` : atributos de nivel serie comunes a todas las instancias de la serie
 
@@ -29,12 +33,12 @@ Definimos varias formas del prefijo PREF.
 `RR RR` : contiene 00 00 salvo que sea por ejemplo un grayscale softcopy presentation state (GSPS) o similar que indica como presentar otra serie. En este caso, RR RR contiene el número de serie atribuido a la serie que contiene los pixeles sobre los cuales aplica la representación. Ver el módulo Presentation State Relationship, attribute Referenced Series Sequence 00081115 [acá](https://dicom.innolitics.com/ciods/grayscale-softcopy-presentation-state/presentation-state-relationship) y [acá](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.11.11.html#sect_C.11.11).
 
 
-## (2) prefijo atributo privado
+## (2) privateDCKV
 
 `00 02 SS SS II II 00 00` : atributos privados.
 
 
-## (3) prefijo atributo instancia
+## (3) instanceDCKV
 
 - `00 03 SS SS II II 00 00` : prefijo de los atributos propios de una instancia
 
@@ -47,12 +51,12 @@ Definimos varias formas del prefijo PREF.
 `II II` : short litte endian -32768 <> +32767 correspondiente al nro de instancia
    
 
-## (4) prefijo atributo imagen en formato nativo
+## (4) nativeDCKV
 
 `00 04 SS SS II II 00 00` : atributos imagen en formato nativo
 
 
-## prefijo atributo imagen en formato comprimido
+## (5) compressedDCKV
 
 `00 05 SS SS II II FF FF` : atributos imagen en formato comprimido
 
