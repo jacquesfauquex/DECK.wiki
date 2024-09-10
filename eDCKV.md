@@ -54,7 +54,13 @@ examDCKV   seriesDCKV   privateDCKV   instanceDCKV   nativeDCKV   compressedDCKV
 ## (4) nativeDCKV
 `00 04 SS SS II II 00 00` : atributos imagen en formato nativo
 - en forma nativo no puede haber más de una imagen en una instancia
-
+- además del atributo 7E000010 de pixeles, entran tambien en este grupo
+   - obviamente 7E000008 7E000009 (que se alternativas a 7E000010 para pixel tipo float y double
+   - per tambien algunos atributos más directamente relacionados con la compresión o no
+      - 00020010 transfert syntax
+      - 00082111 derivation description
+      - 00204000 image comment
+- distinción de prefijo nativo y comprimido permite que coexisten dentro de eDCKV dos representaciones de los pixeles. Una nativa y otra comprimida. En caso que existan ambos, cuando se exporta la imagen, se tiene que seleccionar el uno o el otro.
 
 ## (5) compressedDCKV
 `00 05 SS SS II II FF FF` : atributos imagen en formato comprimido
