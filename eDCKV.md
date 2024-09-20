@@ -19,9 +19,9 @@ DCKV
 |            |              |               |                |              |
 [E]xamDCKV   [S]eriesDCKV   [P]rivateDCKV   [I]nstanceDCKV   [N]ativeDCKV   [C]ompressedDCKV
                                                                             |
-                               +--------------+--------------+--------------+
-                               |              |              |              |
-                               [B]aseqlDCKV   [F]astqlDCKV   [H]ighqlDCKV   [O]riginalqlDCKV
+                                              +--------------+--------------+
+                                              |              |              |
+                                              [F]astqlDCKV   [H]ighqlDCKV   [O]riginalqlDCKV
                                                                   
 ```
 
@@ -77,12 +77,12 @@ DCKV
 - **prefijo empezando con 00 05**
 - `FF FF` : unsigned short litte endian numera los frames del atributo 0x7FE00010 en caso de pixeles encapsulados. Se crea una copia del atributo para cada frame. Los dos bit de menos peso (bits 0 y 1) indican el nivel de calidad (0=base, 1=fast, 2=hres, 3=idem). bits 16-2 indican el numero de fragmento. En enhanced objects es igual a numero del frame (empezando con 1). Permite el registro de un máximo de 20479 frames dentro de un SOP instance.
 
-## [B]aseqlDCKV   [F]astqlDCKV   [H]ighqlDCKV   [O]riginalqlDCKV
+## [F]astqlDCKV   [H]ighqlDCKV   [O]riginalqlDCKV
 `00 05 SS SS II II FF FF` : atributos imagen en formato comprimido
-- complementa C en caso de compresión JPEG2000 lossless con 4 'quality layers' -capas de calildad- (B,F,H,O)
-- para este caso, en lugar de colocar los fragmentos dentro de C, dejamos ahí exclusivamente los otros atributos relativos a los pixeles almacenados, y distribuimos, con mismo key los fragmentos de capa de calidad en B, F, H, O.
+- complementa C en caso de compresión JPEG2000 lossless con 4 'quality layers' -capas de calildad- (C,F,H,O)
+- para este caso, los fragmentos de la capa de calidad más baja quedan dentro de C, con los otros atributos relativos a los pixeles almacenados, y distribuimos, con mismo key los fragmentos de capa de calidad en F, H, O en otras categorias.
 
-Nota : existen tres tipos de encapsulación, de los cuales dos son estándares:
+Nota explicativa : existen tres tipos de encapsulación, de los cuales dos son estándares:
 - la instancia de imagen única con varios niveles de calidad, cada uno dentro de un fragmento
 - el objeto enhanced con varios frames distintos dentro de una única instancia. En este caso, el estándar dictamina que cada fragmento contenga un frame completo.
 - nos interesa implementar también un caso especifico de la combinación de ambos tipos como formato de almacenamiento de pacs: JPEG2000 losseless con 4 capas de calidad separadas en fragmentos distintos para cada frame de un multiframe. Para exportar el multiframe, se requiere una combinación de los niveles de calidad. Se realiza por transcoding a la salida del pacs, transformando uno o más niveles de calidad en un unico output. Si el transcoding usa menos de 4 layer, es lossy. Si usa los 4 layers es lossless.
