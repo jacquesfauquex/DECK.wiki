@@ -88,3 +88,28 @@ Nota explicativa : existen tres tipos de encapsulación, de los cuales dos son e
 - nos interesa implementar también un caso especifico de la combinación de ambos tipos como formato de almacenamiento de pacs: JPEG2000 losseless con 4 capas de calidad separadas en fragmentos distintos para cada frame de un multiframe. Para exportar el multiframe, se requiere una combinación de los niveles de calidad. Se realiza por transcoding a la salida del pacs, transformando uno o más niveles de calidad en un unico output. Si el transcoding usa menos de 4 layer, es lossy. Si usa los 4 layers es lossless.
 
 ver (Per-Frame Functional Groups Sequence)[https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.html#sect_C.7.6.16].
+
+## Serialization to file system
+
+The eDCKV keyvalues of a study are serialized to file system as a directory containing up to 9 files. Usually the directory is named using the Study Instance UID. The files are named e.kv, s.kv, p.kv, i.kv, n.kv, c.kv, f.kv, h.kv, o.kv. The first letter stands for the category (as defined above) and the extension for key value. If there is no key value in a category, there shall be no file for it.
+
+The key values within the files are written as follows:
+- 1 byte: length of the key (kl). This length includes the prefix length.
+- kl bytes: the key
+- 4 bytes: length of the value (vl)
+- vl bytes: the value
+
+All the keys are in ascending order, without bytes between them.
+
+The first key value starts at byte 8 after an 8 bytes preface:
+- byte0: 00 (which can't be misinterpreted as being a kl since all kl are positive)
+- byte1: character e, s, p, i, n, c, f, h, o, indicating the category of the contents
+- byte2 'k'
+- byte3:'v'
+- bytes4-7: key value count written in little endian
+
+### benefits of this design
+- read only the necesary files (for instance, p can be overlooked in most situations)
+- possible coexistence of native and compressed versions with one copy of the common metadata only
+- the 4 first bytes confirm the type of the file
+- the following 4 allow for precisely sized array for key reading
