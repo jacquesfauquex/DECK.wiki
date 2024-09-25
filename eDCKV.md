@@ -115,19 +115,19 @@ The first key value starts at byte 8 after an 8 bytes preface:
 - the following 4 allow for precisely sized array for key reading
 
 ### concurrency
-Objects of a same study may be received by concurrent processes. We avoid dealing with this problem in the parser by means of a two-layered orquestration:
-- parsing processes whch dump the results in new dirs, made visible at finalization of the task
-- an unique asyncronous process scans the repository to:
+Objects of a same study may be received by concurrent processes. We avoid dealing with this problem in the parser by means of a two-layers orquestration:
+- base layer: parsing processes dump the results in new dirs, made visible at the finalization of the task
+- upper layer: an unique asyncronous process scans the repository to:
    - find new dirs, 
    - checks if a corresponding study uid folder exists:
-      - if true, merge the contents of the new dir
-      - if false, rename the new dir
+      - if true, it merge the contents of the new dir
+      - if false, it renames the new dir
 
 #### dirs names
 The listing of a dir follows the alphabetic order, where:
 - a starting '.' makes it invisible
 - a starting '+' places the dir before any number-starting names in the list
 
-While a parsing is busy writting, it does so to a .UUID dir. When it has commited the last writing, it changes the initial character of the dir from '.' to '+', making it visible.
+While a parsing is busy writting, it does so to a .UUID dir. When it has commited the last writing, it changes the name of the dir to '+studydate@uuid=studyuid', making it visible. The new name contains information for the checking of the preexistence of the destination dir in the repository. Furthermore, it containes a uuid, to allow the coexistence of various new dirs in the waiting list to be processed by the upper layer process.
 
 The scanning process finds a '+' dir and integrates it in the repository
