@@ -113,3 +113,21 @@ The first key value starts at byte 8 after an 8 bytes preface:
 - possible coexistence of native and compressed versions with one copy of the common metadata only
 - the 4 first bytes confirm the type of the file
 - the following 4 allow for precisely sized array for key reading
+
+### concurrency
+Objects of a same study may be received by concurrent processes. We avoid dealing with this problem in the parser by means of a two-layered orquestration:
+- parsing processes whch dump the results in new dirs, made visible at finalization of the task
+- an unique asyncronous process scans the repository to:
+   - find new dirs, 
+   - checks if a corresponding study uid folder exists:
+      - if true, merge the contents of the new dir
+      - if false, rename the new dir
+
+#### dirs names
+The listing of a dir follows the alphabetic order, where:
+- a starting '.' makes it invisible
+- a starting '+' places the dir before any number-starting names in the list
+
+While a parsing is busy writting, it does so to a .UUID dir. When it has commited the last writing, it changes the initial character of the dir from '.' to '+', making it visible.
+
+The scanning process finds a '+' dir and integrates it in the repository
