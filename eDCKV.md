@@ -99,14 +99,16 @@ The key values within the files are written as follows:
 - 4 bytes: length of the value (vl)
 - vl bytes: the value
 
-All the keys are in ascending order, without bytes between them.
+All the keys of an instance are in ascending order, without bytes between them. 
 
-The first key value starts at byte 8 after an 8 bytes preface:
+They are preceded by a preface, used to facilitate the later insertion of the discrete instances into their corresponding key value eDCKV study consolidation.
+
+### Preface format
+
 - byte0: 00 (which can't be misinterpreted as being a kl since all kl are positive)
 - byte1: character e, s, p, i, n, c, f, h, o, indicating the category of the contents
-- byte2 'k'
-- byte3:'v'
-- bytes4-7: key value count written in little endian
+- bytes2-3: key value count written in little endian
+- bytes 4-35: md5
 
 ### benefits of this design
 - read only the necesary files (for instance, p can be overlooked in most situations)
