@@ -91,7 +91,25 @@ ver (Per-Frame Functional Groups Sequence)[https://dicom.nema.org/medical/dicom/
 
 ## Serialization to file system
 
-The eDCKV keyvalues of a study are serialized to file system as a directory containing up to 9 files. Usually the directory is named using the Study Instance UID. The files are named e.kv, s.kv, p.kv, i.kv, n.kv, c.kv, f.kv, h.kv, o.kv. The first letter stands for the category (as defined above) and the extension for key value. If there is no key value in a category, there shall be no file for it.
+The numerous eDCKV key value of a study are serialized to file system as a directory containing up to 9 files. The directory is named using the Study Instance UID. The files are named using the first prefix and key of the contents, followd by the extension '.e', '.s', '.p', '.i', '.n', '.c', '.f', '.h', '.o', depending on the category. If there is no key value in a category, there shall be no file for it.
+
+## structure of a file
+
+The file is a sequence of
+- one or more buffers made of a preface and one or more key-value
+- one epilog
+
+### buffers
+
+The maximum size of a buffer is 0xFFFF bytes.
+It can contain a maximum of 255 root attributes (sequence contents doesn't count)
+
+The preface is made of:
+- bytes0-3: offset of next buffer data or of epilog (that is that the four latest bytes of the curreafter 
+- byte1: key value count. 0x00 means that this buffer is a continuation of the last value of the previous one.
+- bytes2-3: 
+- bytes 2-35: [md5](https://github.com/BLAKE3-team/BLAKE3/tree/master/c)
+
 
 The key values within the files are written as follows:
 - 1 byte: length of the key (kl). This length includes the prefix length.
@@ -101,14 +119,16 @@ The key values within the files are written as follows:
 
 All the keys of an instance are in ascending order, without bytes between them. 
 
-They are preceded by a preface, used to facilitate the later insertion of the discrete instances into their corresponding key value eDCKV study consolidation.
+
 
 ### Preface format
 
 - byte0: 00 (which can't be misinterpreted as being a kl since all kl are positive)
 - byte1: character e, s, p, i, n, c, f, h, o, indicating the category of the contents
-- bytes2-3: key value count written in little endian
+- bytes2-3: key value count written in little endian. 0x0000 means that this buffer is a continuation of the last value of the previous one.
 - bytes 4-35: md5
+
+### epilog
 
 ### benefits of this design
 - read only the necesary files (for instance, p can be overlooked in most situations)
