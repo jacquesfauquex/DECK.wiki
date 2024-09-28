@@ -89,52 +89,27 @@ Nota explicativa : existen tres tipos de encapsulación, de los cuales dos son e
 
 ver (Per-Frame Functional Groups Sequence)[https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.html#sect_C.7.6.16].
 
-## Serialization to file system
 
-The numerous eDCKV key value of a study are serialized to file system as a directory containing up to 9 files. The directory is named using the Study Instance UID. The files are named using the first prefix and key of the contents, followd by the extension '.e', '.s', '.p', '.i', '.n', '.c', '.f', '.h', '.o', depending on the category. If there is no key value in a category, there shall be no file for it.
+
+# Serialization to file system
+
+The numerous eDCKV key value of a study are serialized to file system as a directory containing up to 9 files. The directory is named using the Study Instance UID. The files are named using the 8 bytes of the first prefix of the contents, followd by 32 bytes of BLAKE3 hash, followed by the extension '.e', '.s', '.p', '.i', '.n', '.c', '.f', '.h', '.o', depending on the category. If there is no key value in a category, there shall be no file for it.
 
 ## structure of a file
 
-The file is a sequence of
-- one or more buffers made of a preface and one or more key-value
-- one epilog
-
-### buffers
-
-The maximum size of a buffer is 0xFFFF bytes.
-It can contain a maximum of 255 root attributes (sequence contents doesn't count)
-
-The preface is made of:
-- bytes0-3: offset of next buffer data or of epilog (that is that the four latest bytes of the curreafter 
-- byte1: key value count. 0x00 means that this buffer is a continuation of the last value of the previous one.
-- bytes2-3: 
-- bytes 2-35: [md5](https://github.com/BLAKE3-team/BLAKE3/tree/master/c)
-
-
-The key values within the files are written as follows:
+The file is a sequence of key-value with format:
 - 1 byte: length of the key (kl). This length includes the prefix length.
 - kl bytes: the key
 - 4 bytes: length of the value (vl)
 - vl bytes: the value
 
-All the keys of an instance are in ascending order, without bytes between them. 
+All the keys of an instance are in ascending order, without any bytes  before, between or after them. 
 
 
-
-### Preface format
-
-- byte0: 00 (which can't be misinterpreted as being a kl since all kl are positive)
-- byte1: character e, s, p, i, n, c, f, h, o, indicating the category of the contents
-- bytes2-3: key value count written in little endian. 0x0000 means that this buffer is a continuation of the last value of the previous one.
-- bytes 4-35: md5
-
-### epilog
-
-### benefits of this design
-- read only the necesary files (for instance, p can be overlooked in most situations)
+## benefits of this design
+- posibility to read only the necesary files (for instance, p can be overlooked in most situations)
 - possible coexistence of native and compressed versions with one copy of the common metadata only
-- the 4 first bytes confirm the type of the file
-- the following 4 allow for precisely sized array for key reading
+- the BLAKE3 hash in the name allows to compare two copies of a file without reading it. For instance the .e file is present in every instances but needs to be stored only once. If the hash doesn't correspond, there is a problem of integrity to be solved.
 
 ### concurrency
 Objects of a same study may be received by concurrent processes. We avoid dealing with this problem in the parser by means of a two-layers orquestration:
