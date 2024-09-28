@@ -1,12 +1,10 @@
 # eDCKV
 
-[DCKV](https://github.com/jacquesfauquex/DCKV/wiki) defines los key-value para registrar una instancia DICOM. eDCKV agrega la posibilidad de registrar **todas las instancias de un estudio** DICOM dentro de únicos listados de key-value para todas las instancias. La "e" de eDCKV recuerda la palabra exam en ingles (o estudio en español). El formato eDCKV está diseñado para ser base de pacs, para evitar la subdivisión de estudios entre miles de instancias.
-
-La consolidación de instancias DCKV dentro de un eDCKV, y la generación de instancias DCKVs desde un eDCKV son operaciones que se pueden optimizar muchisimo.
+[DCKV](https://github.com/jacquesfauquex/DCKV/wiki) define keys-values para registrar una instancia DICOM. eDCKV agrega la posibilidad de registrar **todas las instancias de un estudio** DICOM dentro de únicos listados de keys-values para todas las instancias. La "e" de eDCKV recuerda la palabra exam en ingles (o estudio en español). El formato eDCKV está diseñado para ser base de pacs, para evitar la subdivisión de estudios entre miles de instancias. Dentro del PACS opendicom, eDCKV está subdivido entre listas categoricas. Dentro de un visualizador DICOM web, todas las categorías pueden ser almacenadas dentro de una única tabla key-value.
 
 ## formato
 
-Formalmente, los keys eDCKV son derivadas de las keys DCKV mediante prefijo (PREF) de 8 bytes, que permite identificar la serie e instancia a la cual se refiere el resto del key.
+Formalmente, los keys eDCKV son derivadas de los keys DCKV mediante prefijo (PREF) de 8 bytes, que identifica la serie e instancia a la cual se refiere el resto del key.
 
 ```
 DCKV:       (SQIT)* ATRC
@@ -37,7 +35,7 @@ DCKV
 
 
 ### [S]eriesDCKV
-`00 01 SS SS CC CC RR RR` : atributos de nivel serie comunes a todas las instancias de la serie
+`00 01 SS SS RR RR CC CC` : atributos de nivel serie comunes a todas las instancias de la serie
 - **prefijo empezando con 00 01**
 - `SS SS` : short litte endian -32768 <> +32767 correspondiente al número de serie. 
    - Si el número de serie no existe, se crea uno negativo 
@@ -51,7 +49,7 @@ DCKV
 
 
 ### [P]rivateDCKV
-`00 02 SS SS II II 00 00` : atributos privados.
+`00 02 SS SS II II CC CC: atributos privados.
 - **prefijo empezando con 00 02**
 - `II II` : short litte endian -32768 <> +32767 correspondiente al nro de instancia
 - estos atributos pueden ignorarse en las respuestas de un VNA y se guardan exclusivamente para el caso de entrega de copias de las imágenes a una estación de trabajo de la misma marca que el equipo de adquisición.
@@ -97,21 +95,21 @@ ver (Per-Frame Functional Groups Sequence)[https://dicom.nema.org/medical/dicom/
 # Serialization to file system
 
 ## concurrency
-Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser code by means of **different spaces** within the file system and **a two-layers orquestration**:
-- base layer: parsing processes dump the results in new dirs, made visible at the finalization of each task
+Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser by means of **separate spaces** within the file system and **a two-layers orquestration**:
+- base layer: processes parsers which dump their results in new dirs in respective spaces, made visible at the finalization of each task
 - upper layer: an unique asyncronous process scans the file system to:
    - find new files, 
-   - check if a corresponding study uid folder exists:
-      - if true, it merge the contents of the new dir
-      - if false, it renames the new dir
+   - check if a corresponding study instance uid folder exists:
+      - if true, merge the contents of the new dir
+      - if false, rename the new dir
 
-The different spaces in the file system are:
-- /processes/processNumber/
-- /repository/
+The base layer processes write in /processes/processNumber/
 
-The numerous eDCKV key value of a study are serialized to file system as a directory containing up to 9 files. 
-- The directory subdivides StudyDate/StudyInstanceUID/ . 
-- The files are named 
+The upper layer process writes in /repository/
+
+In the opendicom PACS, eDCKV key values of a study are split into up to 9 files into a directory
+- The directory names are meaningfull: StudyDate/StudyInstanceUID/ . 
+- The file names are meaningfull too: 
    - starting with the one of the letters 'e', 's', 'p', 'i', 'n', 'c', 'f', 'h', 'o', depending on the category. 
    - followed by the 8 bytes of the first prefix of the contents,
    - followed by '_'
@@ -136,13 +134,3 @@ All the keys of an instance are in ascending order, without any bytes  before, b
 - possible coexistence of native and compressed versions with one copy of the common metadata only
 - the BLAKE3 hash in the name allows to compare two copies of a file without reading it. For instance the .e file is present in every instances but needs to be stored only once. If the hash of two files with a same prefix don't correspond, there shall be a problem of integrity to be solved. This also allows to verify the integrity of the contents, if necesary
 
-
-
-#### dirs names
-The listing of a dir follows the alphabetic order, where:
-- a starting '.' makes it invisible
-- a starting '+' places the dir before any number-starting names in the list
-
-While a parsing is busy writting, it does so to a .UUID dir. When it has commited the last writing, it changes the name of the dir to '+studydate@uuid=studyuid', making it visible. The new name contains information for the checking of the preexistence of the destination dir in the repository. Furthermore, it containes a uuid, to allow the coexistence of various new dirs in the waiting list to be processed by the upper layer process.
-
-The scanning process finds a '+' dir and integrates it in the repository
