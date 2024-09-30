@@ -1,8 +1,8 @@
 # eDCKV file system and PACS
 
 ## concurrency
-Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser by means of **separate spaces** within the file system and **a two-layers process orchestration**:
-- base layer: parser processes which dump their results in new dirs in respective spaces and make them visible at the finalization of each task
+Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orchestration**:
+- base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task
 - upper layer: an unique asynchronous process scans the file system to:
    - finds new visible files, 
    - checks if a corresponding study instance uid folder exists:
