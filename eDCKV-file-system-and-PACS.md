@@ -1,22 +1,24 @@
 # eDCKV file system and PACS
 
 ## concurrency
-Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser by means of **separate spaces** within the file system and **a two-layers orquestration**:
-- base layer: processes parsers which dump their results in new dirs in respective spaces, made visible at the finalization of each task
-- upper layer: an unique asyncronous process scans the file system to:
-   - find new files, 
-   - check if a corresponding study instance uid folder exists:
-      - if true, merge the contents of the new dir
-      - if false, rename the new dir
+Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser by means of **separate spaces** within the file system and **a two-layers process orchestration**:
+- base layer: parser processes which dump their results in new dirs in respective spaces and make them visible at the finalization of each task
+- upper layer: an unique asynchronous process scans the file system to:
+   - finds new visible files, 
+   - checks if a corresponding study instance uid folder exists:
+      - if true, merges the contents of the new dir
+      - if false, renames the new dir
 
 The base layer processes write in /processes/processNumber/
 
 The upper layer process writes in /repository/
 
-In the opendicom PACS, eDCKV key values of a study are split into up to 9 files into a directory
-- The directory names are meaningfull: StudyDate/StudyInstanceUID/ . 
-- The file names are meaningfull too: 
-   - starting with the one of the letters 'e', 's', 'p', 'i', 'n', 'c', 'f', 'h', 'o', depending on the category. 
+Such a repository is designed for use by a PACS as is. The PACS would index filter data of studies (and series thereof) into a database, and build serialization services.
+
+An important aspect of the design is the split of the study beween various categories written to separate files of a root directory:
+- The directory names (this is in fact a directory of directory) are meaningful: StudyDate/StudyInstanceUID/
+- The file names are meaningful too: 
+   - they start with the one of the letters 'e', 's', 'p', 'i', 'n', 'c', 'f', 'h', 'o', depending on the category. 
    - followed by the 8 bytes of the first prefix of the contents,
    - followed by '_'
    - followed by 32 bytes of BLAKE3 hash
