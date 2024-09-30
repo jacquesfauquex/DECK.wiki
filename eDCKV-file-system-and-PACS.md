@@ -15,7 +15,7 @@ Another important aspect of the design, specific for PACS efficiency, is the spl
 - The directory names (this is in fact a directory of directory) are meaningful: StudyDate/StudyInstanceUID/
 - The file names are meaningful too: 
    - they start with the 8 bytes of the first prefix of the contents,
-   - a '.'
+   - '.' (dot)
    - followed by 32 bytes of BLAKE3 hash
 
 If there is no key value corresponding to a category, there shall be no file for it.
