@@ -2,43 +2,46 @@
 
 ## concurrency
 Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orchestration**:
-- base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task
-- upper layer: an unique asynchronous process scans the file system to:
+- base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task. The spaces follow the syntactical path /processes/processNumber/
+- upper layer: an unique asynchronous process scans the file system:
    - finds new visible files, 
-   - checks if a corresponding study instance uid folder exists:
+   - checks if a corresponding study instance uid folder exists in /repository/studydate/studyiuid/:
       - if true, merges the contents of the new dir
-      - if false, renames the new dir
+      - if false, renames the new dir for it to belong to the repository space.
 
-The base layer processes write in /processes/processNumber/
+Such a repository is designed for use as is by a PAC. The PACS would index specific filter metadata of studies (and series thereof) into a database, and build serialization services.
 
-The upper layer process writes in /repository/
-
-Such a repository is designed for use by a PACS as is. The PACS would index filter data of studies (and series thereof) into a database, and build serialization services.
-
-An important aspect of the design is the split of the study beween various categories written to separate files of a root directory:
+Another important aspect of the design, specific for PACS efficiency, is the split of the study beween various categories written to separate files of the study root directory:
 - The directory names (this is in fact a directory of directory) are meaningful: StudyDate/StudyInstanceUID/
 - The file names are meaningful too: 
-   - they start with the one of the letters 'e', 's', 'p', 'i', 'n', 'c', 'f', 'h', 'o', depending on the category. 
-   - followed by the 8 bytes of the first prefix of the contents,
-   - followed by '_'
+   - they start with the 8 bytes of the first prefix of the contents,
+   - a '.'
    - followed by 32 bytes of BLAKE3 hash
-   - followed by the suffix .dckv
 
 If there is no key value corresponding to a category, there shall be no file for it.
 
 ## structure of a file
 
 The file is a sequence of key-value with format:
-- 1 byte: length of the key (kl). This length includes the prefix length.
-- kl bytes: the key
-- 4 bytes: length of the value (vl)
-- vl bytes: the value
+- 1 byte: length of the key KL. This length includes the prefix length.
+- KL bytes: the key
+- 4 bytes: length of the value VL
+- VL bytes: the value
 
 All the keys of an instance are in ascending order, without any bytes  before, between or after them. 
 
+At the end of the file, there is a zero (as key length) to signify that the end of the file has been reached.
 
-## benefits of this design
-- posibility to read only the necesary files (for instance, p can be overlooked in most situations)
-- possible coexistence of native and compressed versions with one copy of the common metadata only
-- the BLAKE3 hash in the name allows to compare two copies of a file without reading it. For instance the .e file is present in every instances but needs to be stored only once. If the hash of two files with a same prefix don't correspond, there shall be a problem of integrity to be solved. This also allows to verify the integrity of the contents, if necesary
+
+## benefits of this design for a PACS
+
+- posibility to read only the necessary files (for instance, p can be overlooked in most situations)
+- coexistence of native and compressed versions with one copy of the common metadata only
+- the BLAKE3 hash in the name allows to compare two copies of a file without reading it. For instance the e file is present in every instances but needs to be stored only once. If the hash of two files with a same prefix don't correspond, there shall be a problem of integrity to be solved.
+
+## parser task and visibility
+
+For each category, the parser reserves a buffer of 0xFFFF bytes, where to append key values until it is full or the end of the instance has been reached. In the first case, the buffer is dumped to file and emptied before starting to fill it in again.
+
+The final path in the repository shall be studydate/studyiuid. studydate (0006,0020) is an attribute that should exist but can be left emtpy (type 2). Studyiuid (0020,000d) is compulsory. The buffer of a category may overflow before studyiuid is known. This implies the eventual use of a temporary name which does not reflect the final name.
 
