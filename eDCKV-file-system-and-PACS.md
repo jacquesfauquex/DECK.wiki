@@ -45,3 +45,14 @@ For each category, the parser reserves a buffer of 0xFFFF bytes, where to append
 
 The final path in the repository shall be studydate/studyiuid. studydate (0006,0020) is an attribute that should exist but can be left emtpy (type 2). Studyiuid (0020,000d) is compulsory. The buffer of a category may overflow before studyiuid is known. This implies the eventual use of a temporary name which does not reflect the final name.
 
+While parsing, sop instance is always available.
+
+To sum up, two or three paths will be used for a same instance, depending on if it requires dumps of the buffer before knowing the studyinstanceuid.
+
+- When this occurs, the first name for the file is /processes/processNumber/.sopinstanceuid_prefix
+- When the parsing of the instance culminates, it is written to /processes/processNumber/StudyDate/.StudyInstanceUID/prefix.blake3hash. If there was intermediate dumps, the intermediate file is renamed before the last dump.
+- When the writing is finished, the file is renamed /processes/processNumber/StudyDate/StudyInstanceUID/prefix.blake3hash.
+- When the upper process finds /processes/processNumber/StudyDate/StudyInstanceUID, it shall 
+   - move its prefix.blake3hash contents to /repository/studydate/studyiuid/prefix.blake3hash 
+   - or remove it if prefix.blake3hash already exists
+   - or generate a conflict to be solved if prefix corresponds but not blake3hash.
