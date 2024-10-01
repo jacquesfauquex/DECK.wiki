@@ -2,23 +2,14 @@
 
 El modelo de parseo DCKV es una especialización del modelo genérico key-value.
 
-DCKV es independiente de cualquier modelo específico de bases de datos KVDB o de transformnadores KVT que reciban la información parseada.
+DCKV es independiente de cualquier modelo específico de formato de archivo, de bases de datos o de transformnadores que reciban la información parseada.
 
-Con objetivo de modularización y uso múltiple del código, definimos un API (Aplication Programming Interface) genérico que pemita el interfaz con la mayoría de KVDB y KVT. El dckvDBapi tiene la forma de un header C listando prototipos de funciones. Cualquier KVDB o KVT que implemente estas funciones puede acoplarse al parser.
+Con objetivo de modularización y uso múltiple del código, definimos un API (Aplication Programming Interface) genérico que pemita el interfaz con cualquiera de ellos. El dckvDBapi tiene la forma de un header C listando prototipos de funciones. Cualquier target application que implemente estas funciones puede acoplarse al parser.
 
 Cada función del API retorna:
-* 1 en caso de operación exitosa
+* 1 en caso de operación exitosa (o sin implementación particular)
 * 0 en caso de operación fallida
 
-Un KVDB o KVT para el cual no es necesaria tal o cual función del API puede implementarla con una sola linea de código, devolviendo el valor 1.
-
-dckvDBapi define 5 perfiles:
-- parseo de instancia: la creación de contenido desde parseado de una instancia DICM.
-- consolidación de estudio: lectura de DB de instancias, transformación de las keys de instancias (iKey) en keys de estudio (eKey) y agrupación de las mismas dentro de una única DB de estudio.
-- lectura: operaciones de lectura de eKeys, discretamente, por rango, por suffix, por regex
-- edición:  operaciones Update y Delete
-
-dckvDBapi define las funciones de acceso directo a as DB. Definimos otra api, dckvHTTPapi, de segundo nivel, que usa el primer nivel, para la comunicación rest desde un cliente html5. dckvHTTPapi está definida en la wiki del projecto github.com/opendicom/sirius-view.
 
 
 ## general
@@ -73,12 +64,3 @@ bool appendkv(
 
 appendkv es una función de tipo cw(create write). Por su caracter secuencial (append), se puede usar exclusivamente para una creación de instancia. No para complementarla o editarla. En contra parte de estas limitaciones, puede acelerar el proceso de creación de key-value ordenados, porque la instancia dicom ya está ordenada por defecto.
 
-
-
-## consolidación de estudio
-
-
-## lectura
-
-
-## edición
