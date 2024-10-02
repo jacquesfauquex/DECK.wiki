@@ -1,6 +1,4 @@
-# eDCKV file system and PACS
-
-## concurrency
+# concurrency
 Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orchestration**:
 - base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task. The spaces follow the syntactical path /processes/processnumber/
 - upper layer: an unique asynchronous process scans the file system:
@@ -20,7 +18,7 @@ Another important aspect of the design, specific for PACS efficiency, is the spl
 
 If there is no key value corresponding to a category, there shall be no file for it.
 
-## structure of a file
+# structure of a file
 
 The file is a sequence of key-value with format:
 - 1 byte: length of the key KL. This length includes the prefix length.
@@ -33,13 +31,13 @@ All the keys of an instance are in ascending order, without any bytes  before, b
 At the end of the file, there is a zero (as key length) to signify that the end of the file has been reached.
 
 
-## benefits of this design for a PACS
+# benefits of this design for a PACS
 
 - possibility to read only the necessary files (for instance, p can be overlooked in most situations)
 - coexistence of native and compressed versions with one copy of the common metadata only
 - the BLAKE3 hash in the name allows to compare two copies of a file without reading it. For instance the e file is present in every instances but needs to be stored only once. If the hash of two files with a same prefix don't correspond, there shall be a problem of integrity to be solved.
 
-## parser task and visibility
+# parser task and visibility
 
 For each category, the parser reserves a buffer of 0xFFFF bytes, where to append key values until it is full or the end of the instance has been reached. In the first case, the buffer is dumped to file and emptied before starting to fill it in again.
 
@@ -57,10 +55,7 @@ Based on these observations, two or three paths will be used for a same instance
    - or remove it if prefix.blake3hash already exists
    - or generate a conflict to be solved if prefix corresponds but not blake3hash.
 
-### shrinkeage of studydate and studyiuid
+# shrinkeage of studydate and studyiuid
 
 For file system resources optimization, we use b64uid shrinkage of studydate and studyiuid (https://github.com/jacquesfauquex/b64uid).
 
-Studydate century and milenial are trimmed
-
-In the case of reception date use, we append '.00.00' to the date 
