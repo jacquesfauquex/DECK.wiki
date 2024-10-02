@@ -1,8 +1,6 @@
-# eDCKV
-
 [DCKV](https://github.com/jacquesfauquex/DCKV/wiki) define keys-values para registrar una instancia DICOM. eDCKV agrega la posibilidad de registrar **todas las instancias de un estudio** DICOM dentro de únicos listados de keys-values para todas las instancias. La "e" de eDCKV recuerda la palabra exam en ingles (o estudio en español). El formato eDCKV está diseñado para ser base de pacs, para evitar la subdivisión de estudios entre miles de instancias. Dentro del PACS opendicom, eDCKV está subdivido entre listas categoricas. Dentro de un visualizador DICOM web, todas las categorías pueden ser almacenadas dentro de una única tabla key-value.
 
-## formato
+# formato
 
 Formalmente, los keys eDCKV son derivadas de los keys DCKV mediante prefijo (PREF) de 8 bytes, que identifica la serie e instancia a la cual se refiere el resto del key.
 
@@ -28,13 +26,13 @@ DCKV
 
 
 
-### [E]xamDCKV 
+## [E]xamDCKV 
 `00 00 00 00 00 00 00 00` : atributos de nivel patient y study, comunes a todas las instancias del estudio.
 - **prefijo empezando con 00 00**
 - En eDCKV, se guarda una sola copia de estos atributo, que no tiene referencia ni de serie ni de instancia.
 
 
-### [S]eriesDCKV
+## [S]eriesDCKV
 `00 01 SS SS RR RR CC CC` : atributos de nivel serie comunes a todas las instancias de la serie
 - **prefijo empezando con 00 01**
 - `SS SS` : short litte endian -32768 <> +32767 correspondiente al número de serie. 
@@ -48,20 +46,20 @@ DCKV
    - El atributo 00080080 InstitutionName es de nivel serie en el estándar DICOM. Derogamos esta disposición y le consideramos como de nivel exam.
 
 
-### [P]rivateDCKV
+## [P]rivateDCKV
 `00 02 SS SS II II CC CC: atributos privados.
 - **prefijo empezando con 00 02**
 - `II II` : short litte endian -32768 <> +32767 correspondiente al nro de instancia
 - estos atributos pueden ignorarse en las respuestas de un VNA y se guardan exclusivamente para el caso de entrega de copias de las imágenes a una estación de trabajo de la misma marca que el equipo de adquisición.
 
 
-### [I]nstanceDCKV
+## [I]nstanceDCKV
 `00 03 SS SS II II 00 00` : prefijo de los atributos propios de una instancia
 - **prefijo empezando con 00 03**
 - Si el parseo descubre un atributo nuevo (por ejemplo un atributo definido en un suplemento reciente al estándar DICOM), se agrega a nivel instancia, repetido en cada una de ellas.
    
 
-### [N]ativeDCKV
+## [N]ativeDCKV
 `00 04 SS SS II II 00 00` : atributos imagen en formato nativo
 - **prefijo empezando con 00 04**
 - en forma nativo no puede haber más de una imagen en una instancia
@@ -73,12 +71,12 @@ DCKV
       - 00204000 image comment
 - distinción de prefijo nativo y comprimido permite que coexisten dentro de eDCKV dos representaciones de los pixeles. Una nativa y otra comprimida. En caso que existan ambos, cuando se exporta la imagen, se tiene que seleccionar el uno o el otro.
 
-### [C]ompressedDCKV
+## [C]ompressedDCKV
 `00 05 SS SS II II FF FF` : atributos imagen en formato encapsulado comprimido
 - **prefijo empezando con 00 05**
 - `FF FF` : unsigned short litte endian numera los frames del atributo 0x7FE00010 en caso de pixeles encapsulados. Se crea una copia del atributo para cada frame. Los dos bit de menos peso (bits 0 y 1) indican el nivel de calidad (0=base, 1=fast, 2=hres, 3=idem). bits 16-2 indican el numero de fragmento. En enhanced objects es igual a numero del frame (empezando con 1). Permite el registro de un máximo de 20479 frames dentro de un SOP instance.
 
-### [F]astqlDCKV   [H]ighqlDCKV   [O]riginalqlDCKV
+## [F]astqlDCKV   [H]ighqlDCKV   [O]riginalqlDCKV
 `00 05 SS SS II II FF FF` : atributos imagen en formato comprimido
 - complementa C en caso de compresión JPEG2000 lossless con 4 'quality layers' -capas de calildad- (C,F,H,O)
 - para este caso, los fragmentos de la capa de calidad más baja quedan dentro de C, con los otros atributos relativos a los pixeles almacenados, y distribuimos, con mismo key los fragmentos de capa de calidad en F, H, O en otras categorias.
