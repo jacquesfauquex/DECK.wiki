@@ -1,5 +1,3 @@
-# vs dcm4chee / dcmtk
-
 Un parseador lee un formato complejo de datos y metadatos y lo transforma en otro más fácil de usar en memoria. Lo deserializa haciendo acesible cada átomo de data o metadata desde un índice en memoria. La forma genérica de tal índice es el formato key-value (KV). Pero en razón de la profundidad de la metadata DICOM (atributos que contienen dataset), otras opciones fueron elegidas.
 
 Hasta ahora, conocemos dos tipos de parseadores DICOM:
