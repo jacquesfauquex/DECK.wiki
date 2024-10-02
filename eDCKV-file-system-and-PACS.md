@@ -12,7 +12,7 @@ Objects of a same study may be received by concurrent processes. We avoid dealin
 Such a repository is designed for use as is by a PACS. The PACS would index specific filter metadata of studies (and series thereof) into a database, and build serialization services.
 
 Another important aspect of the design, specific for PACS efficiency, is the split of the study beween various categories written to separate files of the study root directory:
-- The directory names (this is in fact a directory of directory) are meaningful: studyDate/studyiuid/
+- The directory names (this is in fact a directory of directory) are meaningful: studydate/studyiuid/
 - The file names are meaningful too: 
    - they start with the 8 bytes of the first prefix of the contents,
    - '.' (dot)
