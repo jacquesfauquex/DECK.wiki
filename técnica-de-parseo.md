@@ -1,5 +1,3 @@
-# Técnica de parseo
-
 El metodo lee los atributos sucesivamente hasta encontrar un tag >= lastdatasettag o hasta superar lo largo predefinido de una secuencia o de un item.
 
 El attributo SQ tiene tratamiento especifico. Una vez evacuado el caso de SQ vacío, arranca el loop de items y recursion de parseo de dataset
@@ -21,7 +19,7 @@ attr vl      attr vll     SQ
 ```
 
 
-## Técnica de recursión
+# variables y recursión
 
 - las variables pasadas por referencia son únicas, y pueden ser leidas y escritas desde cualquier nivel de la recursión
 - hacemos referencia a mismos espacios en memoria por punteros buffer uint8_t y struct que apuntan al mismo espacio. El primer puntero sirve para lectura desde stdin y el segundo para análisis. https://stackoverflow.com/questions/19165134/correct-portable-way-to-interpret-buffer-as-a-struct
