@@ -1,5 +1,3 @@
-# storescpdckv
-
 El parser dicm2dckv opera entre stdin y stdout. Logramos modificar dcmtk storescp de tal forma que, en lugar de escribir las instancias recibidas a archivos de sistema, ahora los hace disponibles por stdout, permitiendo piping a otra aplicación vía memoria.
 
 dicm2dckv es bloqueante, en el sentido que lee stdin por pequeños chunks (siempre más chicos que 0xFFFF bytes). El bloqueado se manifiesta de dos formas:
@@ -8,7 +6,7 @@ dicm2dckv es bloqueante, en el sentido que lee stdin por pequeños chunks (siemp
 
 El fin de una instancia no es siempre el atributo de pixeles. Existen varios de ellos y existen también objetos DICOM que no contienen pixeles. dcmtk storescp no manda en stdout ningun marcador de fin de instancia. dicm2dckv no puede esperar el principio de la instancia siguiente antes de cerrar la anterior. Para solucionar este problema, modificamos storedicom, para que agregue a toda instancia un trailing padding atribute vacio. Este atributo no se parsea por dicm2dckv pero le indica que puede finalizar el procesamiento de la instancia recien recibida.n
 
-## modificaciones storescp
+# modificaciones storescp
 
 dcmtk escribe los archivos abriendolos con el comando freopen(filename), que puede tambien abrir stdout freopen(stdout). El hack consiste a cambiar filename por freopen en el código fuente.
 
@@ -20,7 +18,7 @@ Las modificaciones se realizan dentro de dos archivos:
 
 Los archivos modificados están adjuntos a dicm2dckv para información de los parches a realizar.
 
-## invocación de dcmtk storescp
+# invocación de dcmtk storescp
 
 Puede venir de cualquier modalidad. 
 - Se requiere explicit little endian o derivados.
@@ -33,7 +31,7 @@ Si se usa storescu de dcmtk, los argumentos son los siguientes:
 storescu -R +C -pdu 65534 127.0.0.1 11112 file.dcm ...
 ```
 
-## parametros de dcmtk storescp
+# parametros de dcmtk storescp
 
 ```
 storescp -dhl -pm -od /tmp +te -e -pdu 65534 11112 | dicmstructdump  I /tmp
