@@ -1,6 +1,4 @@
-# dicm2dckv
-
-## lógica de parseo
+# Técnica de parseo
 
 El metodo lee los atributos sucesivamente hasta encontrar un tag >= lastdatasettag o hasta superar lo largo predefinido de una secuencia o de un item.
 
@@ -52,61 +50,3 @@ itemstruct                               gGuUrrll
 - la existencia de attrstruct e itemstruct permite hacer la transición entre un nivel de recursión y el siguiente dentro de una secuencia. Lo que era itemstruct en un nivel de la recursion pasa a ser attrstruct en el siguiente nivel.
 
 En resumen, el buffer kbuf se modifica permanente a la ocasión del parseo de cada uno de los attributos de todas las profundidades. Se toman "instantaneas" fijas de mismo al momento de registrar cada attributo. El key tiene largo de un múltiple de 8 bytes (8 para el primer nivel, 16 para el segundo y así sucesivamente).
-
-## Categorias de atributos
-
-vl bin
-- FD://floating point double
-- FL://floating point single
-- SL://signed long
-- SS://signed short
-- UL://unsigned long
-- US://unsigned short
-
-vl tag code
-- AT://attribute tag
-
-vl ascii code
-- CS://coded string
-
-vl oid code
-- UI://unique ID
-
-vl ascii
-- AE://application entity
-- AS://age string
-- DA://date
-- DS://decimal string
-- DT://date time
-- IS://integer string
-- TM://time
-
-vl charset
-- LO://long string
-- LT://long text
-- SH://short string
-- ST://short text
-
-vl person
-- PN://person name
-
-vll bin
-- OB://other byte
-- OD://other double
-- OF://other float
-- OL://other long
-- OV://other 64-bit very long
-- OW://other word
-- SV://signed 64-bit very long
-- UV://unsigned 64-bit very long
-
-vll charset
-- UC://unlimited characters
-- UR://universal resource identifier/locator
-- UT://unlimited text
-
-UN
-- UN://unknownocesamiento de attributo SQ
-
-SQ
-- SQ://sequence
