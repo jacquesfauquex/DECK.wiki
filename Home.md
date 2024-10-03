@@ -12,12 +12,12 @@ A translation of DICM into XML facilitates the discrete access to any attribute 
 
 Another translation of the binary model into JSON simplifies the parsing of subsets of metadata in QIDO responses using ecmascript (javascript) and the many other languages which support maps (also called associative array, or dictionary).
 
-Both the XML and JSON translations are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue (prefix, signature, group length, value length, padding, item and sequence beginning and end tags, etc) by textual markup, which allows to replicate : 
+Both the XML and JSON translations are text-based representations derived from the explicit binary syntax. They replace the binary structuring glue by textual markup, which allows to replicate : 
 - the association of multiple values to one key,
 - the encapsulation of various items into one sequence,
-- the nesting of the various attributes of a dataset into one items
+- the nesting of the various attributes of a dataset into one item
 
-These features imply that part of correctly parsing an attribute implies parsing the complete context preceding it, in order to discover its chain of encapsulation. This is really burdensome when the focus is merely for instance for instance to get one attribute in accordance to the object model defined in part 3 of the standard. Even when the attribute should be found at the ground level, previous sequences alter the classification into the serialized file and force the parser to dig into them before reaching the ground level attribute of interest.
+Correctly parsing an attribute implies parsing the complete context preceding it, in order to discover its chain of encapsulation. This seems really burdensome in simple use cases. Even when the attribute should be found at the ground level, previous sequences alter the classification into the serialized file and force the parser to dig into them before reaching the ground level attribute of interest.
 
 Our new representation aims at incorporating the context into the key part for the attribute, so that each attribute is fully defined individually by the key. 
 
