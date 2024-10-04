@@ -12,7 +12,7 @@ Such a repository is designed for use as is by a PACS. The PACS would index spec
 Another important aspect of the design, specific for PACS efficiency, is the split of the study beween various categories written to separate files of the study root directory:
 - The directory names (this is in fact a directory of directory) are meaningful: studydate/studyiuid/
 - The file names are meaningful too: 
-   - they start with the 8 bytes of the first prefix of the contents,
+   - they start with the 8 bytes of the prefix of LAST key-value in the contents,
    - '.' (dot)
    - followed by 32 bytes of BLAKE3 hash ( https://github.com/BLAKE3-team/BLAKE3 )
 
