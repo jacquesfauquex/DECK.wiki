@@ -1,9 +1,9 @@
 # concurrency
 Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orchestration**:
-- base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task. The spaces follow the syntactical path /processes/processnumber/
+- base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task. The spaces follow the syntactical path /proc/pid/
 - upper layer: an unique asynchronous process scans the file system:
    - finds new visible files, 
-   - checks if a corresponding study instance uid folder exists in /repository/studydate/studyiuid/:
+   - checks if a corresponding study instance uid folder exists in /repo/studydate/studyiuid/:
       - if true, merges the contents of the new dir
       - if false, renames the new dir for it to belong to the repository space.
 
@@ -47,11 +47,11 @@ While parsing, sopiuid is always available.
 
 Based on these observations, two or three paths will be used for a same instance, depending on if it requires dumps of the buffer before knowing the studyiuid.
 
-- When this occurs, the first name for the file is /processes/processnumber/.sopinstanceuid_prefix
-- When the parsing of the instance culminates, it is written to /processes/processnumber/studydate/.studyiuid/prefix.blake3hash. If there was intermediate dumps, the intermediate file shall be renamed before the last dump.
-- When the writing is finished, the file is renamed /processes/processnumber/studydate/studyiuid/prefix.blake3hash.
-- When the upper process finds /processes/processnumber/studydate/studyiuid, it shall 
-   - move its prefix.blake3hash contents to /repository/studydate/studyiuid/prefix.blake3hash 
+- When this occurs, the first name for the file is /proc/pid/.sopinstanceuid_prefix
+- When the parsing of the instance culminates, it is written to /proc/pid/studydate/.studyiuid/prefix.blake3hash. If there was intermediate dumps, the intermediate file shall be renamed before the last dump.
+- When the writing is finished, the file is renamed /proc/pid/studydate/studyiuid/prefix.blake3hash.
+- When the upper process finds /proc/pid/studydate/studyiuid, it shall 
+   - move its prefix.blake3hash contents to /repo/studydate/studyiuid/prefix.blake3hash 
    - or remove it if prefix.blake3hash already exists
    - or generate a conflict to be solved if prefix corresponds but not blake3hash.
 
