@@ -47,7 +47,7 @@ While parsing, sopiuid is always available.
 
 Based on these observations, two or three paths will be used for a same instance, depending on if it requires dumps of the buffer before knowing the studyiuid.
 
-- When this occurs, the first name for the file is /proc/pid/.sopinstanceuid_prefix
+- When this occurs, the first name for the file is /proc/pid/sop/sopinstanceuid_prefix
 - When the parsing of the instance culminates, it is written to /proc/pid/studydate/.studyiuid/prefix.blake3hash. If there was intermediate dumps, the intermediate file shall be renamed before the last dump.
 - When the writing is finished, the file is renamed /proc/pid/studydate/studyiuid/prefix.blake3hash.
 - When the upper process finds /proc/pid/studydate/studyiuid, it shall 
