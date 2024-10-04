@@ -1,16 +1,16 @@
 # concurrency
 Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orchestration**:
-- base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task. The spaces follow the syntactical path /proc/pid/
+- base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task. The spaces follow the syntactical path /pid/
 - upper layer: an unique asynchronous process scans the file system:
    - finds new visible files, 
-   - checks if a corresponding study instance uid folder exists in /repo/studydate/studyiuid/:
+   - checks if a corresponding study instance uid folder exists in /studydate/studyiuid/:
       - if true, merges the contents of the new dir
       - if false, renames the new dir for it to belong to the repository space.
 
 Such a repository is designed for use as is by a PACS. The PACS would index specific filter metadata of studies (and series thereof) into a database, and build serialization services.
 
 Another important aspect of the design, specific for PACS efficiency, is the split of the study beween various categories written to separate files of the study root directory:
-- The directory names (this is in fact a directory of directory) are meaningful: studydate/studyiuid/
+- The directory names (this is in fact a directory of directory) are meaningful: /studydate/studyiuid/
 - The file names are meaningful too: 
    - they start with the 8 bytes of the prefix of LAST key-value in the contents,
    - '.' (dot)
@@ -41,17 +41,17 @@ At the end of the file, there is a zero (as key length) to signify that the end 
 
 For each category, the parser reserves a buffer of 0xFFFF bytes, where to append key values until it is full or the end of the instance has been reached. In the first case, the buffer is dumped to file and emptied before starting to fill it in again.
 
-The final path in the repository shall be studydate/studyiuid. studydate (0006,0020) is an attribute that should exist but can be left empty (type 2). In case it is empty, we use reception date instead. studyiuid (0020,000d) is compulsory. The buffer of a category may overflow before studyiuid is known. This implies the eventual use of a temporary name which does not reflect the final name.
+The final path in the repository shall be /studydate/studyiuid/. studydate (0006,0020) is an attribute that should exist but can be left empty (type 2). In case it is empty, we use reception date instead. studyiuid (0020,000d) is compulsory. The buffer of a category may overflow before studyiuid is known. This implies the eventual use of a temporary name which does not reflect the final name.
 
 While parsing, sopiuid is always available.
 
 Based on these observations, two or three paths will be used for a same instance, depending on if it requires dumps of the buffer before knowing the studyiuid.
 
-- When this occurs, the first name for the file is /proc/pid/sop/sopinstanceuid_prefix
-- When the parsing of the instance culminates, it is written to /proc/pid/studydate/.studyiuid/prefix.blake3hash. If there was intermediate dumps, the intermediate file shall be renamed before the last dump.
-- When the writing is finished, the file is renamed /proc/pid/studydate/studyiuid/prefix.blake3hash.
+- When this occurs, the first name for the file is /pid/.sop/sopinstanceuid_prefix
+- When the parsing of the instance culminates, it is written to /pid/studydate/.studyiuid/prefix.blake3hash. If there was intermediate dumps, the intermediate file shall be renamed before the last dump.
+- When the writing is finished, the file is renamed /pid/studydate/studyiuid/prefix.blake3hash.
 - When the upper process finds /proc/pid/studydate/studyiuid, it shall 
-   - move its prefix.blake3hash contents to /repo/studydate/studyiuid/prefix.blake3hash 
+   - move its prefix.blake3hash contents to the repository subdir /studydate/studyiuid/prefix.blake3hash 
    - or remove it if prefix.blake3hash already exists
    - or generate a conflict to be solved if prefix corresponds but not blake3hash.
 
