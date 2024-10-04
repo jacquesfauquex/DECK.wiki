@@ -49,10 +49,10 @@ Based on these observations, two or three paths will be used for a same instance
 
 - When this occurs, the first name for the file is /pid/.sop/sopinstanceuid_prefix
 - When the parsing of the instance culminates, it is written to /pid/studydate/.studyiuid/prefix.blake3hash. If there was intermediate dumps, the intermediate file shall be renamed before the last dump.
-- When the writing is finished, the file is renamed /pid/studydate/studyiuid/prefix.blake3hash.
+- When the writing is finished, the file is renamed /pid/studydate/studyiuid/lastprefix.blake3hash.
 - When the upper process finds /proc/pid/studydate/studyiuid, it shall 
-   - move its prefix.blake3hash contents to the repository subdir /studydate/studyiuid/prefix.blake3hash 
-   - or remove it if prefix.blake3hash already exists
+   - move its prefix.blake3hash contents to the repository subdir /studydate/studyiuid/lastprefix.blake3hash 
+   - or remove it if lastprefix.blake3hash already exists
    - or generate a conflict to be solved if prefix corresponds but not blake3hash.
 
 # shrinkeage of studydate and studyiuid
