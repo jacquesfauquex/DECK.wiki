@@ -55,7 +55,7 @@ Based on these observations, two or three paths will be used for a same instance
    - or remove it if lastprefix.blake3hash already exists
    - or generate a conflict to be solved if prefix corresponds but not blake3hash.
 
-# shrinkeage of studydate and studyiuid
+# shrinkeage of studyiuid
 
-For file system resources optimization, we use b64uid shrinkage of studydate and studyiuid (https://github.com/jacquesfauquex/b64uid).
+For file system resources optimization, we use b64uid shrinkage of studyiuid (https://github.com/jacquesfauquex/b64uid).
 
