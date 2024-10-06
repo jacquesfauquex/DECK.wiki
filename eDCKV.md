@@ -51,7 +51,7 @@ DCKV
 - **prefijo empezando con 00 02**
 - `II II` : short litte endian -32768 <> +32767 correspondiente al nro de instancia
 - estos atributos pueden ignorarse en las respuestas de un VNA y se guardan exclusivamente para el caso de entrega de copias de las imágenes a una estación de trabajo de la misma marca que el equipo de adquisición.
-- `VV` versión. Philips angiografía por ejemplo crea dos versiones de calidad distinta y sop instance uid distintos pero mismo instance number para una misma secuencia. VV permite diferrenciarlas. Se ajusta la momento de descubrir el problema de integración de la instancia en el estudio. 
+- `VV`: versión. Por ejemplo, las angiografía de Philips contienen dos versiones de calidad distinta y sop instance uid distintos pero mismo instance number para una misma secuencia. VV permite diferrenciarlas. Se ajusta la momento de descubrir el problema de integración de la instancia en el estudio. Se integra primero C o N y se atribuye el numero mas chico al que contiene pixeles mas chico o fecha de contenido mas chico.
 
 ## [I]nstanceDCKV
 `03 SS SS II II VV 00 00` : prefijo de los atributos propios de una instancia
