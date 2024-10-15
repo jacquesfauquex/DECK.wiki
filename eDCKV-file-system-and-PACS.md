@@ -1,5 +1,5 @@
 # concurrency
-Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orchestration**:
+Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orquestration**:
 - base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task. The spaces follow the syntactical path /pid/
 - upper layer: an unique asynchronous process scans the file system:
    - finds new visible files, 
