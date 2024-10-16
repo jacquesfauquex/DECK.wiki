@@ -1,23 +1,3 @@
-# concurrency
-Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orquestration**:
-- base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task. The spaces follow the syntactical path /pid/
-- upper layer: an unique asynchronous process scans the file system:
-   - finds new visible files, 
-   - checks if a corresponding study instance uid folder exists in /studydate/studyiuid/:
-      - if true, merges the contents of the new dir
-      - if false, renames the new dir for it to belong to the repository space.
-
-Such a repository is designed for use as is by a PACS. The PACS would index specific filter metadata of studies (and series thereof) into a database, and build serialization services.
-
-Another important aspect of the design, specific for PACS efficiency, is the split of the study beween various categories written to separate files of the study root directory:
-- The directory names (this is in fact a directory of directory) are meaningful: /studydate/studyiuid/
-- The file names are meaningful too: 
-   - they start with the 8 bytes of the prefix of LAST key-value in the contents,
-   - '.' (dot)
-   - followed by 32 bytes of BLAKE3 hash ( https://github.com/BLAKE3-team/BLAKE3 )
-
-If there is no key value corresponding to a category, there shall be no file for it.
-
 # structure of a file
 
 The file is a sequence of key-value with format:
@@ -30,30 +10,25 @@ All the keys of an instance are in ascending order, without any bytes  before, b
 
 At the end of the file, there is a zero (as key length) to signify that the end of the file has been reached.
 
+# concurrency
+Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orchestration**:
+- base layer: parser processes which dump their results in new dirs inside their respective spaces and make them visible at the finalization of each task. The spaces paths start with /$pid/
+- upper layer: an unique asynchronous process scans the file system:
+   - finds new visible files, 
+   - checks if a corresponding study instance uid folder exists at path /studydate/studyiuid/ of its filesystem:
+      - if true, merges the contents of the new dir with the existing files
+      - if false, concatenates the contents of the new dir to to create /studydate/studyiuid/[espinc].Blake3
 
-# benefits of this design for a PACS
+If there is no key value corresponding to a category, there shall be no file for it. For example no /studydate/studyiuid/p.Blake3 cuando el estudio no contiene ningun dato de tipo privado.
 
-- possibility to read only the necessary files (for instance, p can be overlooked in most situations)
-- coexistence of native and compressed versions with one copy of the common metadata only
-- the BLAKE3 hash in the name allows to compare two copies of a file without reading it. For instance the e file is present in every instances but needs to be stored only once. If the hash of two files with a same prefix don't correspond, there shall be a problem of integrity to be solved.
 
-# parser task and visibility
+## lower layer: parsing, buffering and writing
 
-For each category, the parser reserves a buffer of 0xFFFF bytes, where to append key values until it is full or the end of the instance has been reached. In the first case, the buffer is dumped to file and emptied before starting to fill it in again.
-
-The final path in the repository shall be /studydate/studyiuid/. studydate (0006,0020) is an attribute that should exist but can be left empty (type 2). In case it is empty, we use reception date instead. studyiuid (0020,000d) is compulsory. The buffer of a category may overflow before studyiuid is known. This implies the eventual use of a temporary name which does not reflect the final name.
-
-While parsing, sopiuid is always available.
-
-Based on these observations, two or three paths will be used for a same instance, depending on if it requires dumps of the buffer before knowing the studyiuid.
+For each category, the parser reserves a buffer of 0xFFFF bytes, where to append key values until it is full or until the end of the instance has been reached. In the first case, the buffer is dumped to file with temporary name and emptied before starting to fill it in again.
 
 - When this occurs, the first name for the file is /pid/sopiuid/[espinc]
-- When the parsing of the instance culminates, it is written to /pid/studydate/.studyiuid/prefix.blake3hash. If there was intermediate dumps, the intermediate file shall be renamed before the last dump.
-- When the writing is finished, the file is renamed /pid/studydate/studyiuid/prefix.blake3hash.
-- When the upper process finds in the processing dir /pid/studydate/studyiuid, it shall 
-   - move its prefix.blake3hash contents to the repository subdir /studydate/studyiuid/prefix.blake3hash 
-   - or remove it if lastprefix.blake3hash already exists
-   - or generate a conflict to be solved if prefix corresponds but not blake3hash.
+- When the parsing of the instance culminates, after verifying that /studydate/studyiuid/prefix.blake3hash does not exist, it is written to /pid/studydate/.studyiuid/prefix.blake3hash. If there was intermediate dumps, the temp file shall be renamed before the last dump occurs into it.
+- When the writing is finished, if there is no preexisting file with the same name,the file is renamed /studydate/studyiuid/prefix.blake3hash, so that it appears in the spool folder together with the other files to be processed by the upper layer. If it's a duplicate, it can be safely deleted. If the prefix corresponds, but the hash doesn´t we need to deal with the inconsistency
 
 # shrinkeage of studyiuid
 
