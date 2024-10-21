@@ -8,7 +8,7 @@ The file is a sequence of key-value with format:
 
 All the keys of an instance are in ascending order, without any bytes  before, between or after them. 
 
-At the end of the file, there is a zero (as key length) to signify that the end of the file has been reached, followed by the prefix of the last item. The purpose of it is to be able to read the file starting from the end and eventually append other instances (when the prefix is higher) whithout parsing it.
+At the end of the file, we add a zero as key length, followed by the prefix of the last item. The purpose of it is to be able to read the file starting from the end and eventually append other instances (when the prefix is higher) whithout parsing it. This suffix is not part of the 
 
 # concurrency
 Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orchestration**:
