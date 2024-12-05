@@ -54,21 +54,21 @@ DCKV
 
 
 ## [I]nstanceDCKV
-`2 d SS SS u0 II II CC CC` : prefijo de los atributos propios de una instancia
-- **prefijo empezando con 3**
+`2 s SS SS iu II II CC CC` : prefijo de los atributos propios de una instancia
+- **prefijo empezando con 2**
 - Si el parseo descubre un atributo nuevo (por ejemplo un atributo definido en un suplemento reciente al estándar DICOM), se agrega a nivel instancia, repetido en cada una de ellas.
-- u union, concatenation (relates the frames of instances into a same volume)
+- `i`: versión. Por ejemplo, las angiografía de Philips contienen dos versiones de calidad distinta y sop instance uid distintos pero mismo instance number para una misma secuencia. VV permite diferrenciarlas. Se ajusta la momento de descubrir el problema de integración de la instancia en el estudio. Se integra primero C o N y se atribuye el numero mas chico al que contiene pixeles mas chico o fecha de contenido mas chico.
+- `u` union, concatenation (relates the frames of instances into a same volume)
 
 ## [P]rivateDCKV
-`3 s SS SS u0 II II CC CC`: atributos privados.
-- **prefijo empezando con 2**
+`3 s SS SS iu II II CC CC`: atributos privados.
+- **prefijo empezando con 3**
 - `II II` : short litte endian -32768 <> +32767 correspondiente al nro de instancia
 - estos atributos pueden ignorarse en las respuestas de un VNA y se guardan exclusivamente para el caso de entrega de copias de las imágenes a una estación de trabajo de la misma marca que el equipo de adquisición.
-- `i`: versión. Por ejemplo, las angiografía de Philips contienen dos versiones de calidad distinta y sop instance uid distintos pero mismo instance number para una misma secuencia. VV permite diferrenciarlas. Se ajusta la momento de descubrir el problema de integración de la instancia en el estudio. Se integra primero C o N y se atribuye el numero mas chico al que contiene pixeles mas chico o fecha de contenido mas chico.
    
 
 ## [N]ativeDCKV
-`4 s SS SS u0 II II 00 00` : atributos imagen en formato nativo
+`4 s SS SS iu II II 00 00` : atributos imagen en formato nativo
 - **prefijo empezando con 4**
 - en forma nativo no puede haber más de una imagen en una instancia
 - además del atributo 7E000010 de pixeles, entran tambien en este grupo
@@ -80,15 +80,15 @@ DCKV
 - distinción de prefijo nativo y comprimido permite que coexisten dentro de eDCKV dos representaciones de los pixeles. Una nativa y otra comprimida. En caso que existan ambos, cuando se exporta la imagen, se tiene que seleccionar el uno o el otro.
 
 ## [C]ompressedDCKV
-`5 s SS SS ul II II FF FF` : atributos imagen en formato encapsulado comprimido
+`5 s SS SS iu II II FF FF` : atributos imagen en formato encapsulado comprimido
 - **prefijo empezando con 05**
 - `TS` : índice en la [tabla de transfer syntax](https://github.com/jacquesfauquex/DCKV/blob/master/dckvtypes.c). 
 - `II` : index 1-255 del SOP Instance UID (agrupación de frames dentro de una concatenación (https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html#sect_C.7.6.16.2.2.4).
 - l list,stack (refers to distinct slices of the volumes)
 ## [F]astqlDCKV   [H]ighqlDCKV   [O]riginalqlDCKV
-`6 s SS SS ul II II FF FF` : segundo layer de calidad
-`7 s SS SS ul II II FF FF` : tercer layer de calidad
-`8 s SS SS ul II II FF FF` : cuarto layer de calidad
+`6 s SS SS iu II II FF FF` : segundo layer de calidad
+`7 s SS SS iu II II FF FF` : tercer layer de calidad
+`8 s SS SS iu II II FF FF` : cuarto layer de calidad
 - complementa C en caso de compresión JPEG2000 lossless con 4 'quality layers' -capas de calildad- (C,F,H,O)
 - para este caso, los fragmentos de la capa de calidad más baja quedan dentro de C, con los otros atributos relativos a los pixeles almacenados, y distribuimos, con mismo key los fragmentos de capa de calidad en F, H, O en otras categorias.
 
