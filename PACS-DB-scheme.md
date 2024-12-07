@@ -24,9 +24,9 @@ I   ^
 ^
 F < M
 ```
-E<S: seriesof
-I<S: instanceof
-F<I: frameof
-S<G: substack
-F<M: selected
-G<M: memberof
+* E<S: seriesof
+* I<S: instanceof
+* F<I: frameof
+* S<G: substack
+* F<M: selected
+* G<M: memberof
