@@ -25,7 +25,9 @@ This constraint is burdensome, especially in simple use cases. Even when the att
 
 Our new representation aims at incorporating the context into the key part for the attribute, so that each attribute is fully defined individually by the key. 
 
-We call this new representation **"Dicom Contextualized Key Value"** (DCKV). Occasionally we drop the C and write DKV, to refer to exactly the same concept.
+We call this new representation **"Dicom Contextualized Key Value"** (DCKV). We manage two blends of it:
+- _DKV : refers to the result of the parsing of one DICM instance
+- EDKV : refers to the result of the parsing of one or more DICM instances of a same Study (which we also call exam, with the initial letter E, to differentiate it from the initial letter of a Series).
 
 DCKV can be translated back and forth from and to the already existing DICM, XML and JSON representations of DICOM datasets. It has been designed to easily serialize to anyone of the three others.
 
@@ -47,58 +49,56 @@ So our internal model of a tag is a chain of 4 bytes ordered GgUu.
 
 ## Key format 
 
-﻿### SQIT
+﻿### SI
 
-A list of attributes (AT) is called an item (IT).
-A special attribute type sequence (SQ) contains a positional list of items (IT 1 comes before IT 2, which comes before IT 3 and so on).
+A list of attributes (A) is called an item (I).
+A special attribute type sequence (S) contains a positional list of items (I 1 comes before I 2, which comes before I 3 and so on).
 
-### SQIT*
+### SI*
 
 Sequence containment recursion is authorized.
 
 When the attribute is buried into one or more levels of encapsulation of sequence, a chain of sequence-item is required to locate it fully.
 
-### ATRC
+### AR
 
-In order to interpret correctly an attribute, its value representation (R) and charset (C) need to be known. we make this information available in:
-- R: two ascii letters VR (value representation) datatype
-- C: uint16 index of charset defined in attribute (0008,0005) of the dataset. Index defined [here](https://github.com/jacquesfauquex/DCKV/wiki/parser-repertoires)
+In order to interpret correctly an attribute, its representation (R) including value representation and charset need to be known. we make this information available in 4 bytes :
+- two ascii letters VR (value representation) datatype
+- an uint16 index of charset defined in attribute (0008,0005) of the dataset. Index defined [here](https://github.com/jacquesfauquex/DCKV/wiki/parser-repertoires)
 
-We label the attribute with its complementary R and C properties ATRC (which is 8 bytes long).
+We label AR (8 bytes long) the attribute followed by representation details.
 
 
-### PREF
+### PF
+
 Root tags in the dataset of a DICOM instance are not prefixed by any item number. This is so because the standard builds up on instances. 
 
-But as far as DCKV is concerned, that's the study which is fundamental. 
+But as far as DCKV in its EDKV blend is concerned, that's the Exam which is fundamental. That's why, in order to keep together all the attributes of all the instances of an Exam, we prepend to the key an 8 bytes [prefix](https://github.com/jacquesfauquex/DCKV/wiki/ECKV)
+ ```PF (SI)* AR```
 
-In order to keep together all the attributes of all the instances of a study, we add a prefix series/instance [PREF](https://github.com/jacquesfauquex/DCKV/wiki/eDCKV) which classifies the attributes by series/sop/frame/instances: ```PREF (SQIT)* ATRC```
-
-we call this prefixed DCKV format eDCKV (exam DCKV).
-
-```PREF```, ```SQIT``` and ```ATRC``` are 8 bytes length each, which is a nice size for 64 bit computing.
+```PF```, ```SI``` and ```AR``` are 8 bytes length each, which is a nice size for 64 bit computing.
 
 
-### Sequences and items delimitations
+### Sequences and items delimiters
 
 With the purpose of simplifying the serialization into binary DICOM, we also materialize each item start, item end and sequence end of the dataset as if they were attributes. To make it possible, we created 4 private representations vr.
 ```
-- SQ start      :               R=0x0000 C=0x0000
-- item start tag: AT=0x00000000 R=0x2B2B C=0x0000
-- item end tag  : AT=0xFFFFFFFF R=0x5F5F C=0x0000
-- SQ end        :               R=0xFFFF C=0x0000
+- S start      : GGggUUuu00000000
+- I start tag  :                 000000002B2B0000
+- I end tag    :                 FFFFFFFF5F5F0000
+- S end        : GGggUUuuFFFFFFFF
 ```
 0x2B2B in ASCII is ++
 0x5F5F in ASCII is --
 
 Example: Sequence with an empty item and an item with contents :
-   * aaaaaaaa-00000000
-   * aaaaaaaa.00000001_00000000-2B2B0000
-   * aaaaaaaa.00000001_FFFFFFFF-5F5F0000
-   * aaaaaaaa.00000002_00000000-2B2B0000
-   * aaaaaaaa.00000002_bbbbbbbb-44410000
-   * aaaaaaaa.00000002_FFFFFFFF-5F5F0000
-   * aaaaaaaa-FFFF0000
+   * GGggUUuu 00000000
+   * GGggUUuu 00000001 00000000-2B2B0000
+   * GGggUUuu 00000001 FFFFFFFF-5F5F0000
+   * GGggUUuu 00000002 00000000-2B2B0000
+   * GGggUUuu 00000002 GGggUUuu-44410000
+   * GGggUUuu 00000002 FFFFFFFF-5F5F0000
+   * GGggUUuu FFFFFFFF
 
 
 ### Range selection
