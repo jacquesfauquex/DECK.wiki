@@ -17,13 +17,17 @@ Both the XML and JSON translations are text-based representations derived from t
 - the encapsulation of various items into one sequence,
 - the nesting of the various attributes of a dataset into one item
 
-Correctly parsing an attribute implies parsing the complete context preceding it, in order to discover its chain of encapsulation. This seems really burdensome in simple use cases. Even when the attribute should be found at the ground level, previous sequences alter the classification into the serialized file and force the parser to dig into them before reaching the ground level attribute of interest.
+The parsing of an attribute implies the parsing of the complete context preceding it, in order to discover its chain of encapsulation. For instance, the triplet attributes code,scheme,meaning only make sense when related to their enclosing sequence attribute. 
+
+This constraint is burdensome, especially in simple use cases. Even when the attribute should be found at the root level, previous sequences alter the classification into the serialized file and force the parser to dig into them before reaching the root level attribute of interest.
+
+## Novelty of our new representation
 
 Our new representation aims at incorporating the context into the key part for the attribute, so that each attribute is fully defined individually by the key. 
 
-We call this new representation **"Dicom Contextualized Key Value"** (DCKV).
+We call this new representation **"Dicom Contextualized Key Value"** (DCKV). Occasionally we drop the C and write DKV, to refer to exactly the same concept.
 
-DCKV can still be translated back and forth from and to the already existing DICM, XML and JSON representations of DICOM datasets. It has been designed to easily serialize to anyone of the three others.
+DCKV can be translated back and forth from and to the already existing DICM, XML and JSON representations of DICOM datasets. It has been designed to easily serialize to anyone of the three others.
 
 
 ## Implementation of the "ascending order" rule
