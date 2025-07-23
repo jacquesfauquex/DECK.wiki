@@ -8,7 +8,7 @@ The file is a sequence of key-value with format:
 
 All the keys of an instance are in ascending order, without any bytes  before, between or after them. 
 
-At the end of a composite study file, we add a zero as key length, followed by the prefix of the last item. The purpose of it is to be able to read the file starting from the end and eventually append other instances (when the prefix is higher) whithout parsing it.
+At the end of a composite study file, we add a zero as key length, followed by the prefix of the last item. The purpose of it is to be able to eventually append other instances (when the prefix is higher) whithout parsing it.
 
 # concurrency
 Objects of a same study may be received by concurrent processes. We avoid dealing with this problem from within the parser. Instead we create **separate spaces** within the file system and **a two-layers process orchestration**:
@@ -17,7 +17,7 @@ Objects of a same study may be received by concurrent processes. We avoid dealin
    - finds new visible files, 
    - checks if a corresponding study instance uid folder exists at path /studydate/studyiuid/ of its filesystem:
       - if true, merges the contents of the new dir with the existing files
-      - if false, concatenates the contents of the new dir to to create /studydate/studyiuid/[espinc].Blake3
+      - if false, creates /studydate/studyiuid/[espinc].Blake3
 
 If there is no key value corresponding to a category, there shall be no file for it. For example no /studydate/studyiuid/p.Blake3 cuando el estudio no contiene ningun dato de tipo privado.
 
