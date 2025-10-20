@@ -1,8 +1,8 @@
 # pacs  dbs
 
-edckv permite  modulizar la metadata dicom, tanto en el eje de la instancia como en el eje de las agrupaciones de series dentro del estudio. Aprovechamos esta característica para definir un esquema de bases de datos distrbuido constando de dos niveles:
+edckv permite  modulizar la metadata dicom, tanto en el eje de una instancia como en el eje de las agrupaciones de series dentro de un estudio. Aprovechamos esta característica para definir un esquema de bases de datos distrbuido constando de dos niveles:
 
-## db mysql study / series
+## (1) db mysql study / series
 
 La reconciliación de datos de pacientes entre estudios que divergen sobre este punto siempre fue un problema mayor para los pacs. Saltemamos esta complejidad en la fase de recepción de estudios nuevos. Cada uno contiene los datos del paciente propios sin reconciliación, como si no existiera el nivel paciente en la arquitectura DICOM.nada
 
@@ -11,7 +11,7 @@ La db mysql study / series está diseñada para responder a la selección de est
 Para los otros casos se refiere a mount points donde se encuentra una base de datos sqlite con metadata y data propios de las imágenes del estudio.
 
 
-## dbs sqlite (una para todas las instancias de una serie) guardado dentro de un archivo.
+## (2) dbs sqlite (una para todas las instancias de una serie) guardadas cada una dentro de un archivo.
 
 El formato de archivo de mysql (https://sqlite.org/fileformat2.html) está usado como protocolo para la comunicación entre servidor y clientes.
 
