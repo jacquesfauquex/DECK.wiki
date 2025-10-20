@@ -24,8 +24,6 @@ Usamos una reescritura rust de sqlite, escrita en el proyecto opensource Turso (
 
 ## Repartición de la información
 
-## Relaciones
-
 ```
 +------------------------------------------+
 | mysql (para selección)                   |
@@ -34,12 +32,12 @@ Usamos una reescritura rust de sqlite, escrita en el proyecto opensource Turso (
 | S < G  substack (Group of frame numbers) |
 +------------------------------------------+
                   |
-  series mount point -> 
+         series mount points 
                   |
-                  +-----------------------------------+---------------------------+
-                  v                                   |                           |
-+------------------------------------------+
-| sqlite (para visualización)              |   large frames jph           atributos privados
+                  +-----------------------------------+-------------------+
+                  v                                   |                   |
++------------------------------------------+          v                   v
+| sqlite (para visualización)              |   large frames jph   atributos privados
 | I      instance                          |
 | ^      frameof                           |
 | F      frame                             |
