@@ -22,7 +22,20 @@ Toda la arquitectura esta diseñada de tal forma que los request de parte del cl
 
 Usamos una reescritura rust de sqlite, escrita en el proyecto opensource Turso (https://turso.tech/blog/introducing-turso-in-the-browser), con implementaciones nativas servidor y browser mediante wasm. De esta forma se pasa dentro del protocolo el archivo sqlite y el browser lo interpreta para acceder a toda la metadata que necesita sin necesitar más conexiones al servidor.
 
+## Repartición de la información
 
-B-tree pages
-===========
+## Relations
 
+```
+mysql
+E
+^           seriesof
+S < G       frame numbers substack (Group)
+^
+mount point
+^
+sqlite
+I
+^           frameof
+F
+```
