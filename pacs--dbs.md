@@ -27,26 +27,22 @@ Usamos una reescritura rust de sqlite, escrita en el proyecto opensource Turso (
 ## Relaciones
 
 ```
-+---------------------------------------+
++------------------------------------------+
 | mysql (para selección)                   |
-| E                                     |
-| ^      seriesof                       |
-| S < G  frame numbers substack (Group) |
-+---------------------------------------+
-
+| E      study                             |
+| ^      seriesof                          |
+| S < G  substack (Group of frame numbers) |
++------------------------------------------+
                   |
-                  v
-
-          series mount point
-
+  series mount point -> 
                   |
-                  v
-
-+---------------------------------------+
-| sqlite (para visualización)           |
-| I                                     |
-| ^      frameof                        |
-| F                                     |
-+---------------------------------------+
+                  +-----------------------------------+---------------------------+
+                  v                                   |                           |
++------------------------------------------+
+| sqlite (para visualización)              |   large frames jph           atributos privados
+| I      instance                          |
+| ^      frameof                           |
+| F      frame                             |
++------------------------------------------+
 
 ```
