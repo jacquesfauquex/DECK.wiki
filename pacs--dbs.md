@@ -24,18 +24,29 @@ Usamos una reescritura rust de sqlite, escrita en el proyecto opensource Turso (
 
 ## Repartición de la información
 
-## Relations
+## Relaciones
 
 ```
-mysql
-E
-^           seriesof
-S < G       frame numbers substack (Group)
-^
-mount point
-^
-sqlite
-I
-^           frameof
-F
++---------------------------------------+
+| mysql (para selección)                   |
+| E                                     |
+| ^      seriesof                       |
+| S < G  frame numbers substack (Group) |
++---------------------------------------+
+
+                  |
+                  v
+
+          series mount point
+
+                  |
+                  v
+
++---------------------------------------+
+| sqlite (para visualización)           |
+| I                                     |
+| ^      frameof                        |
+| F                                     |
++---------------------------------------+
+
 ```
