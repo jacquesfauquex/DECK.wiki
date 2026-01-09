@@ -1,4 +1,8 @@
-[DCKV](https://github.com/jacquesfauquex/DCKV/wiki) define keys-values para registrar una instancia DICOM. eDCKV agrega la posibilidad de registrar **todas las instancias de un estudio** DICOM dentro de únicos listados de keys-values para todas las instancias. La "e" de eDCKV recuerda la palabra exam en ingles (o estudio en español). El formato eDCKV está diseñado para ser base de pacs, para evitar la subdivisión de estudios entre miles de instancias. Dentro del PACS opendicom, eDCKV está subdivido entre listas categoricas. Dentro de un visualizador DICOM web, todas las categorías pueden ser almacenadas dentro de una única tabla key-value.
+[DCKV](https://github.com/jacquesfauquex/DCKV/wiki) define keys-values para registrar una instancia DICOM. eDCKV agrega la posibilidad de registrar **todas las instancias de un estudio** DICOM dentro de un único listado de keys-values para todas las instancias. La "e" de eDCKV es la primera letra de la palabra exam en ingles (o estudio en español). 
+
+El formato eDCKV está diseñado para evitar la subdivisión de estudios entre miles de instancias dentro de un pacs. 
+
+eDCKV soporta la subdivisión transversal de la lista de atributos en varias listas que corresponden a categorias de atributos. Es posible reunificar las categorías dentro de una única lista key-value.
 
 # formato
 
@@ -17,14 +21,6 @@ DCKV
 +------------+--------------+
 |            |              |
 [E]xamDCKV   [S]eriesDCKV   [I]nstanceDCKV + [P]rivateDCKV
-                            |
-                            +------------------+
-                            |                  |
-                            [N]ativeDCKV       [C]ompressedDCKV
-                                               |
-                                               +--------------+--------------+
-                                               |              |              |
-                                               [F]astqlDCKV   [H]ighqlDCKV   [O]riginalqlDCKV
                                                                   
 ```
 
