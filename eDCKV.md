@@ -15,21 +15,9 @@ eDCKV: PREF (SQIT)* ATRC
 
 Además de permitir la coexistencia de atributos de instancias distintas, el prefijo clasifica dichos atributos por familias transversales a las instancias.
 
-```
-DCKV
-|
-+------------+--------------+
-|            |              |
-[E]xamDCKV   [S]eriesDCKV   [I]nstanceDCKV + [P]rivateDCKV
-                                                                  
-```
-
-
-
 ## [E]xamDCKV 
 `00 00 00 00 00 00 00 00` : atributos de nivel patient y study, comunes a todas las instancias del estudio.
 - **prefijo empezando con 00 00**
-- En eDCKV, se guarda una sola copia de estos atributo, que no tiene referencia ni de serie ni de instancia.
 
 
 ## [S]eriesDCKV
@@ -81,12 +69,7 @@ DCKV
 - `TS` : índice en la [tabla de transfer syntax](https://github.com/jacquesfauquex/DCKV/blob/master/dckvtypes.c). 
 - `II` : index 1-255 del SOP Instance UID (agrupación de frames dentro de una concatenación (https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html#sect_C.7.6.16.2.2.4).
 - l list,stack (refers to distinct slices of the volumes)
-## [F]astqlDCKV   [H]ighqlDCKV   [O]riginalqlDCKV
-`6 s SS SS iu II II FF FF` : segundo layer de calidad
-`7 s SS SS iu II II FF FF` : tercer layer de calidad
-`8 s SS SS iu II II FF FF` : cuarto layer de calidad
-- complementa C en caso de compresión JPEG2000 lossless con 4 'quality layers' -capas de calildad- (C,F,H,O)
-- para este caso, los fragmentos de la capa de calidad más baja quedan dentro de C, con los otros atributos relativos a los pixeles almacenados, y distribuimos, con mismo key los fragmentos de capa de calidad en F, H, O en otras categorias.
+
 
 Nota explicativa : existen tres tipos de encapsulación, de los cuales dos son estándares:
 - la instancia de imagen única con varios niveles de calidad, cada uno dentro de un fragmento
